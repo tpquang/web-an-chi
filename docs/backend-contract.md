@@ -1,0 +1,874 @@
+# Hợp đồng backend (input, output bắt buộc)
+
+File này mô tả những gì `apps/api` phải nhận và phải trả, để sau này viết lại bằng ngôn ngữ khác (dự kiến Rust) mà web và CMS không phải sửa. Bản viết lại đạt yêu cầu khi giữ đúng mọi điều dưới đây.
+
+- Nguồn sự thật cho bảng và cột: `apps/api/prisma/schema.prisma` (30 model). Bản mới dùng lại database và migration hiện có, không đổi tên bảng hay cột.
+- File này ghi hành vi nhìn từ ngoài vào: đường dẫn, quyền, input, output, mã lỗi, luật nghiệp vụ. Không ghi cách code bên trong.
+- Mỗi lần sửa API thì sửa mục tương ứng và thêm một dòng ở [Nhật ký thay đổi](#nhật-ký-thay-đổi) trong cùng commit (quy tắc ở `CLAUDE.md`).
+
+Ký hiệu: `?` là không bắt buộc, `|` là một trong các giá trị, `[]` là mảng. "Bản ghi đủ cột" là mọi cột thường của model trong schema (không gồm quan hệ), tên cột giữ camelCase.
+
+---
+
+## 1. Quy ước chung
+
+### 1.1 Máy chủ
+
+| Mục | Giá trị |
+|---|---|
+| Cổng | `PORT`, mặc định 4000 |
+| Địa chỉ nghe | production `127.0.0.1`, dev `0.0.0.0` |
+| Tiền tố | `/api/v1`, quản trị `/api/v1/admin` |
+| Body JSON | tối đa 200 KB |
+| CORS | chỉ các origin trong `CORS_ORIGINS` (phân cách dấu phẩy) |
+| Header bảo mật | tương đương `helmet()` mặc định |
+| `GET /health` | `200 {"status":"ok"}` khi `SELECT 1` chạy được, nếu không `503 {"status":"database_unavailable"}` |
+
+### 1.2 Biến môi trường
+
+| Biến | Bắt buộc | Ghi chú |
+|---|---|---|
+| `NODE_ENV` | không | `development` \| `test` \| `production`, mặc định `development` |
+| `PORT` | không | số nguyên dương, mặc định 4000 |
+| `DATABASE_URL` | có | chuỗi kết nối PostgreSQL |
+| `CORS_ORIGINS` | không | danh sách origin |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | có | tài khoản chủ shop dự phòng |
+| `AUTH_SECRET` | có | ít nhất 32 ký tự, khoá ký token |
+| `DEV_LOGIN` | không | `on` \| `off`. Chỉ có tác dụng khi `NODE_ENV` khác `production` |
+
+Thiếu biến bắt buộc thì tiến trình dừng ngay khi khởi động.
+
+### 1.3 Dạng response
+
+- Thành công: `{ "data": ... }`, danh sách phân trang có thêm `"meta": { page, limit, total, totalPages }`. `totalPages = max(1, ceil(total/limit))`.
+- Xoá thành công: `204` không có body.
+- Ngày giờ: chuỗi ISO 8601 UTC có mili giây, ví dụ `"2026-11-28T03:00:00.000Z"`.
+- Cột `null` vẫn có mặt với giá trị `null`. Cột `Float` trả số thực, cột `Json` trả nguyên JSON đã lưu.
+- `passwordHash` không bao giờ xuất hiện trong output.
+- Đếm quan hệ trả dạng `"_count": { "<quan hệ>": n }`.
+
+### 1.4 Phân trang
+
+Query `page` (số nguyên ≥ 1, mặc định 1), `limit` (1–100, mặc định 20). Hàng có cùng giá trị sắp xếp thì dùng thêm `id` tăng dần làm khoá phụ.
+
+### 1.5 Lỗi
+
+Mọi lỗi trả JSON, câu trong `error` là tiếng Việt hiển thị thẳng cho người dùng nên phải giữ nguyên chữ.
+
+| Trường hợp | Status | Body |
+|---|---|---|
+| Lỗi có chủ đích | theo bảng ở từng endpoint | `{ error, code?, details? }`. Không có `code` thì bỏ hẳn khoá đó |
+| Input sai | 400 | `{ error: "Dữ liệu gửi lên chưa đúng", code: "INVALID", issues: [{ path: (string\|number)[], message, code, ... }] }` |
+| Trùng giá trị unique | 409 | `{ error: "Giá trị này đã được dùng, ví dụ slug trùng", code: "DUPLICATE" }` |
+| Không tìm thấy bản ghi khi sửa, xoá, đọc theo id | 404 | `{ error: "Không tìm thấy", code: "NOT_FOUND" }` |
+| Còn khoá ngoại trỏ tới | 409 | `{ error: "Còn dữ liệu khác đang dùng mục này", code: "IN_USE" }` |
+| Đường dẫn không có | 404 | `{ error: "Không tìm thấy" }` |
+| Lỗi khác | 500 | `{ error: "Lỗi máy chủ" }` |
+| Body quá giới hạn hoặc JSON hỏng | 500 | `{ error: "Lỗi máy chủ" }`. Đây là hành vi hiện tại vì lỗi của bộ đọc body chưa được bắt riêng. Bản mới nên trả 413 / 400, và khi đổi thì ghi vào nhật ký |
+
+CMS và web đọc `issues[].path` và `issues[].message` để gắn lỗi vào từng ô của form. `path` phải đúng tên trường theo input, kể cả phần tử mảng (ví dụ `["writeOffs", 0, "quantity"]`).
+
+### 1.6 Kiểu input dùng chung
+
+| Tên | Luật |
+|---|---|
+| `phone` | trim, bỏ khoảng trắng, `.` và `-`, đổi `+84` đầu thành `0`, sau đó phải khớp `^0\d{9}$`. Lỗi: "Số điện thoại cần đủ 10 chữ số, bắt đầu bằng 0." |
+| `slug` | trim, 1–120 ký tự, chuyển: NFD, bỏ dấu, `đ`→`d`, chữ thường, chuỗi ký tự không phải `[a-z0-9]` thành `-`, bỏ `-` ở hai đầu. Rỗng sau khi chuyển là lỗi "Slug cần có chữ hoặc số" |
+| `optionalText` | trim, chuỗi rỗng hoặc không gửi thành `null` |
+| `optionalUrl` | như `optionalText`, khác null thì phải bắt đầu `http://` hoặc `https://` |
+| `imageUrl` | khớp `^/api/media/[a-z0-9]{10,40}$` (không phân biệt hoa thường) hoặc bắt đầu `http(s)://` |
+| `vnd` | số nguyên 0 đến 2.000.000.000 (đợt nhập: tới 10.000.000.000) |
+| `day` | `YYYY-MM-DD`, hiểu là 12:00 giờ Việt Nam (`T12:00:00+07:00`) |
+| `month` | `YYYY-MM`, tháng theo giờ Việt Nam (UTC+7) |
+
+### 1.7 Giới hạn lần thử (trong bộ nhớ, theo tiến trình)
+
+Đếm số lần thất bại trong một cửa sổ thời gian. Vượt ngưỡng thì trả `429` với `code: "TOO_MANY_ATTEMPTS"`. Cửa sổ bắt đầu từ lần thất bại đầu tiên.
+
+| Nơi dùng | Khoá | Ngưỡng | Cửa sổ | Câu báo |
+|---|---|---|---|---|
+| Đăng nhập admin | IP | 10 | 15 phút | "Bạn đã nhập sai nhiều lần. Vui lòng thử lại sau 15 phút." |
+| Đăng nhập khách | số điện thoại | 8 | 15 phút | như trên |
+| Đặt đơn | IP, đếm cả đơn thành công | 5 | 10 phút | "Bạn đặt nhiều đơn quá nhanh. Đợi ít phút rồi thử lại, hoặc nhắn shop để được hỗ trợ." |
+| Khách huỷ đơn sai số điện thoại | IP | 8 | 15 phút | "Bạn nhập sai nhiều lần. Đợi 15 phút hoặc nhắn shop để huỷ đơn." |
+| Cổng nhà cung cấp | một khoá chung | 30 | 15 phút | "Nhập sai mã nhiều lần. Vui lòng thử lại sau 15 phút." |
+| Chat của khách | hash khách, đếm mọi tin | 30 | 5 phút | "Bạn gửi nhanh quá. Đợi một chút rồi gửi tiếp nhé." |
+
+IP khách: nếu kết nối đến từ `127.0.0.1`, `::1` hoặc `::ffff:127.0.0.1` và có header `X-Real-IP` thì lấy header đó, nếu không thì lấy IP kết nối.
+
+---
+
+## 2. Xác thực
+
+### 2.1 Token (phải tương thích ngược để phiên đang dùng không bị đăng xuất)
+
+- Dạng: `<payload>.<signature>`.
+- `payload` = base64url (không padding) của JSON `{"sub":"<id>","kind":"admin"|"customer","exp":<giây unix>}`.
+- `signature` = base64url (không padding) của HMAC-SHA256(`AUTH_SECRET`, chuỗi `payload`).
+- Gửi qua header `Authorization: Bearer <token>`.
+- Token hợp lệ khi: chữ ký đúng (so sánh thời gian hằng), `exp` là số và `exp*1000 ≥ now`, `kind` đúng loại cần.
+- Thời hạn: admin 12 giờ, khách 30 ngày.
+- Response cấp token: `{ "data": { "token": "...", "expiresAt": "<ISO>" } }`.
+
+### 2.2 Mật khẩu (phải đọc được hash cũ)
+
+- Dạng lưu: `scrypt$<salt hex 32 ký tự>$<hash hex 128 ký tự>`.
+- Salt: 16 byte ngẫu nhiên, viết hex. Lưu ý: chuỗi hex của salt được dùng trực tiếp làm salt (dạng chuỗi UTF-8), không giải hex.
+- Tham số scrypt mặc định của Node: N=16384, r=8, p=1, độ dài khoá 64 byte.
+- So sánh thời gian hằng. Dạng lưu khác `scrypt$...` coi như sai mật khẩu.
+
+### 2.3 Quản trị
+
+- `requireAdmin`: token `kind=admin`, `sub` là id `StaffUser`. Nhân viên không tồn tại hoặc `active=false` thì `401 UNAUTHORIZED` "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.". Nhờ vậy khoá nhân viên là token cũ mất hiệu lực ngay.
+- Bối cảnh nhân viên: `{ id, email, name, role: "OWNER"|"SALES", permissions }`.
+
+### 2.4 Ma trận quyền
+
+Mỗi mục có mức `none` \| `view` \| `edit`. `OWNER` luôn `edit` tất cả. Request `GET`, `HEAD` cần `view`, còn lại cần `edit`. Xét theo đoạn đầu của đường dẫn sau `/admin/`.
+
+| Mục | Nhãn | Đoạn đường dẫn | Mặc định SALES |
+|---|---|---|---|
+| `dashboard` | Tổng quan | `dashboard` | view |
+| `orders` | Đơn hàng, khách hàng | `orders`, `customers` | edit |
+| `products` | Sản phẩm, danh mục, hạt | `products`, `categories`, `featured`, `bead-textures` | edit |
+| `inventory` | Kho, đóng gói, kiểm kho | `materials`, `recipes`, `pack`, `pack-runs`, `movements` | none |
+| `batches` | Đợt nhập hàng, nhà cung cấp | `batches`, `suppliers` | none |
+| `finance` | Chi phí, lợi nhuận | `expenses`, `reports` | none |
+| `posts` | Bài viết | `posts`, `post-categories` | edit |
+| `home` | Trang chủ, cài đặt SEO | `home`, `site-images`, `seo-pages` | none |
+| `inbox` | Hộp thư | `inbox` | edit |
+
+Trường hợp riêng:
+
+- `store`, `staff`: chỉ OWNER. SALES nhận `403 FORBIDDEN` với câu "Chỉ chủ shop sửa thông tin cửa hàng." và "Chỉ chủ shop quản lý tài khoản nhân viên.".
+- `media`: cho qua nếu một trong `products`, `posts`, `home` đạt mức cần, nếu không thì `403` "Bạn chưa có quyền tải ảnh.".
+- Đoạn không có trong bảng (ví dụ `me`): cho qua.
+- Thiếu quyền: `403 FORBIDDEN`, câu "Bạn chưa có quyền xem mục này." (cần view) hoặc "Bạn chỉ có quyền xem mục này." (cần edit).
+- `permissions` lưu JSON, khoá lạ bỏ qua, khoá thiếu hoặc giá trị sai lấy mặc định SALES.
+
+### 2.5 Khách
+
+- `requireCustomer`: token `kind=customer`, sai thì `401 UNAUTHORIZED` "Bạn cần đăng nhập lại.".
+- Một số endpoint công khai đọc token khách nếu có (`customerIdFrom`), token sai thì coi như khách vãng lai, không báo lỗi.
+
+### 2.6 Khách chat
+
+Header `X-Visitor-Key` khớp `^[\w-]{32,128}$`, sai thì `400 BAD_VISITOR` "Phiên chat không hợp lệ. Bạn tải lại trang giúp shop.". API chỉ lưu `sha256(key)` dạng hex ở `Conversation.visitorKeyHash`.
+
+---
+
+## 3. Endpoint công khai (`/api/v1`)
+
+### 3.1 Danh mục, sản phẩm
+
+Sản phẩm "bán được" (`sellable`): `status=PUBLISHED`, `priceVnd > 0`, `type ≠ SUPPLY`.
+
+`productInclude` = bản ghi Product đủ cột + `category: {id,name,slug}` + `images[]` (đủ cột, theo `position` tăng dần).
+
+| Method, đường dẫn | Input | Output `data` | Lỗi |
+|---|---|---|---|
+| `GET /categories` | | Category[] đủ cột + `_count.products` (chỉ đếm sản phẩm bán được), sắp theo `position`, `name` | |
+| `GET /categories/:slug` | | Category đủ cột | 404 "Không tìm thấy danh mục" |
+| `GET /products` | query: `page`, `limit`, `category?` (slug), `featured?` (đúng: `true` `1` `yes` `on` `y` `enabled`; sai: `false` `0` `no` `off` `n` `disabled`; không phân biệt hoa thường), `slugs?` (slug cách nhau dấu phẩy), `exclude?` (slug) | Product[] theo `productInclude`, tồn kho thật (mục 6.3), sắp `createdAt` giảm dần + meta | |
+| `GET /products/:slug` | | Product theo `productInclude` + `posts[]` (tối đa 4 bài PUBLISHED, `publishedAt` giảm dần, `{title,slug,excerpt,publishedAt}`), tồn kho thật | 404 "Không tìm thấy sản phẩm" |
+
+### 3.2 Bài viết
+
+Bài "đang hiện": `status=PUBLISHED` và `publishedAt ≤ now`.
+
+| Method, đường dẫn | Input | Output `data` | Lỗi |
+|---|---|---|---|
+| `GET /post-categories` | | PostCategory[] đủ cột + `_count.posts` (chỉ bài đang hiện) | |
+| `GET /post-categories/:slug` | | PostCategory đủ cột | 404 "Không tìm thấy chủ đề" |
+| `GET /posts` | query: `page`, `limit`, `category?`, `featured?`, `exclude?` | `{id,title,slug,excerpt,coverUrl,authorName,publishedAt,updatedAt,noindex,category:{name,slug}}`[], sắp `publishedAt` giảm dần + meta | |
+| `GET /posts/:slug` | | Post đủ cột + `category:{name,slug}` + `products[]` (tối đa 3, PUBLISHED, theo `productInclude`) | 404 "Không tìm thấy bài viết" |
+
+### 3.3 Cài đặt, ảnh
+
+| Method, đường dẫn | Output |
+|---|---|
+| `GET /settings/store` | Store (mục 6.5), chưa có hoặc sai dạng thì trả bản mặc định |
+| `GET /settings/redirects` | `{ "/san-pham/cu": "/san-pham/moi", ... }` |
+| `GET /settings/home` | `{ banner, slides[] }` dạng công khai (mục 6.6) |
+| `GET /settings/seo-pages` | `{ [key]: { title, description, absoluteTitle, noindex, ogTitle, ogDescription, ogImageUrl } }` (mục 6.7) |
+| `GET /settings/images/:id` | byte ảnh SiteImage |
+| `GET /media/:id` | byte ảnh MediaImage |
+| `GET /bead-textures/:id` | byte ảnh vân BeadTexture |
+| `GET /bead-textures/:id/thumb` | byte ảnh chụp hạt, 404 "Chưa có ảnh hạt." khi chưa có |
+
+Mọi endpoint trả byte ảnh: header `content-type` theo mime đã lưu, `cache-control: public, max-age=31536000, immutable`, `cross-origin-resource-policy: cross-origin`. Không có thì `404 NOT_FOUND` ("Không tìm thấy ảnh." hoặc "Không tìm thấy ảnh vân.").
+
+### 3.4 Vòng tự thiết kế
+
+`GET /bracelet` trả `{ rules, beads[] }`.
+
+- `rules` là hằng số, phải trả y hệt:
+
+```json
+{
+  "wristCm": { "min": 15, "max": 25 }, "maxLengthMm": 300, "minBeads": 8, "maxBeads": 200,
+  "mala": { "beads": 108, "wraps": [4], "maxCharms": 12, "maxLengthMm": 1400, "accentBeads": 7 },
+  "feeVnd": 0, "leadTime": "Khoảng 2 tuần làm vòng, chưa tính thời gian giao",
+  "cords": [{ "id": "thun", "name": "Dây thun" }, { "id": "du", "name": "Dây dù thắt nút rút" }, { "id": "cuoc", "name": "Dây cước bọc" }],
+  "fits": [{ "id": "om", "name": "Ôm tay", "easeCm": 1 }, { "id": "vua", "name": "Vừa tay", "easeCm": 1.5 }, { "id": "rong", "name": "Rộng", "easeCm": 2 }]
+}
+```
+
+- `beads[]`: hạt `active=true`, sắp `position`, `sizeMm`. Mỗi hạt `{ id, name, slug, kind, material, sizeMm, priceVnd, color, finish, note, stock, texture }`. `stock` lấy từ `Material.stock` của nguyên liệu gắn với hạt, chưa gắn thì 0. `texture` là `{ id, version, roughness, brightness, thumb }` theo `material` của hạt, hoặc `null`. `version` = `updatedAt` tính bằng mili giây, `thumb` là có ảnh chụp hay không.
+
+Input thiết kế vòng (`design`), dùng trong giỏ và đơn:
+
+| Trường | Luật |
+|---|---|
+| `beads` | mảng slug hạt, mỗi slug 1–80 ký tự, 1–200 phần tử |
+| `cord` | `thun` \| `du` \| `cuoc` |
+| `fit` | `om` \| `vua` \| `rong` |
+| `wristCm` | 15–25 |
+| `wraps?` | chỉ nhận `4` (chuỗi 108 hạt) |
+| `accent?` | boolean, có hạt chủ và tua |
+| `gift?` | `{ box?: bool, wrap?: bool, card?: string ≤200 }` |
+| `note?` | string ≤300 |
+
+### 3.5 Giỏ hàng và đặt đơn
+
+**`POST /cart/quote`**, body `{ items: CartItem[] }`.
+
+`CartItem` = `{ slug: 1–120 ký tự, quantity: 1–99, design?: Design }`, 1–50 dòng. Có `design` thì là vòng tự thiết kế, `slug` chỉ là khoá dòng.
+
+Output:
+
+```text
+{
+  lines: [{ slug, quantity, problem: null | "UNAVAILABLE" | "OUT_OF_STOCK" | "NOT_ENOUGH",
+            product: null | { id, name, categoryName, image: ProductImage | null, unitPriceVnd, stock },
+            lineTotalVnd,
+            design: null | { ...design, beadDetails: [{slug,name,sizeMm,priceVnd}], cordName, fitName, lengthMm, beadsVnd } }],
+  preorder: bool,
+  preorderClosed: bool,
+  payment: { bankTransfer: bool, deposit: null | { percent, amountVnd, reasons: string[] }, holdHours },
+  subtotalVnd, shippingVnd, totalVnd,
+  shipping: { flatFeeVnd, freeFromVnd, eta },
+  canCheckout: bool
+}
+```
+
+Luật tính (xem thêm mục 6):
+
+1. Gộp các dòng trùng `slug`, cộng `quantity`.
+2. Dòng thường: tìm sản phẩm bán được theo slug. Không có thì `UNAVAILABLE`. `stock = 0` thì `OUT_OF_STOCK`, `quantity > stock` thì `NOT_ENOUGH`.
+3. Dòng vòng tự thiết kế: hạt thiếu hoặc không active thì `UNAVAILABLE`, `product=null`. Giá = tổng giá từng hạt + giá hạt chính × 7 nếu có hạt chủ và tua + `feeVnd`. `id` sản phẩm là `"bracelet"`, `categoryName` là `"Vòng tự thiết kế"`, `image` là `null`. `stock` là số vòng làm được sau khi trừ hạt đã giữ cho các vòng phía trước trong giỏ.
+4. `lineTotalVnd` = đơn giá × số lượng, riêng `OUT_OF_STOCK` thì 0.
+5. Trước giờ mở bán mà shop bật đặt chờ (`preorder=true`): bỏ lỗi `OUT_OF_STOCK`, `NOT_ENOUGH` và tính đủ tiền dòng đó.
+6. `preorderClosed` = trước giờ mở bán và shop tắt đặt chờ.
+7. `canCheckout` = mọi dòng `problem=null` và không `preorderClosed`.
+
+Tên vòng: chuỗi 108 hạt là `"Chuỗi 108 hạt <chất liệu chữ thường> quấn 4 vòng[ có hạt chủ và tua]"`, vòng thường là `"Vòng tự thiết kế <chất liệu chữ thường> <số hạt> hạt"`. Chất liệu lấy từ hạt loại `BEAD` xuất hiện nhiều nhất.
+
+**`POST /orders`** đọc token khách nếu có.
+
+| Trường | Luật |
+|---|---|
+| `idempotencyKey` | UUID |
+| `customer.name` | trim, 2–80, lỗi "Vui lòng nhập họ tên người nhận." |
+| `customer.phone` | `phone` |
+| `customer.email?` | rỗng thành `null`, nếu không phải email hợp lệ, lỗi "Email chưa đúng định dạng, ví dụ ten@gmail.com." |
+| `customer.address` | trim, 10–300, lỗi "Vui lòng nhập địa chỉ đủ số nhà, đường, phường, tỉnh." |
+| `customer.note?` | trim ≤500, rỗng thành `null` |
+| `marketingConsent` | boolean, mặc định `false` |
+| `paymentMethod` | `COD` \| `BANK_TRANSFER` |
+| `items` | `CartItem[]` |
+| `expectedTotalVnd?` | số nguyên ≥ 0 |
+
+Output: `201 { data: { code } }` khi tạo mới, `200 { data: { code } }` khi `idempotencyKey` đã có đơn (trả lại đơn cũ, kể cả khi hai request cùng khoá chạy song song).
+
+Thứ tự kiểm tra và lỗi:
+
+| Điều kiện | Status | code | Câu |
+|---|---|---|---|
+| Quá giới hạn đặt đơn | 429 | TOO_MANY_ATTEMPTS | mục 1.7 |
+| `expectedTotalVnd` khác `totalVnd` báo giá lại | 409 | PRICE_CHANGED | "Giá hoặc phí giao vừa thay đổi. Bạn xem lại tổng tiền rồi đặt hàng." |
+| `preorderClosed` | 403 | PREORDER_OFF | "Shop đang tạm ngừng nhận đặt chờ. Bạn nhắn shop để được tư vấn." |
+| Chuyển khoản mà shop chưa có tài khoản ngân hàng | 400 | NO_BANK | "Shop chưa nhận chuyển khoản. Bạn chọn trả tiền khi nhận hàng." |
+| Phải chuyển tiền và số điện thoại đã có ≥ 3 đơn PENDING/PREORDER còn hạn thanh toán | 429 | TOO_MANY_UNPAID | "Số điện thoại này đang có nhiều đơn chờ chuyển khoản. Bạn chuyển khoản hoặc huỷ bớt đơn cũ, hoặc chọn trả khi nhận hàng." |
+| Có dòng lỗi | 409 | CART_CHANGED | "Một số sản phẩm trong giỏ đã thay đổi. Vui lòng xem lại giỏ hàng.", `details` = các dòng lỗi |
+| Trừ kho thất bại do đơn khác vừa mua | 409 | CART_CHANGED | "<câu thiếu hàng> Vui lòng xem lại giỏ hàng.", `details: []` |
+
+Việc phải làm trong một transaction:
+
+1. Tiền cọc = `payment.deposit.amountVnd` khi `COD`, chuyển khoản thì 0.
+2. Phải chuyển tiền (`BANK_TRANSFER` hoặc cọc > 0) thì `paymentDueAt = now + holdHours`.
+3. Có token khách: cập nhật tài khoản đó (điền `address` nếu đang trống, `email` nếu đang trống và khách có nhập, `marketingConsent=true` nếu khách đồng ý). Không có token: upsert Customer theo `phone` (tạo mới đủ thông tin; cập nhật `name`, `address`, `email` nếu có nhập, `marketingConsent=true` nếu đồng ý, không bao giờ tự gỡ đồng ý).
+4. Tạo Order: `code` (mục 6.1), `status=PREORDER` nếu là đặt chờ, nếu không thì mặc định `PENDING`. Ghi các khoản tiền từ báo giá. Mỗi dòng OrderItem ghi `productName`, `unitPriceVnd`, `unitCostVnd` (giá vốn lúc bán, mục 6.3), `quantity`. Dòng thường có `productId`, dòng vòng có `design` = bản chụp thiết kế.
+5. Ghi OrderEvent `CREATED`, actor "Khách".
+6. Không phải đặt chờ thì trừ kho (mục 6.3).
+7. Sau commit: phát sự kiện `order` kiểu `created` (mục 5).
+
+**`GET /orders/:code`** (mã không phân biệt hoa thường). Trang cảm ơn chỉ có mã đơn, nên output không có tên, điện thoại, địa chỉ.
+
+`PublicOrder`:
+
+```text
+{ code, createdAt, status, paymentMethod, paymentStatus, subtotalVnd, shippingVnd, totalVnd, depositVnd, paidVnd,
+  paymentDueAt, refundVnd, refundedAt, cancelReason, cancelledBy, carrier, trackingCode,
+  items: [{ productName, unitPriceVnd, quantity }],
+  timeline: [{ status, at }],        // chỉ sự kiện CREATED và STATUS, theo thời gian tăng dần
+  amountDue,                          // mục 6.2
+  canCancel,                          // status là PENDING hoặc PREORDER
+  madeToOrder,                        // có dòng vòng tự thiết kế hoặc sản phẩm requiresDeposit
+  payment: null | { bankName, accountNumber, accountName, transferNote: code, amountVnd: amountDue, deposit: paymentMethod == "COD" } }
+```
+
+`payment` là `null` khi `amountDue = 0`, đơn CANCELLED hoặc RETURNED, hoặc shop chưa có tài khoản ngân hàng. Không tìm thấy thì 404 "Không tìm thấy đơn hàng".
+
+**`POST /orders/lookup`**, body `{ code: trim ≥4, phone }`. Output `PublicOrder` + `customerName`, `address`. Không khớp thì 404 "Không tìm thấy đơn với mã và số điện thoại này. Bạn kiểm tra lại giúp shop." (cùng một câu cho mọi trường hợp).
+
+**`POST /orders/:code/cancel`**, body `{ phone, reason: trim 2–300 }` (lỗi reason "Chọn lý do huỷ."). Số điện thoại không khớp thì đếm một lần thất bại và trả 404 `PHONE_MISMATCH` "Số điện thoại không khớp với đơn này. Bạn nhập số đã dùng khi đặt hàng.". Khớp thì huỷ với actor khách (mục 6.4), phát sự kiện `order` kiểu `cancelled`, trả `PublicOrder` mới.
+
+### 3.6 Tài khoản khách (`/account`)
+
+| Method, đường dẫn | Input | Output `data` | Lỗi |
+|---|---|---|---|
+| `POST /register` | `{ name: trim 2–80, phone, password: 8–100, orderCode? }` | `201` token khách | 409 `ACCOUNT_EXISTS` "Số điện thoại này đã có tài khoản. Bạn đăng nhập bằng mật khẩu đã tạo." · 409 `NEEDS_ORDER_CODE` "Số này đã từng đặt hàng tại shop. Bạn nhập mã một đơn đã đặt để xác nhận là chủ số điện thoại." |
+| `POST /login` | `{ phone, password }` | token khách | 401 `BAD_CREDENTIALS` "Số điện thoại hoặc mật khẩu chưa đúng." · 429 |
+| `POST /dev-login` | `{ phone? }` | token khách | chỉ có khi `DEV_LOGIN=on` và không phải production. 404 khi chưa có khách |
+| `GET /me` | token khách | `{ name, phone, email, address, marketingConsent, orders: [{ code, createdAt, status, paymentMethod, paymentStatus, totalVnd, items: [{productName, quantity}] }] }`, đơn mới nhất trước | 401 |
+| `PATCH /me` | `{ name: 2–80, email? (rỗng→null), address? (≤300, rỗng→null), marketingConsent: bool }` | `{ ok: true }` | 401 |
+
+Đăng ký: số đã có Customer (từng đặt hàng) nhưng chưa có mật khẩu thì cần `orderCode` là mã một đơn của khách đó, đúng thì đặt mật khẩu và cập nhật tên vào hồ sơ cũ. Đăng nhập đúng thì xoá bộ đếm sai của số đó.
+
+### 3.7 Chat của khách (`/chat`, cần `X-Visitor-Key`)
+
+Hội thoại công khai: `{ id, name, status, unreadForCustomer }`. Tin công khai: `{ id, sender, body, createdAt, staff: { name } | null }`. Nội dung tin: trim 1–2000 ký tự (lỗi "Bạn nhập nội dung tin nhắn." / "Tin nhắn dài quá, tối đa 2.000 ký tự.").
+
+| Method, đường dẫn | Input | Output `data` | Ghi chú |
+|---|---|---|---|
+| `GET /conversation` | | `{ conversation, messages[] }`, tối đa 200 tin cũ nhất trước | 404 "Chưa có cuộc trò chuyện." |
+| `POST /start` | `{ name: trim 2–80, phone? (rỗng hoặc phone), body, pageUrl? ≤300 }` | `201 { id }` | Chưa có hội thoại thì tạo, gắn `customerId` theo token khách, nếu không có token thì theo số điện thoại |
+| `POST /messages` | `{ body }` | `201` tin vừa tạo | 404 khi chưa có hội thoại |
+| `POST /read` | | `{ ok: true }` | đặt `unreadForCustomer=0` |
+| `GET /stream` | | SSE, kênh của hội thoại (mục 5) | 404 khi chưa có hội thoại |
+
+Khi khách gửi tin: tạo ChatMessage `sender=CUSTOMER`. Cập nhật hội thoại: `unreadForStaff += 1`, `lastMessageAt`, `lastMessage` = 200 ký tự đầu, `status=OPEN`. Phát sự kiện `message` với `{ message, conversation }` (hội thoại đủ cột).
+
+### 3.8 Cổng nhà cung cấp
+
+`POST /supplier/orders`, body `{ code: ≤64 }`. Mã được chuẩn hoá: viết hoa, bỏ mọi ký tự không phải `A-Z0-9`. Tìm nhà cung cấp `active=true` có mã đó. Sai thì 401 `BAD_CODE` "Mã giới thiệu không đúng hoặc đã ngừng dùng.".
+
+Output (header `cache-control: no-store`): `{ supplier: { name }, batches: [{ id, name, status, orderedAt, receivedAt, lines: [{ id, quantity, totalCostVnd, inputKg, pricePerKgVnd, material: { name, unit } }] }] }`. Chỉ đợt `ORDERED`, `RECEIVED`, sắp `orderedAt` giảm dần (null cuối), rồi `createdAt` giảm dần. Không bao giờ trả vốn, phí, chi phí khác, hao hụt, kế hoạch bán.
+
+---
+
+## 4. Endpoint quản trị (`/api/v1/admin`)
+
+Trừ `login` và `dev-login`, mọi endpoint cần `requireAdmin` + ma trận quyền (mục 2.4). "404" ở bảng dưới là lỗi `NOT_FOUND` chung khi id không có.
+
+### 4.1 Đăng nhập, phiên
+
+| Method, đường dẫn | Input | Output `data` |
+|---|---|---|
+| `POST /login` | `{ email, password }` | token admin |
+| `POST /dev-login` | | token admin của chủ shop (chỉ khi bật DEV_LOGIN) |
+| `GET /me` | | `StaffContext`, `meta.modules = [{ key, label }]` theo bảng mục 2.4 |
+
+Đăng nhập: tìm StaffUser theo email (trim, chữ thường), `active` và đúng mật khẩu thì cấp token. Nếu không, so với `ADMIN_EMAIL`/`ADMIN_PASSWORD` (email không phân biệt hoa thường, so sánh thời gian hằng). Khớp thì lấy StaffUser chủ shop, chưa có thì tạo `{ email, name: "Chủ shop", role: OWNER }` với hash của `ADMIN_PASSWORD`. Chủ shop đó đang bị khoá thì coi như sai. Sai thì 401 `BAD_CREDENTIALS` "Tài khoản hoặc mật khẩu chưa đúng.". Đúng thì xoá bộ đếm sai của IP.
+
+### 4.2 Danh mục, sản phẩm
+
+**Category input:** `name` 2–120, `slug`, `description`, `guide`, `position` ≥0 (mặc định 0), `metaTitle`, `metaDescription`, `noindex` (mặc định false), `ogTitle`, `ogDescription`, `ogImageUrl`. Các trường chữ là `optionalText`, `ogImageUrl` là ảnh tuỳ chọn.
+
+| Method, đường dẫn | Output | Ghi chú |
+|---|---|---|
+| `GET /categories` | Category[] + `_count.products` (mọi sản phẩm) | |
+| `GET /categories/:id` | Category | 404 |
+| `POST /categories` | `201` Category | |
+| `PUT /categories/:id` | Category | đổi slug thì ghi redirect `category` (mục 6.8) |
+| `DELETE /categories/:id` | 204 | còn sản phẩm thì 409 `IN_USE` "Danh mục còn N sản phẩm. Chuyển sản phẩm sang danh mục khác trước khi xoá." |
+
+**Product input:**
+
+| Trường | Luật |
+|---|---|
+| `name` | trim 2–160 |
+| `slug` | `slug` |
+| `type` | `RETAIL` \| `SUPPLY` \| `CUSTOM`, mặc định RETAIL |
+| `summary`, `description`, `usage`, `origin`, `metaTitle`, `metaDescription`, `ogTitle`, `ogDescription` | `optionalText` |
+| `specs` | `[{ label, value }]` trim, không rỗng, tối đa 20, mặc định `[]` |
+| `priceVnd` | `vnd` |
+| `compareAtPriceVnd` | `vnd`, 0 hoặc không gửi thì `null`. Khác null thì phải > `priceVnd`, lỗi ở path `compareAtPriceVnd`: "Giá gốc phải cao hơn giá bán, hoặc để trống." |
+| `stock` | 0–100.000 |
+| `featured`, `requiresDeposit`, `noindex` | boolean, mặc định false |
+| `model3d` | `ROUND_BOX` \| `INCENSE_BOX` \| null |
+| `shopeeUrl`, `tiktokUrl` | `optionalUrl` |
+| `status` | `DRAFT` \| `PUBLISHED` \| `ARCHIVED` |
+| `ogImageUrl` | ảnh tuỳ chọn |
+| `categoryId` | không rỗng |
+| `images` | `[{ url: imageUrl, alt: optionalText }]` tối đa 12, `position` theo thứ tự mảng |
+
+| Method, đường dẫn | Input | Output | Ghi chú |
+|---|---|---|---|
+| `GET /products` | `page`, `limit`, `q?` (tên không phân biệt hoa thường hoặc slug chứa), `status?`, `category?` (id) | Product[] + `category:{name}` + `images` (1 ảnh đầu) + `_count.packRuns`, tồn kho thật, sắp `updatedAt` giảm dần + meta | |
+| `GET /products/:id` | | Product + `images[]`, tồn kho thật | 404 |
+| `POST /products` | Product input | `201` Product | `featured` thì kiểm còn chỗ (mục 6.9). `type=CUSTOM` thì `stock=0`. `stock > 0` thì ghi StockMovement `ADJUST` "Sửa tồn kho ở form sản phẩm" |
+| `PUT /products/:id` | Product input | Product | Như trên. Chênh lệch tồn kho ≠ 0 thì ghi `ADJUST` với `unitCostVnd` cũ. Ảnh thay toàn bộ. Đổi slug thì ghi redirect `product` |
+| `DELETE /products/:id` | | 204 | đã có PackRun thì 409 `IN_USE` "Sản phẩm đã có N lần đóng gói trong sổ kho nên không xoá được. Chuyển trạng thái sang \"Đã ẩn\" để gỡ khỏi website." |
+| `PATCH /products/:id/featured` | `{ featured }` | `{ id, featured }` | bật thì kiểm còn chỗ |
+| `POST /products/:id/adjust` | Adjust input (mục 4.6) | Product | |
+| `GET /products/:id/components` | | ProductComponent[] theo `position` | |
+| `PUT /products/:id/components` | `{ components: [{ materialId, quantity > 0 }] }` tối đa 20, không trùng nguyên liệu ("Mỗi nguyên liệu chỉ thêm một lần.") | `{ ok: true }` | thay toàn bộ |
+
+### 4.3 Bài viết
+
+**PostCategory input:** như Category nhưng không có `guide`.
+
+**Post input:** `title` 5–160, `slug`, `excerpt`, `content` trim ≥1 ("Bài viết cần có nội dung."), `coverUrl` (ảnh), `coverAlt`, `focusKeyword`, `ogTitle`, `ogDescription`, `ogImageUrl`, `authorName` 2–80, `status`, `publishedAt?` (ISO có múi giờ, hoặc null), `metaTitle`, `metaDescription`, `noindex`, `categoryId`, `featured`, `productIds` (tối đa 3, "Tối đa 3 sản phẩm liên quan.").
+
+`publishedAt` khi lưu: có gửi thì lấy giá trị đó. Không gửi mà `status=PUBLISHED` thì lấy thời điểm lưu, còn lại là `null`.
+
+| Method, đường dẫn | Output | Ghi chú |
+|---|---|---|
+| `GET /post-categories` | PostCategory[] + `_count.posts` | |
+| `GET /post-categories/:id` | PostCategory | 404 |
+| `POST /post-categories` | `201` | |
+| `PUT /post-categories/:id` | PostCategory | đổi slug thì ghi redirect `postCategory` |
+| `DELETE /post-categories/:id` | 204 | còn bài thì 409 `IN_USE` "Chủ đề còn N bài viết. Chuyển bài sang chủ đề khác trước khi xoá." |
+| `GET /posts` | `{ id, title, slug, status, featured, publishedAt, updatedAt, noindex, authorName, category:{name} }`[] + meta. Query `q?` (tiêu đề), `status?`, `category?` | |
+| `GET /posts/:id` | Post đủ cột + `productIds[]` | 404 |
+| `POST /posts` | `201` Post | `featured` thì kiểm còn chỗ |
+| `PUT /posts/:id` | Post | thay danh sách sản phẩm. Đổi slug thì ghi redirect `post` |
+| `DELETE /posts/:id` | 204 | |
+| `PATCH /posts/:id/featured` | `{ id, featured }` | |
+
+### 4.4 Trang chủ, ảnh, SEO
+
+| Method, đường dẫn | Input | Output | Ghi chú |
+|---|---|---|---|
+| `GET /home` | | `{ home, images: [{ id, width, height }] }` | `home` dạng lưu (mục 6.6) |
+| `PUT /home` | Home | Home | mọi `imageId` phải có trong SiteImage, sai thì 400 `BAD_IMAGE` "Có ảnh chưa tải lên xong hoặc đã bị xoá. Tải lại ảnh rồi lưu.". Cùng transaction: xoá SiteImage không còn dùng và tạo cách đây hơn 1 giờ |
+| `POST /site-images` | byte thô, `content-type` `image/webp` \| `image/png`, ≤ 3.000.000 byte | `201 { id, width, height }` | |
+| `POST /media` | byte thô `image/webp` \| `image/png` \| `image/jpeg`, ≤ 8.000.000 byte, query `name?` (cắt 160 ký tự) | `201 { id, mime, width, height, size, path: "/api/media/<id>" }` | |
+| `GET /featured` | | `{ products: [{id,name,status}], posts: [{id,title,status}], limit: { products: 4, posts: 3 } }` | |
+| `GET /seo-pages` | | `{ pages: [...], privatePages: [...] }` (mục 6.7) | |
+| `PUT /seo-pages/:key` | SeoPage input | như `GET /seo-pages` | key lạ thì 404 "Không có trang này trong cài đặt SEO." |
+
+Ảnh tải lên: body rỗng hoặc sai `content-type` thì 400 `BAD_IMAGE`. Kiểu và kích thước đọc từ phần đầu file (mục 6.10), đọc không được thì 400 `BAD_IMAGE`. Câu báo theo từng endpoint, ví dụ "Chưa nhận được ảnh. Ảnh cần là WebP hoặc PNG.", "File không phải ảnh WebP, PNG hoặc JPEG hợp lệ.". Quá dung lượng: xem mục 1.5.
+
+### 4.5 Hạt, ảnh vân
+
+| Method, đường dẫn | Input | Output |
+|---|---|---|
+| `GET /bead-textures` | | `[{ material, finish, beads, minMm, maxMm, texture: null \| { id, version, roughness, brightness, thumb, updatedAt } }]`, gom theo `material` của Bead (`finish` lấy theo nhóm đông hạt nhất), sắp tên theo tiếng Việt |
+| `PUT /bead-textures/:material` | byte webp/png đúng 1024×1024, ≤ 3 MB, query `roughness?` 0–1 (mặc định 0.5), `brightness?` 0.5–1.5 (mặc định 1) | `{ id, material, roughness, brightness, updatedAt, version }`. Upsert theo chất liệu và xoá ảnh chụp hạt cũ |
+| `PUT /bead-textures/:material/thumb` | byte webp/png vuông, cạnh ≤ 512, ≤ 300.000 byte | `{ id, updatedAt, version }` |
+| `PATCH /bead-textures/:material` | `{ roughness?, brightness? }` | `{ id, roughness, brightness, updatedAt, version }` |
+| `DELETE /bead-textures/:material` | | 204 |
+
+Chất liệu không có trong Bead và trong `Material.beadMaterial` thì 404 "Chưa có hạt nào thuộc chất liệu này.". Sai kích thước thì 400 `BAD_IMAGE_SIZE`.
+
+### 4.6 Kho
+
+**Material input:** `name` 2–120, `kind` (`GENERAL` \| `BEAD` \| `CHARM`, mặc định GENERAL), `group` (`PACKAGING` \| `BEAD` \| `CONE` \| `STICK` \| `PRODUCT` \| `CONSUMABLE`, mặc định PACKAGING), `unit` 1–20, `unitsPerKg?` số nguyên dương, `beadMaterial?` ≤60, `markupPct?` 0–1000, `note`.
+
+- `kind=BEAD` mà không có `beadMaterial` thì lỗi ở path `beadMaterial`: "Chọn loại trầm để dùng ảnh vân.".
+- Sau khi kiểm: kind khác GENERAL thì `group=BEAD` và `unitsPerKg=null`. Kind khác BEAD thì `beadMaterial=null`.
+
+**Adjust input:** `{ type: WRITE_OFF | ADJUST, quantity: số nguyên ≠ 0, reason: trim ≥1 }`. `WRITE_OFF` với số dương thì đổi thành số âm. Tồn kho sau điều chỉnh < 0 thì 409 `NOT_ENOUGH_STOCK` "Kho chỉ còn N <đơn vị>.".
+
+| Method, đường dẫn | Output | Ghi chú |
+|---|---|---|
+| `GET /materials` | Material[] + `_count.components` + `model: { fileName, size, updatedAt } \| null` + `texture` (ảnh vân theo `beadMaterial`, có `version`), sắp `group`, `name` | |
+| `POST /materials` | `201` Material | |
+| `PUT /materials/:id` | Material | |
+| `DELETE /materials/:id` | 204 | đang có trong công thức hoặc đợt nhập thì 409 `IN_USE` |
+| `POST /materials/:id/adjust` | Material | ghi StockMovement với `avgCostVnd` |
+| `GET /materials/:id/model` | byte `.glb`, `content-type: model/gltf-binary`, `cache-control: private, no-cache` | 404 "Charm chưa có file 3D." |
+| `PUT /materials/:id/model` | `{ fileName, size, updatedAt }` | byte `model/gltf-binary` hoặc `application/octet-stream`, ≤ 15 MB, phải bắt đầu bằng `glTF`. Chỉ charm (400 `NOT_CHARM`). Sai file thì 400 `BAD_MODEL`. Query `name?` mặc định `charm.glb` |
+| `DELETE /materials/:id/model` | 204 | |
+| `GET /recipes` | sản phẩm có công thức: `{ id, name, type, priceVnd, stock, unitCostVnd, components: [{ quantity, material: { id, name, unit, stock, avgCostVnd, beads: [{priceVnd}] } }], canPack, materialCostVnd, customPriceVnd }` | `canPack = min(floor(stock/quantity))`, `materialCostVnd = Σ quantity × avgCostVnd`, `customPriceVnd` chỉ có ở `CUSTOM` |
+| `POST /pack` | `201` PackRun | xem dưới |
+| `GET /pack-runs` | 50 PackRun mới nhất + `product:{name}` | |
+| `GET /movements` | StockMovement[] + `material:{name,unit}`, `product:{name}`, `batch:{id,name}` + meta. Query `materialId?`, `productId?`, `type?` | |
+
+**Đóng gói** `{ productId, quantity: 1–100.000, note }`, trong một transaction:
+
+1. Không có công thức thì 400 `NO_RECIPE`. Loại `CUSTOM` thì 400 `CUSTOM_NO_PACK`.
+2. Với từng nguyên liệu: trừ `quantity × số lượng` chỉ khi tồn đủ. Thiếu thì 409 `NOT_ENOUGH_STOCK` "Không đủ <tên>: cần N <đơn vị>, kho còn M.".
+3. Giá vốn một đơn vị = Σ số lượng × `avgCostVnd`.
+4. Tạo PackRun và StockMovement: `PACK_CONSUME` cho mỗi nguyên liệu (số âm), `PACK_PRODUCE` cho thành phẩm.
+5. Cộng tồn thành phẩm. `unitCostVnd` mới = bình quân gia quyền (mục 6.3), hàng cũ chưa có giá vốn thì lấy giá của lần đóng này.
+
+### 4.7 Đợt nhập, nhà cung cấp
+
+**Batch input:**
+
+| Trường | Luật |
+|---|---|
+| `name` | trim 2–120 |
+| `supplierId?` | null được |
+| `orderedAt?` | `YYYY-MM-DD` hoặc null |
+| `status` | `PLANNED` \| `ORDERED` |
+| `capitalVnd?` | `vnd` lớn hoặc null |
+| `feePct` | 0–100, mặc định 0 |
+| `note` | `optionalText` |
+| `lines` | `[{ materialId, quantity > 0, totalCostVnd, inputKg?, pricePerKgVnd? }]` tối đa 50 |
+| `extras` | `[{ label, amountVnd, allocate (mặc định true), note }]` tối đa 50 |
+| `writeOffs` | `[{ materialId, quantity > 0, reason }]` tối đa 50. Nguyên liệu phải có trong `lines` ("Nguyên liệu này không có trong đợt nhập.") và tổng hao hụt không vượt số nhập ("Hao hụt nhiều hơn số lượng nhập.") |
+| `plans` | `[{ productId, quantity ≥ 0 }]` tối đa 50. Dòng có `quantity = 0` bỏ đi khi lưu |
+
+`position` của dòng con theo thứ tự mảng. Output đợt nhập luôn kèm `lines`, `extras`, `writeOffs` (theo `position`), `plans`, `supplier: { id, name } | null`.
+
+| Method, đường dẫn | Output | Ghi chú |
+|---|---|---|
+| `GET /batches` | PurchaseBatch[], sắp `createdAt` giảm dần | |
+| `GET /batches/:id` | PurchaseBatch | |
+| `POST /batches` | `201` | |
+| `PUT /batches/:id` | PurchaseBatch | đã nhập kho thì 409 `LOCKED` "Đợt này đã nhập kho, không sửa được nữa. Điều chỉnh kho ở trang Nguyên liệu.". Thay toàn bộ dòng con |
+| `DELETE /batches/:id` | 204 | như trên |
+| `POST /batches/:id/receive` | PurchaseBatch | mục 6.11. Đã nhập thì 409 `ALREADY_RECEIVED`, chưa có dòng thì 400 `EMPTY` |
+
+**Supplier input:** `name` 2–120, `phone`, `note`, `code?` (chuẩn hoá như mục 3.8, bỏ trống thì tự tạo 10 ký tự từ `ABCDEFGHJKMNPQRSTUVWXYZ23456789`, phải dài 8–32: "Mã giới thiệu cần ít nhất 8 chữ và số để khó đoán."), `active` (mặc định true). Trùng tên thì 409 `DUPLICATE_NAME` "Đã có nhà cung cấp cùng tên.", trùng mã thì 409 `DUPLICATE_CODE` "Mã giới thiệu này đã dùng cho nhà cung cấp khác.".
+
+| Method, đường dẫn | Output |
+|---|---|
+| `GET /suppliers` | Supplier[] + `_count.batches`, sắp tên |
+| `POST /suppliers` | `201` Supplier |
+| `PUT /suppliers/:id` | Supplier |
+| `DELETE /suppliers/:id` | 204 (đợt nhập giữ lại, bỏ liên kết). Không có thì 404 "Không tìm thấy nhà cung cấp." |
+
+### 4.8 Đơn hàng
+
+Tab nhanh (`view`):
+
+| view | Điều kiện |
+|---|---|
+| `todo` | (PENDING và `paymentDueAt` null) hoặc (`refundVnd > 0` và `refundedAt` null) |
+| `payment` | PENDING/PREORDER và `paymentDueAt` khác null |
+| `preorder` | PREORDER |
+| `confirmed` | CONFIRMED |
+| `shipping` | SHIPPING |
+| `refund` | `refundVnd > 0` và `refundedAt` null |
+
+| Method, đường dẫn | Input | Output |
+|---|---|---|
+| `GET /orders` | `page`, `limit`, `q?`, `status?`, `channel?`, `view?` | Order[] đủ cột + `_count.items` + meta. `q` tìm trong mã (viết hoa), số điện thoại (bỏ khoảng trắng), tên, `externalCode`, `trackingCode`. View `payment` sắp `paymentDueAt` tăng dần, còn lại `createdAt` giảm dần |
+| `GET /orders/counts` | | `{ todo, payment, preorder, confirmed, shipping, refund }` |
+| `GET /orders/:id` | | Order đủ cột + `items[]` (+ `product: { slug, requiresDeposit } \| null`) + `events[]` (mới nhất trước) + `amountDue`, `next` (trạng thái chuyển được, trừ CANCELLED), `canCancel` (PREORDER/PENDING/CONFIRMED), `suggestedRefund`, `customerHistory: { [status]: số đơn khác của cùng khách }` |
+| `POST /orders/:id/transition` | `{ to, note? ≤500, carrier? ≤80, trackingCode? ≤80 }` | Order |
+| `POST /orders/:id/cancel` | `{ reason: 2–300, refundVnd? }` | Order |
+| `POST /orders/:id/payment` | `{ amountVnd ≥ 1, note? ≤300 }` | Order |
+| `POST /orders/:id/refund` | `{ refundVnd? ≥ 1 }` | Order |
+| `POST /orders/:id/notes` | `{ note: 1–500 }` | `201 { ok: true }`, ghi OrderEvent `NOTE` |
+| `PATCH /orders/:id` | `{ platformFeeVnd?, shippingCostVnd?, depositVnd?, externalCode?, carrier?, trackingCode?, note? }` | Order. Chỉ ghi trường có gửi. Đổi cọc thì ghi NOTE "Đổi tiền cọc Xđ → Yđ", và nếu `amountDue = 0` thì bỏ `paymentDueAt` |
+| `POST /orders/:id/convert` | `{ address: 10–300, shippingVnd? 0–10.000.000, paymentMethod }` | Order |
+| `POST /orders` (nhập đơn tay) | xem dưới | `201` Order |
+
+"Khách cùng người" ở `customerHistory`: theo `customerId` nếu đơn có, nếu không thì theo `customerPhone`.
+
+**Chuyển đơn đặt chờ** (`convert`): đơn phải PREORDER (409 `NOT_PREORDER`). Phí giao không gửi thì tính theo cài đặt cửa hàng. Cập nhật `address`, `shippingVnd`, `totalVnd = subtotal + ship`, `paymentMethod` (chuyển khoản thì `depositVnd = 0`). Hồ sơ khách chưa có địa chỉ thì lưu luôn. Sau đó chuyển sang PENDING (mục 6.4). Tất cả trong một transaction.
+
+**Nhập đơn tay:**
+
+| Trường | Luật |
+|---|---|
+| `channel` | `WEB` \| `SHOPEE` \| `TIKTOK` \| `REFERRAL` \| `OTHER`, mặc định REFERRAL |
+| `externalCode`, `note` | `optionalText` |
+| `createdAt?` | `day` |
+| `customer` | `{ name: 1–80, phone? (rỗng→null), address }` |
+| `items` | `[{ productId, quantity: 1–999, unitPriceVnd }]`, 1–50 dòng |
+| `shippingVnd`, `shippingCostVnd`, `platformFeeVnd` | `vnd`, mặc định 0 |
+| `paymentMethod` | mặc định BANK_TRANSFER |
+| `paymentStatus` | mặc định UNPAID |
+| `paidAt?` | `day` hoặc null |
+| `status` | `CONFIRMED` \| `SHIPPING` \| `COMPLETED`, mặc định COMPLETED |
+
+Sản phẩm không có thì 400 `UNKNOWN_PRODUCT` "Có sản phẩm không còn tồn tại.". Loại SUPPLY thì 400 `NOT_FOR_SALE`. Trong một transaction: upsert khách theo số điện thoại (nếu có), tạo đơn (`code` theo tháng của `createdAt`, `customerPhone` rỗng thì `""`, `address` rỗng thì `""`, `createdById` = nhân viên). `paidAt` không gửi mà `PAID` thì lấy `createdAt` hoặc hiện tại. Trừ kho, ghi `CREATED` với note "Nhập đơn tay".
+
+### 4.9 Khách hàng, tổng quan
+
+| Method, đường dẫn | Input | Output |
+|---|---|---|
+| `GET /customers` | `page`, `limit`, `q?` (tên hoặc số điện thoại) | Customer đủ cột (không có `passwordHash`) + `_count.orders` + `spentVnd` (tổng `totalVnd` đơn COMPLETED) + `lastOrderAt`, sắp `updatedAt` giảm dần + meta |
+| `GET /customers/:id` | | Customer + `orders[]` (+ `_count.items`) mới nhất trước |
+| `PUT /customers/:id` | `{ name: 2–120, phone, email (rỗng→null, "Email chưa đúng"), address }` | Customer. Không sửa `marketingConsent` |
+| `DELETE /customers/:id` | | 204. Đơn giữ lại, bỏ liên kết |
+| `GET /dashboard` | | `{ ordersByStatus: { [status]: n }, lowStock: [{id,name,stock}] (sản phẩm PUBLISHED không phải SUPPLY, tồn thật ≤ 3, ít nhất trước, tối đa 8), lowMaterials: [{id,name,stock,unit}] (tồn ≤ 10, tối đa 8), recentOrders: [{id,code,customerName,totalVnd,status,channel,createdAt}] (8 đơn) }` |
+
+### 4.10 Chi phí, báo cáo
+
+**Expense input:** `spentAt` (`day`, "Chọn ngày phát sinh."), `category` 1–60, `amountVnd` 1–2.000.000.000, `note`.
+
+| Method, đường dẫn | Input | Output |
+|---|---|---|
+| `GET /expenses` | `from?`, `to?` (`month`), `category?` | Expense[] sắp `spentAt` giảm dần, rồi `createdAt` giảm dần. `meta.categories = ["Khấu hao","Mặt bằng","Lương","Quảng cáo","Phí sàn","Vận chuyển","Bao bì ship","Khác"]` |
+| `POST /expenses` | Expense input | `201` |
+| `PUT /expenses/:id` | Expense input | Expense |
+| `DELETE /expenses/:id` | | 204 |
+| `GET /reports/profit` | `from`, `to` (`month`, bắt buộc), `categoryId?`, `channel?` | xem dưới |
+
+**Báo cáo lợi nhuận.** Khoảng thời gian từ đầu tháng `from` tới hết tháng `to`, theo giờ Việt Nam.
+
+- Đơn được tính: CONFIRMED, SHIPPING, COMPLETED, lọc theo `createdAt` và `channel` nếu có.
+- Lọc theo `categoryId` thì chỉ lấy dòng thuộc danh mục đó. Đơn không còn dòng nào thì bỏ. Không cộng ship và phí sàn.
+- Có lọc `categoryId` hoặc `channel` thì `includesSharedCosts=false`, không trừ chi phí phát sinh và chi phí khác của đợt nhập.
+- Mỗi tháng (kể cả tháng không có số liệu) có: `orders`, `revenueVnd` (Σ giá × số lượng), `costVnd` (Σ giá vốn × số lượng), `platformFeeVnd`, `shippingVnd`, `shippingCostVnd`, `expensesVnd`, `batchOtherVnd` (PurchaseExtra `allocate=false` theo tháng `receivedAt` của đợt), `collectedVnd` (Σ `totalVnd` đơn không huỷ, theo tháng `paidAt`).
+- `grossProfitVnd = revenue − cost`.
+- `netProfitVnd = revenue − cost − platformFee + shipping − shippingCost − expenses − batchOther`.
+- `pct(a, b)`: `b > 0` thì làm tròn `a/b×100` tới 1 chữ số thập phân, nếu không thì `null`.
+
+Output:
+
+```text
+{ from, to, categoryId | null, channel | null, includesSharedCosts,
+  total: { ...các trường tháng, grossProfitVnd, netProfitVnd, batchOtherPct, grossMarginPct },
+  channels: [{ channel, orders, revenueVnd (Σ subtotalVnd), platformFeeVnd }],
+  months: [{ month: "YYYY-MM", ...các trường, grossProfitVnd, netProfitVnd, batchOtherPct }],
+  categories: [{ id | null, name, quantity, revenueVnd, costVnd, grossProfitVnd }]   // doanh thu giảm dần
+  topProducts: [{ name, quantity, revenueVnd, costVnd, grossProfitVnd }]             // 10 dòng đầu
+  expenses: [{ category, amountVnd }]        // gồm "Đợt nhập: <tên khoản>", số tiền giảm dần
+  itemsMissingCost }                          // số dòng đơn có unitCostVnd = 0
+```
+
+Dòng không còn sản phẩm: danh mục là "Vòng tự thiết kế" nếu có `design`, nếu không thì "Sản phẩm đã xoá". Sản phẩm gom theo `productId`, vòng tự thiết kế gom chung một dòng "Vòng tự thiết kế".
+
+### 4.11 Hộp thư
+
+Hội thoại dạng danh sách: `{ id, channel, name, phone, status, tags, unreadForStaff, lastMessage, lastMessageAt, assignee: { id, name } | null }`.
+
+| Method, đường dẫn | Input | Output |
+|---|---|---|
+| `GET /inbox/conversations` | `view` (`all` \| `mine` \| `unassigned` \| `closed`, mặc định all), `q?` | tối đa 100, `lastMessageAt` giảm dần. Khác `closed` thì bỏ CLOSED. `q` tìm tên (không phân biệt hoa thường), số điện thoại (bỏ khoảng trắng) hoặc trùng đúng một tag |
+| `GET /inbox/unread` | | `{ unread }` = Σ `unreadForStaff` các hội thoại chưa đóng |
+| `GET /inbox/conversations/:id` | | `{ conversation (đủ cột + assignee + customer: { id, name, phone, email, address, marketingConsent, orders: 5 đơn gần nhất {id,code,totalVnd,status,createdAt} }), messages: tối đa 500, cũ nhất trước, + staff:{name} }` |
+| `POST /inbox/conversations/:id/messages` | `{ body: 1–2000 }` ("Nhập nội dung trả lời.") | `201` tin. Cập nhật `unreadForCustomer += 1`, `unreadForStaff = 0`, `lastMessage*`, `status=PENDING`, chưa có người phụ trách thì gán người trả lời. Phát `message` |
+| `PATCH /inbox/conversations/:id` | `{ status?, assigneeId? (null được), tags? (≤10, mỗi tag 1–30), note?, name? 1–80, phone?, customerId? (null được) }` | dạng danh sách. Phát `conversation` |
+| `POST /inbox/conversations/:id/read` | | dạng danh sách, `unreadForStaff=0`. Phát `conversation` |
+| `GET /inbox/stream` | | SSE kênh `inbox` |
+| `GET /inbox/staff` | | `[{ id, name }]` nhân viên active, sắp tên |
+| `GET /inbox/quick-replies` | | QuickReply[] theo `position` |
+| `PUT /inbox/quick-replies` | `{ items: [{ title, body ≤2000 }] ≤50 }` | thay toàn bộ, trả danh sách mới |
+
+### 4.12 Cửa hàng, nhân viên (chỉ OWNER)
+
+| Method, đường dẫn | Input | Output |
+|---|---|---|
+| `GET /store` | | Store |
+| `PUT /store` | Store input (mục 6.5) | Store đã lưu |
+| `GET /staff` | | StaffUser[] (không có hash), `permissions` đã chuẩn hoá, sắp `role`, `name` |
+| `POST /staff` | `{ email (chữ thường), name ≥2, role, active (mặc định true), permissions?, password ≥8 }` | `201` StaffUser |
+| `PUT /staff/:id` | như trên, `password` để trống thì giữ mật khẩu cũ | StaffUser. Sửa chính mình mà khoá hoặc hạ khỏi OWNER thì 409 `SELF_LOCK` |
+| `DELETE /staff/:id` | | 204. Xoá chính mình thì 409 `SELF_DELETE` |
+
+---
+
+## 5. Sự kiện thời gian thực (SSE)
+
+- Header: `content-type: text/event-stream`, `cache-control: no-cache, no-transform`, `connection: keep-alive`, `x-accel-buffering: no`.
+- Ngay khi nối gửi `: connected\n\n`. Cứ 25 giây gửi `: ping\n\n`.
+- Mỗi sự kiện: `event: <type>\ndata: <JSON cả sự kiện>\n\n`.
+- Kênh: `inbox` (CMS) và `conversation:<id>` (khách).
+
+| type | Phát tới | data |
+|---|---|---|
+| `message` | `inbox` và kênh của hội thoại | `{ type, conversationId, data: { message, conversation } }` |
+| `conversation` | `inbox` và kênh của hội thoại | `{ type, conversationId, data: { conversation } }` |
+| `order` | chỉ `inbox` | `{ type: "order", data: { id, code, kind: "created" \| "cancelled" \| "expired", customerName, totalVnd } }` |
+
+Hiện chỉ chạy trong bộ nhớ của một tiến trình. Bản mới chạy nhiều tiến trình thì cần Postgres LISTEN/NOTIFY hoặc Redis.
+
+## 6. Luật nghiệp vụ dùng chung
+
+### 6.1 Mã đơn
+
+`AC` + 2 số cuối năm + 2 số tháng (giờ máy chủ) + 6 ký tự ngẫu nhiên an toàn từ `ABCDEFGHJKLMNPQRSTUVWXYZ23456789`. Ví dụ `AC2611K7Q2MX`.
+
+### 6.2 Tiền của đơn
+
+- `amountDue = max(0, (BANK_TRANSFER ? totalVnd : depositVnd) − paidVnd)`.
+- `paymentStatus`:
+  1. `REFUNDED` nếu có `refundedAt` và `refundVnd > 0`.
+  2. Nếu không: `PAID` nếu `totalVnd > 0` và `paidVnd ≥ totalVnd`.
+  3. Nếu không: `DEPOSITED` nếu `paidVnd > 0`.
+  4. Còn lại `UNPAID`.
+- Phí giao: tạm tính 0 thì 0. `freeFromVnd` khác null và tạm tính ≥ `freeFromVnd` thì 0. Còn lại `flatFeeVnd`.
+- Tiền cọc: cần `deposit.enabled`, shop có `bank` và tạm tính > 0. Lý do theo thứ tự:
+  1. `forCustom` và đơn có vòng tự thiết kế: "đơn có vòng tự thiết kế".
+  2. `forPreorder` và là đặt chờ: "đơn đặt chờ trước ngày mở bán".
+  3. `forMarked` và có sản phẩm `requiresDeposit`: "đơn có hàng đặt làm".
+  4. `minOrderVnd` khác null và tạm tính ≥ `minOrderVnd`: "đơn có giá trị lớn" (khi > 0) hoặc "mọi đơn trả khi nhận hàng" (khi = 0).
+
+  Không có lý do nào thì `null`. Có thì số tiền = `min(tạm tính, ceil(tạm tính × percent / 100 / 1000) × 1000)`.
+
+### 6.3 Tồn kho
+
+- Sản phẩm `RETAIL`: trừ `Product.stock`.
+- Sản phẩm `CUSTOM` (vòng xâu sẵn): trừ nguyên liệu theo công thức (`ProductComponent`). Tồn hiển thị = `min(floor(Material.stock / quantity))` qua các thành phần, không có thành phần thì 0. Mọi output sản phẩm cho web và CMS đều dùng tồn này.
+- Vòng tự thiết kế: trừ nguyên liệu gắn với từng hạt (`Bead.materialId`), một hạt một đơn vị nhân số vòng. Hạt chưa gắn nguyên liệu thì 409 `BEAD_NO_STOCK`.
+- Trừ kho có điều kiện (`stock ≥ cần`) để hai đơn cùng lúc không làm kho âm. Thiếu thì 409 `NOT_ENOUGH_STOCK`, với câu "Không đủ <tên>: cần N <đơn vị>, kho còn M." (nguyên liệu) hoặc "\"<tên>\" chỉ còn N." (sản phẩm).
+- Mỗi lần trừ hoặc trả ghi StockMovement: `SALE` (số âm) hoặc `RETURN` (số dương), kèm `orderId`, `unitCostVnd` (giá vốn bình quân nguyên liệu hoặc `Product.unitCostVnd`) và note.
+- Trả kho khi huỷ, hoàn: cộng lại đúng theo tổng các dòng sổ kho của đơn, không tính lại từ công thức.
+- Giá vốn một đơn vị lúc bán: sản phẩm thường = `unitCostVnd` (null là 0); có nguyên liệu = Σ `avgCostVnd × số lượng`.
+- Bình quân gia quyền: `total = max(0, tồn) + nhập`; `total > 0` thì `(max(0, tồn) × giá cũ + nhập × giá mới) / total`, nếu không thì lấy giá mới.
+- Đơn giữ kho khi trạng thái khác PREORDER, CANCELLED, RETURNED.
+
+### 6.4 Vòng đời đơn
+
+Mọi thao tác dưới đây chạy trong transaction và khoá dòng đơn trước (`SELECT ... FOR UPDATE`). Chi tiết lý do ở `docs/web/plans/order-flow-2026-11.md`.
+
+| Từ | Được chuyển sang |
+|---|---|
+| PREORDER | PENDING, CONFIRMED, CANCELLED |
+| PENDING | CONFIRMED, CANCELLED |
+| CONFIRMED | SHIPPING, CANCELLED |
+| SHIPPING | COMPLETED, RETURNED |
+| COMPLETED | RETURNED |
+| CANCELLED | PENDING |
+| RETURNED | (không) |
+
+Nhãn: PREORDER "Chờ chuẩn bị", PENDING "Chờ xác nhận", CONFIRMED "Đã xác nhận", SHIPPING "Đang giao", COMPLETED "Đã giao", CANCELLED "Đã huỷ", RETURNED "Hoàn hàng".
+
+**Chuyển trạng thái** (`transition`):
+
+1. `to = CANCELLED` thì 400 `USE_CANCEL` "Huỷ đơn cần lý do, dùng nút Huỷ đơn.".
+2. Không có trong bảng thì 409 `BAD_TRANSITION` "Đơn đang \"<nhãn>\", không chuyển sang \"<nhãn>\" được.".
+3. Đổi kho: đang giữ kho mà sắp không giữ thì trả kho. Đang không giữ mà sắp giữ thì trừ kho, note "Chốt đơn đặt chờ <mã>" (từ PREORDER) hoặc "Mở lại đơn <mã>". Thiếu thì 409 `NOT_ENOUGH_STOCK` "Không đủ hàng để mở lại đơn." hoặc "Không đủ hàng để chốt đơn.", nối thêm câu thiếu hàng.
+4. `to ≠ PENDING` thì `paymentDueAt = null`.
+5. SHIPPING: ghi `carrier`, `trackingCode` (không gửi thì giữ giá trị cũ).
+6. COMPLETED, COD, chưa thu đủ: `paidVnd = totalVnd`, `paidAt = now`, ghi `PAYMENT` "Tiền thu hộ khi giao".
+7. RETURNED và đã thu tiền: `refundVnd = max(0, paidVnd − shippingVnd)`.
+8. Từ CANCELLED: xoá `cancelReason`, `cancelledBy`, `refundVnd = 0`, `refundedAt = null`. Còn tiền phải chuyển thì `paymentDueAt = now + holdHours`.
+9. Tính lại `paymentStatus`. Ghi `STATUS`, note = "hãng · mã vận đơn" (nếu có), nối bằng ". " với ghi chú.
+
+**Huỷ** (`cancelOrder`):
+
+- Ai được huỷ ở trạng thái nào: khách và hệ thống huỷ PREORDER, PENDING. Nhân viên huỷ PREORDER, PENDING, CONFIRMED.
+- Không được thì 409 `CANNOT_CANCEL`. Câu cho khách: "Đơn này đã huỷ." hoặc "Shop đã xác nhận đơn này. Bạn nhắn hoặc gọi shop để huỷ.". Câu cho nhân viên: "Đơn đang \"<nhãn>\", không huỷ được." và thêm " Khách không nhận hàng thì ghi Hoàn hàng." nếu đang SHIPPING.
+- Tiền hoàn gợi ý = `max(0, paidVnd − giữ lại)`. Phần giữ lại = `min(depositVnd, paidVnd)` khi đơn CONFIRMED và có hàng làm riêng, còn lại là 0.
+- Nhân viên gửi `refundVnd` thì dùng số đó, kẹp trong `[0, paidVnd]`.
+- Đơn đang giữ kho thì trả kho.
+- Ghi: `status=CANCELLED`, `cancelReason`, `cancelledBy` (`CUSTOMER` \| `STAFF` \| `SYSTEM`), `paymentDueAt=null`, `refundVnd`, `refundedAt=null`, tính lại `paymentStatus`.
+- Ghi `STATUS`, `amountVnd` = tiền hoàn (bỏ trống nếu 0), note = lý do + "Cần hoàn Xđ" + "Giữ Yđ tiền cọc". Số tiền viết theo kiểu vi-VN, ví dụ `150.000`.
+
+**Ghi nhận tiền** (`recordPayment`): đơn CANCELLED hoặc RETURNED thì 409 `ORDER_CLOSED`. `paidVnd = min(totalVnd, paidVnd + số tiền)`. Đủ cả đơn thì đặt `paidAt`. `amountDue` về 0 thì bỏ `paymentDueAt`. Ghi `PAYMENT` với số thực cộng thêm.
+
+**Đánh dấu đã hoàn** (`markRefunded`): số tiền = số gửi lên hoặc `refundVnd` đang có. ≤ 0 thì 409 `NO_REFUND`. Đã hoàn thì 409 `ALREADY_REFUNDED`. Ghi `refundedAt`, `paymentStatus=REFUNDED`, sự kiện `REFUND`.
+
+**OrderEvent.actor**: tên nhân viên (không có tên thì email), "Khách" hoặc "Hệ thống". `staffId` chỉ có khi là nhân viên.
+
+### 6.5 Cửa hàng (Setting `store`)
+
+```text
+{ name, phone, email, address, openingHours?, shopeeUrl?, tiktokUrl?, facebookUrl?, zaloUrl?, youtubeUrl?,
+  shipping: { flatFeeVnd, freeFromVnd | null, eta },
+  returnPolicy,
+  bank?: { bankName, accountNumber, accountName },
+  preorderEnabled?,          // không có thì coi như bật
+  launchAt?: ISO | null,     // trước giờ này là đặt chờ. Ngày sai coi như đã mở bán
+  countdownRedirect?,
+  deposit?: { enabled, percent: 30–50, forCustom, forPreorder, forMarked, minOrderVnd | null },
+  paymentHoldHours?: 2–72 }  // mặc định 24
+```
+
+- Đọc nới: dạng cọc cũ `{ enabled, percent, scope: "ALL" | "SPECIAL" }` được đổi thành `forCustom=forPreorder=forMarked=true` và `minOrderVnd = 0` (ALL) hoặc `null`.
+- Không đọc được thì dùng mặc định: tên "An Chi Trầm Hương", phí giao 30.000, miễn phí từ 1.000.000, "2–4 ngày làm việc", các trường chữ rỗng.
+- Ghi chặt:
+  - `name` bắt buộc ("Nhập tên cửa hàng").
+  - Email rỗng hoặc dạng `\S+@\S+\.\S+`.
+  - Link mạng xã hội rỗng hoặc `^https://\S+$` ("Link phải bắt đầu bằng https://").
+  - `launchAt` phải đọc được ("Ngày giờ mở bán chưa đúng").
+  - `percent` sai thì "Cọc tối thiểu 30%" / "Cọc tối đa 50%" / "Phần trăm cọc là số nguyên".
+  - `paymentHoldHours` sai thì "Hạn thanh toán ít nhất 2 giờ" / "Hạn thanh toán tối đa 72 giờ".
+
+### 6.6 Trang chủ (Setting `home`)
+
+Dạng lưu:
+
+```text
+{ banner: { eyebrow ≤60, title 1–90, text ≤240, imageId, imageAlt ≤160, primary: Link, secondary: Link | null },
+  slides: 1–6 × { eyebrow, title 1–90, text, imageId, imageAlt, cta: Link | null } }
+```
+
+- `Link = { label 1–40, href ≤300 }`. `href` bắt đầu `/` (không phải `//`) hoặc `https://` ("Link cần bắt đầu bằng / hoặc https://").
+- `imageId` khớp `^[a-z0-9]{10,40}$` hoặc null.
+- Lỗi tiêu đề: "Banner cần có tiêu đề." / "Slide cần có tiêu đề.". Lỗi số slide: "Cần ít nhất một slide." / "Tối đa 6 slide.".
+- Dạng công khai: bỏ `imageId`, `imageAlt`, thay bằng `image: { id, version (createdAt ms), width, height, alt } | null`.
+- Chưa cấu hình thì dùng nội dung mặc định trong `apps/api/src/lib/home.ts`, chép nguyên văn.
+
+### 6.7 SEO trang không có slug (Setting `seo-pages`)
+
+- Các trang: `home` (/), `products` (/san-pham), `posts` (/bai-viet), `bracelet` (/thiet-ke-vong-tay), `about` (/gioi-thieu), `policy` (/chinh-sach).
+- Mặc định (tiêu đề, mô tả, `absoluteTitle`) chép nguyên văn từ `apps/api/src/lib/seo-pages.ts`, phải khớp `apps/web/src/lib/page-seo.ts`.
+- Input: `metaTitle` ≤120, `metaDescription` ≤300, `noindex` (mặc định false), `ogTitle` ≤120, `ogDescription` ≤300, `ogImageUrl` (ảnh tuỳ chọn).
+- Admin trả `pages: [{ key, path, label, absoluteTitle, title, description, metaTitle, metaDescription, noindex, ogTitle, ogDescription, ogImageUrl }]` và `privatePages: [{ path, label }]` (giỏ hàng, thanh toán, đơn hàng, tra cứu, đăng nhập, đăng ký, tài khoản).
+- Công khai trả `title = metaTitle ?? mặc định`, `description` tương tự.
+
+### 6.8 Redirect khi đổi slug (Setting `redirects`)
+
+- Tiền tố: product `/san-pham/`, category `/danh-muc/`, post `/bai-viet/`, postCategory `/chu-de/`.
+- Khi đổi slug từ A sang B (A ≠ B):
+  1. Mọi mục đang trỏ tới A chuyển sang trỏ tới B, để luôn chỉ một bước.
+  2. Xoá mục có khoá B.
+  3. Thêm A → B.
+
+### 6.9 Nổi bật trang chủ
+
+Tối đa 4 sản phẩm, 3 bài viết `featured=true` (không đếm chính mục đang sửa). Đầy thì 409 `FEATURED_FULL` "Trang chủ đã đủ N sản phẩm nổi bật. Bỏ nổi bật một sản phẩm khác trước." (bài viết đổi chữ "sản phẩm" thành "bài viết").
+
+### 6.10 Đọc kích thước ảnh
+
+Không dùng thư viện xử lý ảnh, chỉ đọc phần đầu file:
+
+- WebP: `RIFF....WEBP`, rồi theo chunk:
+  - `VP8X`: width = 1 + uint24LE tại byte 24, height = 1 + uint24LE tại byte 27.
+  - `VP8 `: uint16LE tại byte 26 và 28, lấy 14 bit thấp.
+  - `VP8L`: lấy uint32LE tại byte 21. Width = 1 + 14 bit thấp, height = 1 + 14 bit tiếp theo.
+- PNG: chữ ký `0x89504E47`, width và height là uint32BE tại byte 16 và 20.
+- JPEG: bắt đầu `FF D8`. Duyệt marker theo độ dài, tìm SOF (`C0`–`CF`, trừ `C4`, `C8`, `CC`). Height là uint16BE tại byte +5, width là uint16BE tại byte +7.
+
+### 6.11 Nhập kho một đợt
+
+Trong một transaction:
+
+1. Chi phí chia: Σ `extras` có `allocate=true`.
+2. Với mỗi dòng: tỉ lệ = thành tiền dòng / tổng tiền hàng. Tổng tiền hàng = 0 thì chia đều theo số dòng. Gom theo nguyên liệu: `quantityIn`, `costVnd += thành tiền + chi phí chia × tỉ lệ`.
+3. `received = max(0, quantityIn − hao hụt)`. `unitCostVnd = costVnd / received`, `received = 0` thì 0. (Công thức có bản sao ở `apps/cms/src/lib/batch.ts`.)
+4. Mỗi nguyên liệu:
+   - Cộng `received` vào tồn, `avgCostVnd` = bình quân gia quyền.
+   - Có `markupPct` thì giá hạt = `ceil(avgCostVnd × (1 + markup/100) / 1000) × 1000` (giá vốn ≤ 0 thì 0). Giá > 0 thì cập nhật mọi Bead của nguyên liệu: `priceVnd`, `active=true`.
+   - Ghi `PURCHASE` với `quantityIn`.
+5. Mỗi hao hụt ghi `WRITE_OFF` (số âm), note "<lý do> (khi nhận <tên đợt>)".
+6. Tính lại giá mọi sản phẩm `CUSTOM`: `feeVnd` + Σ giá hạt × số lượng. Thành phần không có hạt thì bỏ qua. Có hạt giá ≤ 0 thì cả giá là 0. Chỉ ghi khi giá đổi.
+7. `status=RECEIVED`, `receivedAt=now`.
+
+## 7. Việc nền
+
+Chạy lần đầu 10 giây sau khi khởi động, sau đó cứ 5 phút một lần. Mỗi lần:
+
+1. Lấy tối đa 100 đơn PENDING/PREORDER có `paymentDueAt < now`.
+2. Với từng đơn, trong transaction riêng:
+   - `amountDue = 0` thì chỉ bỏ `paymentDueAt`.
+   - Nếu không thì huỷ với actor hệ thống, lý do "Quá hạn thanh toán".
+3. Lỗi ở một đơn không chặn các đơn khác.
+4. Mỗi đơn bị huỷ phát sự kiện `order` kiểu `expired`.
+
+Chạy nhiều tiến trình thì cần khoá (advisory lock) để không chạy trùng.
+
+## 8. Script ngoài HTTP
+
+- `prisma/seed.ts` nạp `prisma/sample-data.json`, chạy lại nhiều lần được. Cờ `--reset` (xoá rồi nạp), `--initial` (dữ liệu lúc cài đặt). Seed nhập kho đợt đầu bằng cùng luật mục 6.11.
+- Migration: giữ thư mục `prisma/migrations`. Bản mới có thể tiếp tục chạy `prisma migrate deploy` hoặc chuyển sang công cụ khác, nhưng không được đổi schema đang có.
+
+## 9. Cách kiểm bản viết lại
+
+1. Dựng bộ test gọi HTTP vào API hiện tại, lưu input và output cho từng endpoint ở trên, gồm cả các ca lỗi trong bảng.
+2. Chạy cùng bộ test vào bản mới trên cùng database đã seed. So sánh status, body và header của endpoint ảnh, SSE. Bỏ qua giá trị luôn khác nhau như id, thời gian, mã đơn ngẫu nhiên.
+3. Token và mật khẩu: token do bản cũ cấp phải dùng được ở bản mới và ngược lại. Hash mật khẩu cũ phải đăng nhập được.
+4. Kiểm tranh chấp: hai đơn cùng lúc mua món cuối, hai request cùng `idempotencyKey`. Không được âm kho, không được tạo hai đơn.
+
+---
+
+## Nhật ký thay đổi
+
+Mỗi dòng: ngày, phần đổi, input/output thay đổi thế nào. Mới nhất ở trên.
+
+| Ngày | Phần | Thay đổi |
+|---|---|---|
+| 2026-11-28 | Toàn bộ | Bản đầu, ghi lại API ở commit `9747814` |

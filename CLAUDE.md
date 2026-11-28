@@ -48,6 +48,8 @@ Không có test tự động và lint. Kiểm tra trước khi commit: `npm run 
 
 `docs/web` và `docs/cms`, mỗi nơi có `seo/`, `design/`, `plans/`, `backlog/`. Xem `docs/README.md`, file này cũng mô tả nghiệp vụ backend (đặt hàng, kho, tài khoản, chat, nhân viên). Sửa code làm thay đổi hiện trạng thì cập nhật docs trong cùng commit.
 
+**Hợp đồng backend:** `docs/backend-contract.md` là file duy nhất ghi input, output bắt buộc của `apps/api`, để sau này viết lại bằng Rust mà web và CMS không phải sửa. Mọi thay đổi ở `apps/api` làm đổi thứ nhìn thấy từ ngoài thì sửa mục tương ứng trong file này và thêm một dòng vào "Nhật ký thay đổi" ở cuối file, trong cùng commit. Thứ nhìn thấy từ ngoài gồm: endpoint, quyền, trường input và luật kiểm, dạng output, status, mã lỗi, câu báo lỗi, header, sự kiện SSE, luật tiền, kho, trạng thái đơn, biến môi trường, việc nền. Sửa bên trong mà input, output không đổi thì không cần ghi. Đổi `schema.prisma` thì ghi vào nhật ký một dòng tóm tắt bảng, cột đã đổi.
+
 ## Lưu ý môi trường
 
 Đường dẫn dự án nằm trên ổ ExFAT, macOS tự sinh file `._*`. Chúng đã được ignore, script duyệt file phải bỏ qua.

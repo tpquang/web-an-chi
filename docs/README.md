@@ -17,7 +17,7 @@ Docs mô tả **An Chi đang có gì và sẽ làm gì**. Cách làm đúng nằ
 
 ## Backend
 
-Không có thư mục riêng, nguồn chuẩn là code.
+Không có thư mục riêng, nguồn chuẩn là code. Input, output bắt buộc của từng endpoint (dùng khi viết lại API bằng ngôn ngữ khác) ghi ở [backend-contract.md](backend-contract.md).
 
 - **Stack:** Node.js, Express 5, Prisma 7, PostgreSQL. Chỉ `apps/api` truy cập database. Web gọi API từ server của Next, trình duyệt chỉ gọi route handler `/api/*` của web. Web cache dữ liệu 60 giây.
 - **Vì sao PostgreSQL:** đơn hàng và tồn kho cần transaction, ràng buộc khoá ngoại; `JSONB` đủ cho thông số riêng từng loại trầm. Prisma giữ ở 7.x tới khi bản 8 ra chính thức.
