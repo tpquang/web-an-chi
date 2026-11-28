@@ -153,6 +153,8 @@ Trượt từ cạnh, rộng `min(360px, 88vw)`, cộng thêm `env(safe-area-ins
 
 Phép thử: nhãn đọc như "hiện cái gì" thì dùng checkbox, đọc như "bật cái gì" thì dùng switch.
 
+Công tắc ở CMS vẽ bằng `SwitchTrack` trong `components/ui/Field.tsx`: rãnh 40×24px, núm 20px, khe 2px, ghi px chứ không theo thang spacing (thang 0.2rem của CMS cho khe lẻ, núm bị lệch). Công tắc mới dùng lại `SwitchTrack`, không tự vẽ.
+
 ## Bán hàng
 
 | Component | Quy cách |

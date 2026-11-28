@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api, errorMessage } from "../lib/api";
+import { SwitchTrack } from "./ui/Field";
 import { showToast } from "./ui/Toast";
 
 // Bật tắt nổi bật trang chủ ngay trên danh sách. API chặn khi đã đủ chỗ (4 sản phẩm, 3 bài viết) và trả câu báo lỗi
@@ -30,9 +31,7 @@ export function FeaturedToggle({ kind, id, name, checked, onChange }: { kind: "p
       onClick={toggle}
       className="inline-flex min-h-11 items-center"
     >
-      <span className={`relative h-6 w-10 flex-none rounded-full transition-colors duration-(--d-fast) ${busy ? "opacity-60" : ""} ${checked ? "bg-wood" : "bg-line-strong"}`}>
-        <span className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-surface shadow-e1 transition-transform duration-(--d-fast) ${checked ? "translate-x-4" : ""}`} />
-      </span>
+      <SwitchTrack checked={checked} busy={busy} />
     </button>
   );
 }

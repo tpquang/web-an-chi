@@ -116,18 +116,31 @@ export function Switch({ checked, onChange, label, disabled }: SwitchProps) {
         aria-checked={checked}
         disabled={disabled}
         onClick={() => onChange(!checked)}
-        className={`relative h-6 w-10 flex-none rounded-full transition-colors duration-(--d-fast) disabled:opacity-60 ${checked ? "bg-wood" : "bg-line-strong"}`}
+        className="flex-none rounded-full disabled:opacity-60"
       >
-        <span
-          className={`absolute top-0.5 left-0.5 size-5 rounded-full bg-surface shadow-e1 transition-transform duration-(--d-fast) ${checked ? "translate-x-4" : ""}`}
-        />
+        <SwitchTrack checked={checked} />
       </button>
       <span>{label}</span>
     </label>
   );
 }
 
-type NumberProps = Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & {
+// Phần vẽ rãnh và núm, dùng chung cho Switch và FeaturedToggle.
+// Kích thước ghi px vì thang --spacing 0.2rem của CMS cho khe 1.6px, trình duyệt làm tròn lệch nên núm không nằm giữa rãnh
+export function SwitchTrack({ checked, busy }: { checked: boolean; busy?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`flex h-[24px] w-[40px] items-center rounded-full p-[2px] transition-colors duration-(--d-fast) ${busy ? "opacity-60" : ""} ${checked ? "bg-wood" : "bg-line-strong"}`}
+    >
+      <span
+        className={`size-[20px] rounded-full bg-surface shadow-e1 transition-transform duration-(--d-fast) ${checked ? "translate-x-[16px]" : ""}`}
+      />
+    </span>
+  );
+}
+
+type NumberProps =Omit<InputHTMLAttributes<HTMLInputElement>, "value" | "onChange"> & {
   value: number | null;
   onChange: (value: number | null) => void;
   suffix?: string;
