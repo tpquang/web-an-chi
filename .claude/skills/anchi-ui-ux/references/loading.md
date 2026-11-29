@@ -81,4 +81,4 @@ Không giả lập thời gian chờ khi kết quả đã có.
 - Nút giữ nguyên kích thước khi loading. Nút có icon thì spinner thay vào chỗ icon.
 - Skeleton có cùng kích thước với nội dung thật.
 - Modal chờ API mở ở kích thước ổn định.
-- Nội dung xuất hiện bằng fade `--d-base`, xem [motion.md](motion.md).
+- Nội dung xuất hiện bằng fade `--d-base`, xem skill [anchi-motion](../../anchi-motion/SKILL.md).

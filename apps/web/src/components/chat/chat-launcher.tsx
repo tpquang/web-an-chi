@@ -1,33 +1,26 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { CHAT_OPEN_EVENT, openChatFromCart, useCartDrawerOpen } from "@/lib/cart-drawer";
 import { hasConversation, loadChat, subscribeChat } from "@/lib/chat-client";
-import { cartHref, checkoutHref } from "@/lib/links";
 import { ChatIcon } from "../icons";
 import { Badge } from "../ui/button";
 
 // Khung chat chỉ tải khi khách mở, để trang không nặng thêm
 const ChatPanel = dynamic(() => import("./chat-panel").then((m) => m.ChatPanel), { ssr: false });
 
+// Nút chat luôn hiện trên mọi trang, kể cả giỏ hàng và đặt hàng
 export function ChatLauncher() {
-  const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [unread, setUnread] = useState(0);
-  const [active, setActive] = useState(false);
   const cartOpen = useCartDrawerOpen();
-  const handleRead = useCallback(() => {
-    setUnread(0);
-    setActive(true);
-  }, []);
+  const handleRead = useCallback(() => setUnread(0), []);
   const handleClose = useCallback(() => setOpen(false), []);
 
   // Đã có cuộc trò chuyện: lấy số tin chưa đọc và nghe tin mới để hiện số trên nút
   useEffect(() => {
     if (!hasConversation()) return;
-    setActive(true);
     loadChat().then((state) => state && setUnread(state.conversation.unreadForCustomer));
     return subscribeChat((message) => {
       if (message.sender === "STAFF") setUnread((n) => n + 1);
@@ -40,9 +33,6 @@ export function ChatLauncher() {
     window.addEventListener(CHAT_OPEN_EVENT, onOpen);
     return () => window.removeEventListener(CHAT_OPEN_EVENT, onOpen);
   }, []);
-
-  // Khu đặt hàng giữ gọn: chỉ hiện nút chat khi khách đã đang trò chuyện
-  if ((pathname === checkoutHref || pathname === cartHref) && !active && !open) return null;
 
   return (
     <>

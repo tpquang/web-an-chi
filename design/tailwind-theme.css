@@ -1,5 +1,8 @@
 /* Nối token vào Tailwind 4. Class sinh ra đọc biến CSS nên tự đổi theo theme: bg-paper, text-ink, bg-wood... */
 @theme inline {
+  /* class transition không ghi thời lượng dùng mức chuẩn của site thay cho 150ms của Tailwind */
+  --default-transition-duration: var(--d-base);
+  --default-transition-timing-function: var(--ease-out);
   --color-paper: var(--paper);
   --color-paper-2: var(--paper-2);
   --color-surface: var(--surface);

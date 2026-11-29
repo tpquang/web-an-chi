@@ -8,12 +8,16 @@ import { ArrowRightIcon } from "./icons";
 export function PostCard({ post }: { post: PostSummary }) {
   return (
     <Link href={postHref(post.slug)} className="group flex h-full flex-col rounded-3xl border border-edge bg-surface p-2 transition-shadow duration-(--d-base) hover:shadow-e2">
-      {post.coverUrl && (
-        <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-paper-2">
-          {/* Ảnh bìa có thể ở bất kỳ tên miền nào nên không qua bộ tối ưu ảnh */}
-          <Image src={post.coverUrl} alt="" fill unoptimized className="object-cover transition-transform duration-(--d-slow) ease-(--ease-out) group-hover:scale-[1.03] motion-reduce:transition-none" />
-        </div>
-      )}
+      <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-paper-2">
+        {/* Ảnh bìa có thể ở bất kỳ tên miền nào nên không qua bộ tối ưu ảnh. Chưa có ảnh bìa thì dùng ảnh mặc định của thương hiệu */}
+        <Image
+          src={post.coverUrl ?? "/brand/default-thumb.svg"}
+          alt=""
+          fill
+          unoptimized
+          className="object-cover transition-transform duration-(--d-slow) ease-(--ease-out) group-hover:scale-[1.03] motion-reduce:transition-none"
+        />
+      </div>
       <div className="flex flex-1 flex-col p-4">
         <p className="text-[13px] text-ink-3">
           {post.category.name} · <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>

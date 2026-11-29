@@ -14,7 +14,7 @@ description: Quy tắc giao diện An Chi gồm bảng màu gỗ sáng tối, to
 | Lưới và bố cục theo từng màn hình | [references/layout.md](references/layout.md) |
 | Ô nhập, checkbox, khoảng cách và hàng nút trong form | [references/form.md](references/form.md) |
 | Spinner, skeleton, khoá form khi submit | [references/loading.md](references/loading.md) |
-| Slide, fade, thời gian và đường cong animation | [references/motion.md](references/motion.md) |
+| Slide, fade, thời gian, đường cong, tốc độ cuộn khối, 3D | skill [anchi-motion](../anchi-motion/SKILL.md) (bộ thời lượng cố định của toàn site) |
 | Dùng hoặc làm nút, ô nhập, Select, DatePicker, Modal... | [references/components.md](references/components.md) |
 | Token gốc | [design/tokens.css](../../../design/tokens.css), [design/tailwind-theme.css](../../../design/tailwind-theme.css) |
 | Sinh lại bảng màu sau khi đổi token | `node .claude/skills/anchi-ui-ux/scripts/build-palette.mjs` |

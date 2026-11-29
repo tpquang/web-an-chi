@@ -94,6 +94,8 @@ CMS và web đọc `issues[].path` và `issues[].message` để gắn lỗi vào
 | Cổng nhà cung cấp | một khoá chung | 30 | 15 phút | "Nhập sai mã nhiều lần. Vui lòng thử lại sau 15 phút." |
 | Chat của khách | hash khách, đếm mọi tin | 30 | 5 phút | "Bạn gửi nhanh quá. Đợi một chút rồi gửi tiếp nhé." |
 
+Chat còn một giới hạn riêng không theo thời gian, xem mục 3.7: tối đa 10 tin khách liên tiếp khi nhân viên chưa trả lời.
+
 IP khách: nếu kết nối đến từ `127.0.0.1`, `::1` hoặc `::ffff:127.0.0.1` và có header `X-Real-IP` thì lấy header đó, nếu không thì lấy IP kết nối.
 
 ---
@@ -338,15 +340,17 @@ Việc phải làm trong một transaction:
 
 ### 3.7 Chat của khách (`/chat`, cần `X-Visitor-Key`)
 
-Hội thoại công khai: `{ id, name, status, unreadForCustomer }`. Tin công khai: `{ id, sender, body, createdAt, staff: { name } | null }`. Nội dung tin: trim 1–2000 ký tự (lỗi "Bạn nhập nội dung tin nhắn." / "Tin nhắn dài quá, tối đa 2.000 ký tự.").
+Hội thoại công khai: `{ id, name, status, unreadForCustomer }`; riêng `GET /conversation` trả thêm `unanswered` (số tin khách gửi sau tin `STAFF` gần nhất, hoặc từ đầu nếu chưa có) và `unansweredMax` (= 10). Tin công khai: `{ id, sender, body, createdAt, staff: { name } | null }`. Nội dung tin: trim 1–2000 ký tự (lỗi "Bạn nhập nội dung tin nhắn." / "Tin nhắn dài quá, tối đa 2.000 ký tự.").
 
 | Method, đường dẫn | Input | Output `data` | Ghi chú |
 |---|---|---|---|
-| `GET /conversation` | | `{ conversation, messages[] }`, tối đa 200 tin cũ nhất trước | 404 "Chưa có cuộc trò chuyện." |
+| `GET /conversation` | | `{ conversation, messages[] }`: 200 tin mới nhất có `createdAt` trong 365 ngày, sắp cũ tới mới | 404 "Chưa có cuộc trò chuyện." |
 | `POST /start` | `{ name: trim 2–80, phone? (rỗng hoặc phone), body, pageUrl? ≤300 }` | `201 { id }` | Chưa có hội thoại thì tạo, gắn `customerId` theo token khách, nếu không có token thì theo số điện thoại |
 | `POST /messages` | `{ body }` | `201` tin vừa tạo | 404 khi chưa có hội thoại |
 | `POST /read` | | `{ ok: true }` | đặt `unreadForCustomer=0` |
 | `GET /stream` | | SSE, kênh của hội thoại (mục 5) | 404 khi chưa có hội thoại |
+
+Giới hạn chờ trả lời (cả `POST /start` với hội thoại đã có và `POST /messages`): trong transaction có khoá dòng hội thoại (`SELECT ... FOR UPDATE`), nếu `unanswered >= 10` thì `429 CHAT_WAIT_REPLY` "Bạn đã gửi 10 tin liên tiếp. Shop sẽ trả lời sớm, bạn đợi shop phản hồi rồi nhắn tiếp nhé." và không tạo tin. Tin `SYSTEM` không tính là trả lời, không tính vào `unanswered`.
 
 Khi khách gửi tin: tạo ChatMessage `sender=CUSTOMER`. Cập nhật hội thoại: `unreadForStaff += 1`, `lastMessageAt`, `lastMessage` = 200 ký tự đầu, `status=OPEN`. Phát sự kiện `message` với `{ message, conversation }` (hội thoại đủ cột).
 
@@ -849,6 +853,8 @@ Chạy lần đầu 10 giây sau khi khởi động, sau đó cứ 5 phút một
 3. Lỗi ở một đơn không chặn các đơn khác.
 4. Mỗi đơn bị huỷ phát sự kiện `order` kiểu `expired`.
 
+**Xoá lịch sử chat:** chạy lần đầu 60 giây sau khi khởi động, sau đó mỗi 24 giờ. Xoá mọi ChatMessage có `createdAt` cũ hơn 365 ngày, rồi xoá Conversation có `lastMessageAt` cũ hơn 365 ngày và không còn tin nào. Lỗi chỉ ghi log.
+
 Chạy nhiều tiến trình thì cần khoá (advisory lock) để không chạy trùng.
 
 ## 8. Script ngoài HTTP
@@ -871,4 +877,5 @@ Mỗi dòng: ngày, phần đổi, input/output thay đổi thế nào. Mới nh
 
 | Ngày | Phần | Thay đổi |
 |---|---|---|
+| 2026-11-28 | 3.7 Chat, 7 Việc nền | `GET /chat/conversation` trả 200 tin mới nhất trong 365 ngày (trước: 200 tin cũ nhất), thêm `conversation.unanswered`, `conversation.unansweredMax`. Gửi tin khi đã có 10 tin khách liên tiếp chưa được trả lời: `429 CHAT_WAIT_REPLY`. Việc nền mỗi ngày xoá tin, hội thoại chat quá 365 ngày |
 | 2026-11-28 | Toàn bộ | Bản đầu, ghi lại API ở commit `9747814` |

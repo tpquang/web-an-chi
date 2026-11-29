@@ -37,7 +37,7 @@ Nút hoặc dấu hiệu mũi tên trong vòng tròn, lấy từ mẫu thiết k
 | Thẻ | Quy cách |
 |---|---|
 | `ProductCard` | Cả thẻ là link. `rounded-3xl bg-surface border-edge p-2`, ảnh vuông `rounded-2xl`, danh mục 13px, tên 2 dòng, giá serif, mũi tên tròn góc phải dưới |
-| `PostCard` | Như trên. Ảnh bìa 3:2 nếu có, chủ đề và ngày, tiêu đề serif 20, tóm tắt 3 dòng, dòng "Đọc bài →" màu `wood` |
+| `PostCard` | Như trên. Luôn có ảnh 3:2: ảnh bìa, chưa có thì `/brand/default-thumb.svg`, chủ đề và ngày, tiêu đề serif 20, tóm tắt 3 dòng, dòng "Đọc bài →" màu `wood` |
 | Tấm nội dung | `Panel` ở CMS, khối thông tin ở web: `rounded-3xl bg-surface border-edge`, padding 20–40 |
 
 ## Eyebrow

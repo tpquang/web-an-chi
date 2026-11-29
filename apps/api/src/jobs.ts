@@ -1,4 +1,5 @@
 import { publishOrder } from "./lib/chat-bus.js";
+import { pruneChatHistory } from "./lib/chat-history.js";
 import { prisma } from "./lib/prisma.js";
 import { expireUnpaidOrders } from "./modules/orders/order-flow.js";
 
@@ -19,4 +20,16 @@ export function startJobs() {
   };
   setTimeout(run, 10_000);
   setInterval(run, EVERY_MS);
+
+  // Xoá lịch sử chat quá 1 năm, mỗi ngày một lần
+  const prune = async () => {
+    try {
+      const removed = await pruneChatHistory();
+      if (removed.messages || removed.conversations) console.log(`Xoá ${removed.messages} tin chat, ${removed.conversations} hội thoại quá 1 năm`);
+    } catch (error) {
+      console.error("Việc nền xoá lịch sử chat bị lỗi", error);
+    }
+  };
+  setTimeout(prune, 60_000);
+  setInterval(prune, 24 * 60 * 60 * 1000);
 }

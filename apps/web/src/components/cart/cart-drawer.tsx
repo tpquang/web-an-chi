@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { closeCartDrawer, finishCartDrawer, openChatFromCart, useCartDrawerPhase } from "@/lib/cart-drawer";
 import { useCartCount } from "@/lib/cart";
 import { cartHref, checkoutHref, productsHref } from "@/lib/links";
+import { tokenMs } from "@/lib/motion";
 import { formatVnd } from "@/lib/site";
 import { useQuote } from "@/lib/use-quote";
 import { ArrowRightIcon, ChatIcon, CloseIcon } from "../icons";
@@ -100,7 +101,8 @@ function Panel({ closing }: { closing: boolean }) {
   useEffect(() => {
     if (!closing) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const timer = setTimeout(finishCartDrawer, reduced ? 0 : 450);
+    // Chờ hết lúc ra (--d-slow) cộng một khoảng dư
+    const timer = setTimeout(finishCartDrawer, reduced ? 0 : tokenMs("--d-slow", 300) + 150);
     return () => clearTimeout(timer);
   }, [closing]);
 

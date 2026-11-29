@@ -131,10 +131,10 @@ export function SwitchTrack({ checked, busy }: { checked: boolean; busy?: boolea
   return (
     <span
       aria-hidden
-      className={`flex h-[24px] w-[40px] items-center rounded-full p-[2px] transition-colors duration-(--d-fast) ${busy ? "opacity-60" : ""} ${checked ? "bg-wood" : "bg-line-strong"}`}
+      className={`flex h-[24px] w-[40px] items-center rounded-full p-[2px] transition-colors duration-(--d-base) ease-(--ease-out) ${busy ? "opacity-60" : ""} ${checked ? "bg-wood" : "bg-line-strong"}`}
     >
       <span
-        className={`size-[20px] rounded-full bg-surface shadow-e1 transition-transform duration-(--d-fast) ${checked ? "translate-x-[16px]" : ""}`}
+        className={`size-[20px] rounded-full bg-surface shadow-e1 transition-transform duration-(--d-base) ease-(--ease-in-out) ${checked ? "translate-x-[16px]" : ""}`}
       />
     </span>
   );

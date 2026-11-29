@@ -67,16 +67,21 @@
   --e-3: 0 1px 2px rgba(47, 31, 21, 0.08), 0 18px 48px -12px rgba(47, 31, 21, 0.28);
   --e-4: 0 2px 4px rgba(47, 31, 21, 0.1), 0 32px 80px -16px rgba(47, 31, 21, 0.38);
 
-  /* Chuyển động */
-  --d-fast: 120ms;
-  --d-base: 180ms;
-  --d-modal: 250ms;
-  --d-slow: 280ms;
-  --d-page: 350ms;
-  --d-sheet: 400ms;
-  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
-  --ease-ios: cubic-bezier(0.32, 0.72, 0, 1);
-  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  /* Chuyển động: thang cố định của toàn site, quy tắc dùng ở skill anchi-motion. Không viết số ms ở nơi khác */
+  --d-fast: 160ms; /* hover, nhấn, focus, đổi màu */
+  --d-base: 240ms; /* menu, tooltip, tab, Select, công tắc, checkbox */
+  --d-modal: 320ms; /* modal, toast, accordion */
+  --d-slow: 300ms; /* lúc ra của drawer, sheet (khoảng 70% lúc vào) */
+  --d-page: 440ms; /* drawer, giỏ trượt, chuyển bước đặt hàng */
+  --d-sheet: 480ms; /* bottom sheet */
+  --d-scene: 640ms; /* ảnh lớn đổi nhau, cảnh 3D hiện lên */
+  --d-scroll: 900ms; /* cuộn sang khối kế tiếp; mỗi khối xa thêm cộng --d-scroll-step */
+  --d-scroll-step: 160ms;
+  --d-scroll-max: 1400ms;
+  --ease-out: cubic-bezier(0.25, 1, 0.5, 1); /* fade, hover, đổi màu: chậm dần mềm (quart) */
+  --ease-ios: cubic-bezier(0.22, 1, 0.36, 1); /* phần tử đi vào, slide: vào nhanh, đuôi dài êm (quint) */
+  --ease-exit: cubic-bezier(0.32, 0, 0.67, 0); /* phần tử đi ra: tăng tốc nhẹ (cubic) */
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1); /* vật dời chỗ trong màn hình: núm công tắc, cuộn khối (cubic) */
 
   /* Lớp */
   --z-sticky: 200;

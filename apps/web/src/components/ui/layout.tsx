@@ -34,19 +34,25 @@ export function Eyebrow({ children, className = "" }: { children: ReactNode; cla
   );
 }
 
-export function Section({ title, eyebrow, id, action, children, className = "" }: SectionProps) {
-  const headingId = id ?? undefined;
+// Tiêu đề khối: dòng nhỏ, h2 và nút phụ bên phải. Dùng trong Section và SnapSection
+export function SectionHeading({ title, eyebrow, id, action }: Omit<SectionProps, "children" | "className">) {
   return (
-    <section aria-labelledby={headingId} className={`mt-20 lg:mt-24 ${className}`}>
-      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div>
-          {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
-          <h2 id={headingId} className="font-serif text-[clamp(28px,3.2vw,40px)] leading-[1.12]">
-            {title}
-          </h2>
-        </div>
-        {action}
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+      <div>
+        {eyebrow && <Eyebrow className="mb-3">{eyebrow}</Eyebrow>}
+        <h2 id={id} className="font-serif text-[clamp(28px,3.2vw,40px)] leading-[1.12]">
+          {title}
+        </h2>
       </div>
+      {action}
+    </div>
+  );
+}
+
+export function Section({ title, eyebrow, id, action, children, className = "" }: SectionProps) {
+  return (
+    <section aria-labelledby={id} className={`mt-20 lg:mt-24 ${className}`}>
+      <SectionHeading title={title} eyebrow={eyebrow} id={id} action={action} />
       {children}
     </section>
   );

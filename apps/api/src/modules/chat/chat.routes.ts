@@ -4,6 +4,7 @@ import { z } from "zod";
 import { MessageSender } from "../../generated/prisma/client.js";
 import { customerIdFrom } from "../../lib/auth.js";
 import { conversationChannel, publish, streamEvents } from "../../lib/chat-bus.js";
+import { CHAT_UNANSWERED_MAX, historyCutoff, unansweredCount } from "../../lib/chat-history.js";
 import { prisma } from "../../lib/prisma.js";
 import { failureLimiter } from "../../lib/rate-limit.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -26,20 +27,41 @@ const publicMessage = { id: true, sender: true, body: true, createdAt: true, sta
 const body = z.string().trim().min(1, "Bạn nhập nội dung tin nhắn.").max(2000, "Tin nhắn dài quá, tối đa 2.000 ký tự.");
 
 async function addCustomerMessage(conversationId: string, text: string) {
-  const message = await prisma.chatMessage.create({ data: { conversationId, sender: MessageSender.CUSTOMER, body: text }, select: publicMessage });
-  const conversation = await prisma.conversation.update({
-    where: { id: conversationId },
-    data: { unreadForStaff: { increment: 1 }, lastMessageAt: message.createdAt, lastMessage: text.slice(0, 200), status: "OPEN" },
+  // Khoá dòng hội thoại để hai tin gửi cùng lúc không cùng lọt qua giới hạn 10 tin
+  const { message, conversation } = await prisma.$transaction(async (tx) => {
+    await tx.$executeRaw`SELECT 1 FROM "Conversation" WHERE id = ${conversationId} FOR UPDATE`;
+    if ((await unansweredCount(conversationId, tx)) >= CHAT_UNANSWERED_MAX) {
+      throw new HttpError(
+        429,
+        `Bạn đã gửi ${CHAT_UNANSWERED_MAX} tin liên tiếp. Shop sẽ trả lời sớm, bạn đợi shop phản hồi rồi nhắn tiếp nhé.`,
+        "CHAT_WAIT_REPLY",
+      );
+    }
+    const message = await tx.chatMessage.create({ data: { conversationId, sender: MessageSender.CUSTOMER, body: text }, select: publicMessage });
+    const conversation = await tx.conversation.update({
+      where: { id: conversationId },
+      data: { unreadForStaff: { increment: 1 }, lastMessageAt: message.createdAt, lastMessage: text.slice(0, 200), status: "OPEN" },
+    });
+    return { message, conversation };
   });
   publish({ type: "message", conversationId, data: { message, conversation } });
   return message;
 }
 
 chatRouter.get("/conversation", async (req, res) => {
-  const conversation = await prisma.conversation.findUnique({ where: { visitorKeyHash: visitorHash(req) }, select: publicConversation });
-  if (!conversation) throw new HttpError(404, "Chưa có cuộc trò chuyện.");
-  const messages = await prisma.chatMessage.findMany({ where: { conversationId: conversation.id }, orderBy: { createdAt: "asc" }, take: 200, select: publicMessage });
-  res.json({ data: { conversation, messages } });
+  const found = await prisma.conversation.findUnique({ where: { visitorKeyHash: visitorHash(req) }, select: publicConversation });
+  if (!found) throw new HttpError(404, "Chưa có cuộc trò chuyện.");
+  // 200 tin mới nhất trong 1 năm, trả theo thứ tự cũ tới mới
+  const [latest, unanswered] = await Promise.all([
+    prisma.chatMessage.findMany({
+      where: { conversationId: found.id, createdAt: { gte: historyCutoff() } },
+      orderBy: { createdAt: "desc" },
+      take: 200,
+      select: publicMessage,
+    }),
+    unansweredCount(found.id),
+  ]);
+  res.json({ data: { conversation: { ...found, unanswered, unansweredMax: CHAT_UNANSWERED_MAX }, messages: latest.reverse() } });
 });
 
 const startInput = z.object({

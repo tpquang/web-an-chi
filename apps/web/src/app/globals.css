@@ -1,3 +1,82 @@
 @import "tailwindcss";
 @import "../../../../design/tailwind-theme.css";
 @import "../../../../design/tokens.css";
+
+/* ---------- Trang cuộn theo khối (components/ui/snap.tsx) ----------
+   Chỉ bật khi trang có .snap-page, dùng :has nên HTML server đã đúng ngay, không nháy khi hydrate.
+   Tailwind không có scroll-timeline nên viết CSS riêng. Quy tắc ở skill anchi-motion */
+
+:root {
+  /* Một khối vừa đúng phần màn hình dưới header dính */
+  --snap-h: calc(100dvh - var(--header-h) - env(safe-area-inset-top));
+}
+
+html:has(.snap-page) {
+  /* Màn thấp hoặc hẹp: chỉ hít khi gần mép khối, để đọc khối dài hơn màn hình không bị kéo giật */
+  scroll-snap-type: y proximity;
+  scroll-padding-top: calc(var(--header-h) + env(safe-area-inset-top));
+}
+@media (min-width: 960px) and (min-height: 640px) {
+  html:has(.snap-page) {
+    scroll-snap-type: y mandatory;
+  }
+}
+/* Máy tính có chuột: lib/snap-scroll.ts tự cuộn sang khối kế tiếp theo --d-scroll, nên tắt hít của trình duyệt (tốc độ không chỉnh được).
+   Cũng tắt trong lúc cuộn bằng code (chấm điều hướng) để trình duyệt không hít giữa chừng */
+html.snap-free:has(.snap-page) {
+  scroll-snap-type: none;
+}
+html:has(.snap-page) #noi-dung {
+  padding-top: 0;
+}
+html:has(.snap-page) #noi-dung + footer {
+  margin-top: 0;
+  scroll-snap-align: end;
+}
+.snap-section {
+  scroll-snap-align: start;
+}
+.snap-section:focus {
+  outline: none;
+}
+
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Nội dung hiện dần khi khối vào màn hình, phần tử sau trễ hơn phần tử trước một chút */
+    .snap-reveal > * {
+      animation: anchi-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 75%;
+    }
+    .snap-reveal > :nth-child(2) {
+      animation-range: entry 8% entry 83%;
+    }
+    .snap-reveal > :nth-child(n + 3) {
+      animation-range: entry 16% entry 91%;
+    }
+
+    /* Khối đang rời màn hình: nội dung lùi nhẹ và nhạt dần, tạo chiều sâu với khối kế tiếp */
+    .snap-inner {
+      animation: anchi-depth linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+  }
+}
+
+@keyframes anchi-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes anchi-depth {
+  to {
+    opacity: 0.4;
+    transform: translateY(-6%) scale(0.985);
+  }
+}

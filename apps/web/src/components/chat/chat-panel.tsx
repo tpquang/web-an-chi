@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { createPortal } from "react-dom";
-import { hasConversation, loadChat, markChatRead, mergeMessage, sendChat, startChat, subscribeChat, type ChatMessage } from "@/lib/chat-client";
+import { hasConversation, loadChat, markChatRead, mergeMessage, sendChat, startChat, subscribeChat, unansweredOf, type ChatMessage } from "@/lib/chat-client";
 import { normalizePhone } from "@/lib/checkout";
 import { BrandMark } from "../brand-mark";
 import { CloseIcon, SendIcon } from "../icons";
@@ -11,6 +11,13 @@ import { Field, Input, Textarea } from "../ui/field";
 import { Spinner } from "../ui/spinner";
 
 const time = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit" });
+const dayTime = new Intl.DateTimeFormat("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit", year: "numeric" });
+
+// Lịch sử giữ 1 năm nên tin không phải hôm nay thì ghi kèm ngày
+function stamp(iso: string) {
+  const date = new Date(iso);
+  return date.toDateString() === new Date().toDateString() ? time.format(date) : dayTime.format(date);
+}
 
 export function ChatPanel({ onClose, onRead }: { onClose: () => void; onRead: () => void }) {
   const [status, setStatus] = useState<"loading" | "new" | "chat">("loading");
@@ -19,6 +26,9 @@ export function ChatPanel({ onClose, onRead }: { onClose: () => void; onRead: ()
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
+  const [maxUnanswered, setMaxUnanswered] = useState(10);
+  // Đã gửi đủ số tin liên tiếp mà shop chưa trả lời: khoá ô nhập tới khi có tin của shop
+  const waitingReply = status === "chat" && unansweredOf(messages) >= maxUnanswered;
   const inFlight = useRef(false);
   const listRef = useRef<HTMLOListElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -45,6 +55,7 @@ export function ChatPanel({ onClose, onRead }: { onClose: () => void; onRead: ()
     loadChat().then((state) => {
       if (!state) return setStatus("new");
       setMessages(state.messages);
+      setMaxUnanswered(state.conversation.unansweredMax);
       setStatus("chat");
       markChatRead();
       onRead();
@@ -82,6 +93,7 @@ export function ChatPanel({ onClose, onRead }: { onClose: () => void; onRead: ()
       if (!result.ok) return setError(result.error);
       const state = await loadChat();
       setMessages(state?.messages ?? []);
+      if (state) setMaxUnanswered(state.conversation.unansweredMax);
       setStatus("chat");
       onRead();
       stopRef.current = subscribeChat((message) => setMessages((list) => mergeMessage(list, message)));
@@ -92,9 +104,14 @@ export function ChatPanel({ onClose, onRead }: { onClose: () => void; onRead: ()
     event?.preventDefault();
     const body = draft.trim();
     if (!body) return;
+    if (waitingReply) return;
     guard(async () => {
       const result = await sendChat(body);
-      if (!result.ok) return setError(result.error);
+      if (!result.ok) {
+        // Máy khác của khách đã gửi thêm tin: khoá ô nhập theo API, chữ đang gõ vẫn giữ
+        if (result.code === "CHAT_WAIT_REPLY") return setMaxUnanswered(unansweredOf(messages));
+        return setError(result.error);
+      }
       setDraft("");
       setMessages((list) => mergeMessage(list, result.data));
     });
@@ -148,11 +165,16 @@ export function ChatPanel({ onClose, onRead }: { onClose: () => void; onRead: ()
                 <li key={m.id} className={`flex max-w-[85%] flex-col ${mine ? "self-end items-end" : "self-start items-start"}`}>
                   {!mine && m.staff && <span className="mb-0.5 text-xs text-ink-3">{m.staff.name}</span>}
                   <span className={`rounded-2xl px-3 py-2 text-[15px] whitespace-pre-line ${mine ? "bg-wood text-on-wood" : "bg-paper-2 text-ink"}`}>{m.body}</span>
-                  <span className="mt-0.5 text-xs text-ink-3">{time.format(new Date(m.createdAt))}</span>
+                  <span className="mt-0.5 text-xs text-ink-3">{stamp(m.createdAt)}</span>
                 </li>
               );
             })}
           </ol>
+          {waitingReply && (
+            <p role="status" className="border-t border-line bg-paper-2 px-4 py-3 text-sm text-ink-2">
+              Bạn đã gửi {maxUnanswered} tin liên tiếp. Shop sẽ trả lời sớm, bạn đợi shop phản hồi rồi nhắn tiếp nhé.
+            </p>
+          )}
           <form onSubmit={handleSend} className="flex items-end gap-2 border-t border-line p-3">
             {/* Ô một dòng, tự cao lên khi xuống dòng; Textarea chung có chiều cao tối thiểu 96px nên không dùng ở đây */}
             <textarea
@@ -161,11 +183,11 @@ export function ChatPanel({ onClose, onRead }: { onClose: () => void; onRead: ()
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={onKey}
               rows={Math.min(4, draft.split("\n").length)}
-              placeholder="Nhập tin nhắn"
-              disabled={sending}
+              placeholder={waitingReply ? "Đợi shop trả lời" : "Nhập tin nhắn"}
+              disabled={sending || waitingReply}
               className="min-h-11 w-full resize-none rounded-xl border border-line-strong bg-surface px-3 py-2.5 text-base text-ink placeholder:text-ink-3 focus:border-wood focus:outline-none disabled:bg-paper-2"
             />
-            <button type="submit" aria-label="Gửi" disabled={sending || !draft.trim()} className="inline-flex size-11 flex-none items-center justify-center rounded-full bg-wood text-on-wood hover:bg-wood-hover disabled:opacity-50">
+            <button type="submit" aria-label="Gửi" disabled={sending || waitingReply || !draft.trim()} className="inline-flex size-11 flex-none items-center justify-center rounded-full bg-wood text-on-wood hover:bg-wood-hover disabled:opacity-50">
               {sending ? <Spinner /> : <SendIcon size={20} />}
             </button>
           </form>

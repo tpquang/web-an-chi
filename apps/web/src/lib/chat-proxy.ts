@@ -8,13 +8,14 @@ const API_URL = process.env.API_URL ?? "http://localhost:4000";
 // Cờ đi kèm chỉ cho khung chat biết đã có cuộc trò chuyện để tải lại khi mở trang
 const KEY_COOKIE = "anchi-chat";
 export const CHAT_FLAG_COOKIE = "anchi-chat-on";
-const MAX_AGE = 60 * 60 * 24 * 180;
+// Lịch sử chat giữ 1 năm (API xoá tin cũ hơn), cookie sống bằng chừng đó và gia hạn mỗi lần khách dùng chat
+const MAX_AGE = 60 * 60 * 24 * 365;
 
 async function visitorKey(create: boolean) {
   const store = await cookies();
   const existing = store.get(KEY_COOKIE)?.value;
-  if (existing || !create) return existing ?? null;
-  const key = randomBytes(32).toString("base64url");
+  if (!existing && !create) return null;
+  const key = existing ?? randomBytes(32).toString("base64url");
   const common = { path: "/", sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", maxAge: MAX_AGE };
   store.set(KEY_COOKIE, key, { ...common, httpOnly: true });
   store.set(CHAT_FLAG_COOKIE, "1", common);

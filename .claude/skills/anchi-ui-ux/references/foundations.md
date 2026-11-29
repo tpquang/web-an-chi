@@ -94,7 +94,7 @@ Bảng theo từng màn hình ở [layout.md](layout.md). **Vùng an toàn:** `e
 
 ## Chuyển động
 
-Token, thời gian và cách viết ở [motion.md](motion.md).
+Token, thời gian và cách viết ở skill [anchi-motion](../../anchi-motion/SKILL.md).
 
 ## Icon
 

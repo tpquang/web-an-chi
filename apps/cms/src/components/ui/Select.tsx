@@ -145,7 +145,7 @@ export function Select<T extends string | number>(props: Props<T>) {
         className={`flex h-11 w-full items-center justify-between gap-2 rounded-sm border border-line-strong bg-surface pr-2 pl-3 text-left text-base focus:border-wood focus:shadow-[0_0_0_3px_var(--wood-soft)] focus:outline-none disabled:bg-paper-2 disabled:opacity-60 aria-invalid:border-err ${className}`}
       >
         <span className={`truncate ${selected ? "" : "text-ink-3"}`}>{selected?.label ?? placeholder}</span>
-        <ChevronDownIcon size={18} className={`flex-none text-ink-3 transition-transform duration-(--d-fast) ${open ? "rotate-180" : ""}`} />
+        <ChevronDownIcon size={18} className={`flex-none text-ink-3 transition-transform duration-(--d-base) ease-(--ease-in-out) ${open ? "rotate-180" : ""}`} />
       </button>
       {open &&
         createPortal(

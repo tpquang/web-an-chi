@@ -16,8 +16,9 @@ Rule của dự án nằm trong `.claude/skills/` và tự nạp theo việc đa
 | `anchi-seo` | Metadata, URL, redirect, breadcrumb, sitemap, nội dung |
 | `anchi-brand` | Viết chữ, mô tả sản phẩm, logo, ảnh chia sẻ, quyết định chưa có quy tắc |
 | `anchi-growth` | CTA, khuyến mãi, quảng cáo, bán kèm, dữ liệu cá nhân, đo phễu |
+| `anchi-motion` | Mọi transition, animation, cuộn bằng code, 3D: thang thời lượng và đường cong cố định |
 
-Token màu chỉ sửa ở `design/tokens.css`. Thứ tự ưu tiên khi mâu thuẫn: yêu cầu trực tiếp, `CLAUDE.md`, skill. Quyết định mới dùng lâu dài thì ghi vào skill tương ứng trong cùng commit.
+Token màu và thời lượng chuyển động chỉ sửa ở `design/tokens.css`. Thứ tự ưu tiên khi mâu thuẫn: yêu cầu trực tiếp, `CLAUDE.md`, skill. Quyết định mới dùng lâu dài thì ghi vào skill tương ứng trong cùng commit.
 
 Next.js 16 có thay đổi phá vỡ so với kiến thức cũ: trước khi viết code ở `apps/web`, đọc hướng dẫn trong `apps/web/node_modules/next/dist/docs/` (xem `apps/web/AGENTS.md`). `next dev` tự thêm lại block trong `AGENTS.md`, cứ commit nó.
 

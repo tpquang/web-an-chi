@@ -3,7 +3,17 @@
 import { postJson } from "./client-api";
 
 export type ChatMessage = { id: string; sender: "CUSTOMER" | "STAFF" | "SYSTEM"; body: string; createdAt: string; staff: { name: string } | null };
-export type ChatState = { conversation: { id: string; name: string; unreadForCustomer: number }; messages: ChatMessage[] };
+export type ChatState = {
+  conversation: { id: string; name: string; unreadForCustomer: number; unanswered: number; unansweredMax: number };
+  messages: ChatMessage[];
+};
+
+// Số tin khách gửi liền sau lần shop trả lời gần nhất. Đủ giới hạn thì phải đợi shop trả lời, API cũng chặn bằng mã CHAT_WAIT_REPLY
+export function unansweredOf(messages: ChatMessage[]) {
+  let count = 0;
+  for (let i = messages.length - 1; i >= 0 && messages[i].sender !== "STAFF"; i--) if (messages[i].sender === "CUSTOMER") count++;
+  return count;
+}
 
 // Cookie cờ do server đặt khi bắt đầu chat; mã bí mật thật nằm trong cookie httpOnly
 export const hasConversation = () => document.cookie.split("; ").some((part) => part === "anchi-chat-on=1");

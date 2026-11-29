@@ -42,7 +42,7 @@ export function IntroSlider({ slides, label }: { slides: HomeSlide[]; label: str
             aria-label={`${i + 1} / ${count}`}
             aria-hidden={!on}
             inert={!on}
-            className={`relative col-start-1 row-start-1 flex min-h-[480px] items-end transition-opacity duration-(--d-page) ease-(--ease-out) motion-reduce:transition-none md:min-h-[460px] md:items-center ${on ? "opacity-100" : "opacity-0"}`}
+            className={`relative col-start-1 row-start-1 flex min-h-[480px] items-end transition-opacity duration-(--d-scene) ease-(--ease-out) motion-reduce:transition-none md:min-h-[460px] md:items-center ${on ? "opacity-100" : "opacity-0"}`}
           >
             {slide.image && (
               <Image src={homeImageUrl(slide.image)} alt={slide.image.alt} fill sizes="(min-width: 1180px) 1180px, 100vw" className="object-cover" priority={false} />
