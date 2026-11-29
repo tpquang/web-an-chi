@@ -62,11 +62,15 @@ adminFinanceRouter.delete("/expenses/:id", async (req, res) => {
 // ---- Báo cáo lợi nhuận
 // Doanh thu tính đơn đã xác nhận trở đi, bỏ đơn chờ và đơn huỷ. Giá vốn lấy theo giá vốn lưu trên từng dòng đơn.
 // Lợi nhuận gộp = tiền hàng - giá vốn.
-// Lợi nhuận ròng = lợi nhuận gộp - phí sàn + (ship thu khách - ship thực trả) - chi phí phát sinh - chi phí khác của đợt nhập.
+// Lợi nhuận ròng = lợi nhuận gộp - phí sàn + (ship thu khách - ship thực trả) - chi phí phát sinh - chi phí khác của đợt nhập
+//   + tiền giữ lại của đơn huỷ, hoàn - ship thực trả và phí sàn của đơn huỷ, hoàn.
 // Chi phí khác của đợt nhập (khấu hao...) không chia vào giá vốn, tính vào tháng nhận hàng và báo tỉ lệ % trên doanh thu.
 // Tiền đã thu tính theo ngày nhận tiền nhập tay, không theo ngày đặt.
+// Đơn huỷ và đơn hoàn hàng không vào doanh thu, nhưng tiền shop giữ lại (cọc giữ khi huỷ, ship khách chịu khi hoàn)
+// cộng vào keptVnd, còn ship thực trả và phí sàn của các đơn đó trừ vào lostVnd.
 
 const COUNTED = [OrderStatus.CONFIRMED, OrderStatus.SHIPPING, OrderStatus.COMPLETED];
+const VOIDED = [OrderStatus.CANCELLED, OrderStatus.RETURNED];
 const CUSTOM_DESIGN = "Vòng tự thiết kế";
 
 const reportQuery = z.object({ from: month, to: month, categoryId: z.string().optional(), channel: z.enum(SalesChannel).optional() });
@@ -81,9 +85,26 @@ type Bucket = {
   expensesVnd: number;
   batchOtherVnd: number;
   collectedVnd: number;
+  voidOrders: number;
+  keptVnd: number;
+  lostVnd: number;
 };
-const empty = (): Bucket => ({ orders: 0, revenueVnd: 0, costVnd: 0, platformFeeVnd: 0, shippingVnd: 0, shippingCostVnd: 0, expensesVnd: 0, batchOtherVnd: 0, collectedVnd: 0 });
-const net = (b: Bucket) => b.revenueVnd - b.costVnd - b.platformFeeVnd + b.shippingVnd - b.shippingCostVnd - b.expensesVnd - b.batchOtherVnd;
+const empty = (): Bucket => ({
+  orders: 0,
+  revenueVnd: 0,
+  costVnd: 0,
+  platformFeeVnd: 0,
+  shippingVnd: 0,
+  shippingCostVnd: 0,
+  expensesVnd: 0,
+  batchOtherVnd: 0,
+  collectedVnd: 0,
+  voidOrders: 0,
+  keptVnd: 0,
+  lostVnd: 0,
+});
+const net = (b: Bucket) =>
+  b.revenueVnd - b.costVnd - b.platformFeeVnd + b.shippingVnd - b.shippingCostVnd - b.expensesVnd - b.batchOtherVnd + b.keptVnd - b.lostVnd;
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : null);
 
 adminFinanceRouter.get("/reports/profit", async (req, res) => {
@@ -91,7 +112,7 @@ adminFinanceRouter.get("/reports/profit", async (req, res) => {
   const range = monthRange(from, to)!;
   // Lọc theo dòng sản phẩm hoặc kênh thì chi phí chung không chia được, nên không trừ
   const whole = !categoryId && !channel;
-  const [orders, expenses, batchExtras, paid, byChannel] = await Promise.all([
+  const [orders, expenses, batchExtras, paid, byChannel, voided] = await Promise.all([
     prisma.order.findMany({
       where: { status: { in: COUNTED }, createdAt: range, ...(channel ? { channel } : {}) },
       select: {
@@ -124,6 +145,18 @@ adminFinanceRouter.get("/reports/profit", async (req, res) => {
       _sum: { subtotalVnd: true, platformFeeVnd: true },
       orderBy: { channel: "asc" },
     }),
+    // Tiền giữ lại, tiền mất là số của cả đơn nên bỏ qua khi lọc theo dòng sản phẩm
+    categoryId
+      ? Promise.resolve([])
+      : prisma.order.findMany({
+          where: {
+            status: { in: VOIDED },
+            createdAt: range,
+            ...(channel ? { channel } : {}),
+            OR: [{ paidVnd: { gt: 0 } }, { shippingCostVnd: { gt: 0 } }, { platformFeeVnd: { gt: 0 } }],
+          },
+          select: { createdAt: true, paidVnd: true, refundVnd: true, shippingCostVnd: true, platformFeeVnd: true },
+        }),
   ]);
 
   const months = new Map<string, Bucket>();
@@ -174,6 +207,12 @@ adminFinanceRouter.get("/reports/profit", async (req, res) => {
     expenseByCategory.set(label, (expenseByCategory.get(label) ?? 0) + e.amountVnd);
   }
   for (const o of paid) months.get(monthKey(o.paidAt!))!.collectedVnd += o.totalVnd;
+  for (const o of voided) {
+    const bucket = months.get(monthKey(o.createdAt))!;
+    bucket.voidOrders += 1;
+    bucket.keptVnd += Math.max(0, o.paidVnd - o.refundVnd);
+    bucket.lostVnd += o.shippingCostVnd + o.platformFeeVnd;
+  }
 
   const withProfit = <T extends { revenueVnd: number; costVnd: number }>(row: T) => ({ ...row, grossProfitVnd: row.revenueVnd - row.costVnd });
   const monthRows = [...months].map(([key, b]) => ({ month: key, ...withProfit(b), netProfitVnd: net(b), batchOtherPct: pct(b.batchOtherVnd, b.revenueVnd) }));
@@ -199,4 +238,49 @@ adminFinanceRouter.get("/reports/profit", async (req, res) => {
       itemsMissingCost: missingCost,
     },
   });
+});
+
+// ---- Xuất đơn ra CSV để đối soát, khai thuế. Mọi trạng thái, mỗi dòng sản phẩm một hàng.
+// Có BOM để Excel đọc đúng tiếng Việt
+
+const ORDER_STATUS_VI: Record<OrderStatus, string> = {
+  PREORDER: "Đặt chờ",
+  PENDING: "Chờ xác nhận",
+  CONFIRMED: "Đã xác nhận",
+  SHIPPING: "Đang giao",
+  COMPLETED: "Hoàn tất",
+  CANCELLED: "Đã huỷ",
+  RETURNED: "Hoàn hàng",
+};
+
+const csvCell = (value: string | number | null | undefined) => {
+  const text = value == null ? "" : String(value);
+  return /[",\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+};
+const vnDate = (date: Date | null) => (date ? new Date(date.getTime() + VN_OFFSET_MS).toISOString().slice(0, 16).replace("T", " ") : "");
+
+adminFinanceRouter.get("/reports/orders.csv", async (req, res) => {
+  const { from, to, channel } = reportQuery.parse(req.query);
+  const orders = await prisma.order.findMany({
+    where: { createdAt: monthRange(from, to)!, ...(channel ? { channel } : {}) },
+    orderBy: { createdAt: "asc" },
+    include: { items: { orderBy: { id: "asc" } } },
+  });
+  const head = [
+    "Mã đơn", "Ngày đặt", "Trạng thái", "Kênh", "Mã sàn", "Khách", "Số điện thoại", "Sản phẩm", "Số lượng", "Đơn giá", "Giá vốn",
+    "Tiền hàng", "Ship thu khách", "Tổng đơn", "Ship thực trả", "Phí sàn", "Đã nhận", "Hoàn khách", "Ngày nhận tiền",
+  ];
+  const rows = orders.flatMap((o) =>
+    o.items.map((item, i) => [
+      o.code, vnDate(o.createdAt), ORDER_STATUS_VI[o.status], o.channel, o.externalCode, o.customerName, o.customerPhone,
+      item.productName, item.quantity, item.unitPriceVnd, Math.round(item.unitCostVnd),
+      // Số của cả đơn chỉ ghi ở dòng đầu để cộng cột không bị trùng
+      ...(i === 0 ? [o.subtotalVnd, o.shippingVnd, o.totalVnd, o.shippingCostVnd, o.platformFeeVnd, o.paidVnd, o.refundVnd, vnDate(o.paidAt)] : ["", "", "", "", "", "", "", ""]),
+    ]),
+  );
+  const csv = "﻿" + [head, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n");
+  res
+    .type("text/csv; charset=utf-8")
+    .setHeader("content-disposition", `attachment; filename="don-hang-${from}-${to}.csv"`)
+    .send(csv);
 });

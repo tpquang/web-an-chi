@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { confirmDelete, RowActions } from "../components/RowActions";
 import { Button } from "../components/ui/Button";
 import { Field, Input, Textarea } from "../components/ui/Field";
-import { Modal } from "../components/ui/Modal";
+import { confirmDialog, Modal } from "../components/ui/Modal";
 import { DataTable, PageHeader, Pagination, Panel, td, tdMoney, th } from "../components/ui/Page";
 import { EmptyState, ErrorState, Skeleton, TableSkeleton, Tag } from "../components/ui/States";
 import { showToast } from "../components/ui/Toast";
@@ -72,6 +72,7 @@ export function CustomerDetailPage() {
   const navigate = useNavigate();
   const { state, slow, reload } = useLoad(() => api.get<Customer>(`/customers/${id}`), [id]);
   const [editing, setEditing] = useState<Editing | null>(null);
+  const [tempPassword, setTempPassword] = useState<string | null>(null);
   const { submitting, errors, run } = useSubmit();
   if (state.status === "error") return <ErrorState title="Chưa tải được khách hàng" desc={state.error} onRetry={reload} />;
   if (state.status === "loading") return <Skeleton className={`h-64 ${slow ? "" : "invisible"}`} />;
@@ -86,6 +87,21 @@ export function CustomerDetailPage() {
       setEditing(null);
       reload();
     }, "Chưa lưu được thông tin khách");
+  }
+
+  async function resetPassword() {
+    const ok = await confirmDialog({
+      title: "Đặt lại mật khẩu",
+      desc: `Mật khẩu cũ của ${customer.name} không dùng được nữa. Chỉ làm khi đã xác nhận đúng chủ số ${customer.phone}, ví dụ khách gọi hoặc nhắn từ chính số này.`,
+      confirmLabel: "Đặt lại",
+    });
+    if (!ok) return;
+    try {
+      const { password } = await api.post<{ password: string }>(`/customers/${id}/reset-password`, {});
+      setTempPassword(password);
+    } catch (error) {
+      showToast("Chưa đặt lại được mật khẩu", { desc: error instanceof Error ? error.message : undefined, type: "error" });
+    }
   }
 
   async function remove() {
@@ -134,7 +150,20 @@ export function CustomerDetailPage() {
               {customer.address && <div><dt className="text-ink-3">Địa chỉ gần nhất</dt><dd>{customer.address}</dd></div>}
               <div><dt className="text-ink-3">Nhận tin tiếp thị</dt><dd>{customer.marketingConsent ? "Đã đồng ý" : "Chưa đồng ý, không gửi tin"}</dd></div>
               <div><dt className="text-ink-3">Lần đầu đặt</dt><dd>{formatDate(customer.createdAt)}</dd></div>
+              <div>
+                <dt className="text-ink-3">Tài khoản trên web</dt>
+                <dd>
+                  {customer.hasAccount ? "Đã tạo" : "Chưa tạo"}
+                  {customer.hasAccount && <Button variant="text" size="sm" className="ml-3" onClick={resetPassword}>Đặt lại mật khẩu</Button>}
+                </dd>
+              </div>
             </dl>
+            {tempPassword && (
+              <p role="status" className="mt-4 rounded-lg bg-paper-2 px-3 py-2 text-sm">
+                Mật khẩu tạm: <strong className="font-mono text-base tracking-wider select-all">{tempPassword}</strong>
+                <span className="block text-ink-3">Gửi cho khách qua Zalo hoặc điện thoại. Mật khẩu chỉ hiện lần này.</span>
+              </p>
+            )}
           </Panel>
         </div>
         <div className="xl:col-span-8">

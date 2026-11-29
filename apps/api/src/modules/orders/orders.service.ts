@@ -7,6 +7,7 @@ import {
   Prisma,
   PublishStatus,
 } from "../../generated/prisma/client.js";
+import { notifyNewOrder } from "../../lib/notify.js";
 import { prisma } from "../../lib/prisma.js";
 import { sellableProduct } from "../../lib/pricing.js";
 import { applyStock, stockNeeds, unitCosts, withLiveStock, type StockItem } from "../../lib/stock.js";
@@ -307,6 +308,7 @@ export async function placeOrder(input: z.infer<typeof checkoutInput>, accountId
       }
       return created;
     });
+    void notifyNewOrder(order);
     return { order, created: true };
   } catch (err) {
     // Hai request cùng khoá chạy song song: request sau trả lại đơn của request trước

@@ -15,6 +15,11 @@ const schema = z.object({
   AUTH_SECRET: z.string().min(32),
   // Đăng nhập CMS không cần mật khẩu để test giao diện. Luôn tắt ở production
   DEV_LOGIN: z.enum(["on", "off"]).default("off"),
+  // Báo đơn mới qua Telegram. Bỏ trống một trong hai thì không gửi
+  TELEGRAM_BOT_TOKEN: z.string().optional(),
+  TELEGRAM_CHAT_ID: z.string().optional(),
+  // Địa chỉ CMS để gắn link mở đơn trong tin báo, ví dụ https://mun.tramhuonganchi.vn
+  CMS_URL: z.string().optional(),
 });
 
 export const env = schema.parse(process.env);

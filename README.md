@@ -36,11 +36,11 @@ npm run db:seed
 npm run dev
 ```
 
-Dữ liệu mẫu nằm trong một file [apps/api/prisma/sample-data.json](apps/api/prisma/sample-data.json): cấu hình cửa hàng, 5 danh mục, 12 sản phẩm, 3 chủ đề, 5 bài viết, 8 khách hàng, 10 đơn hàng. Tất cả là dữ liệu giả, sửa file rồi chạy lại `npm run db:seed` (chạy lại nhiều lần được).
+Dữ liệu seed chép từ production: [apps/api/prisma/sample-data.json](apps/api/prisma/sample-data.json) gồm sản phẩm, bài viết, đợt nhập (kèm danh mục, nguyên liệu, nhà cung cấp, chủ đề bài viết mà ba phần này cần), ảnh ở `apps/api/prisma/sample-media/`. Không sửa tay. Sửa trên CMS production, rồi chạy `npm run db:pull-seed` để chép về (cần SSH vào VPS, ghi `PROD_SSH=root@<ip>` vào `.pull-seed.env`). Sau đó chạy `npm run db:seed:reset -w @an-chi/api` để database dev giống production. File seed không có dữ liệu phát sinh (khách, đơn, chat, nhân viên, sổ kho, chi phí, tồn kho) và cấu hình cửa hàng, trang chủ, SEO, hạt vòng: những phần này database dev tự giữ, sửa ở CMS local.
 
 Đăng nhập CMS ở http://localhost:3001 bằng `ADMIN_EMAIL`, `ADMIN_PASSWORD` trong `apps/api/.env` (mặc định `admin@example.com` / `anchi-dev-123`). Đổi cả ba biến `ADMIN_*`, `AUTH_SECRET` ở môi trường thật.
 
-Khách mẫu Nguyễn Thị Lan (`0900000101`) và Trần Văn Minh (`0900000102`) đăng nhập web được bằng mật khẩu `khachmau123`.
+Seed không tạo khách. Muốn thử tài khoản khách thì đăng ký ở `/dang-ky`, hoặc đặt một đơn rồi dùng nút đăng nhập nhanh khi `DEV_LOGIN=on`.
 
 Khi chạy dev có các lối tắt để test giao diện: nút **Đăng nhập nhanh** trên màn đăng nhập CMS, nút đăng nhập nhanh bằng khách mẫu ở `/dang-nhap` của web (cả hai cần `DEV_LOGIN=on` trong `apps/api/.env`), và các nút **điền nhanh khách mẫu** ở trang thanh toán. Cả hai không có trong bản build production; API bỏ qua `DEV_LOGIN` khi `NODE_ENV=production`.
 

@@ -1,4 +1,6 @@
+import { randomInt } from "node:crypto";
 import { Router } from "express";
+import { hashPassword } from "../../lib/password.js";
 import { z } from "zod";
 import { OrderEventType, OrderStatus, PaymentMethod, PaymentStatus, ProductType, SalesChannel, type Prisma } from "../../generated/prisma/client.js";
 import type { StaffContext } from "../../lib/auth.js";
@@ -44,11 +46,24 @@ adminSalesRouter.get("/customers", async (req, res) => {
 });
 
 adminSalesRouter.get("/customers/:id", async (req, res) => {
-  const data = await prisma.customer.findUniqueOrThrow({
+  const { passwordHash, ...customer } = await prisma.customer.findUniqueOrThrow({
     where: { id: req.params.id },
     include: { orders: { orderBy: { createdAt: "desc" }, include: { _count: { select: { items: true } } } } },
+    omit: { passwordHash: false },
   });
-  res.json({ data });
+  res.json({ data: { ...customer, hasAccount: passwordHash !== null } });
+});
+
+// Khách quên mật khẩu: nhắn shop, nhân viên đặt mật khẩu tạm rồi gửi qua Zalo hoặc điện thoại.
+// Chưa có SMS, email nên khách không tự đặt lại được. Mật khẩu tạm chỉ trả về một lần
+const TEMP_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
+
+adminSalesRouter.post("/customers/:id/reset-password", async (req, res) => {
+  const customer = await prisma.customer.findUniqueOrThrow({ where: { id: req.params.id }, omit: { passwordHash: false } });
+  if (!customer.passwordHash) throw new HttpError(409, "Khách này chưa tạo tài khoản trên web.", "NO_ACCOUNT");
+  const password = Array.from({ length: 8 }, () => TEMP_CHARS[randomInt(TEMP_CHARS.length)]).join("");
+  await prisma.customer.update({ where: { id: customer.id }, data: { passwordHash: await hashPassword(password) } });
+  res.json({ data: { password } });
 });
 
 // Sửa hồ sơ khách. Không sửa "nhận tin tiếp thị": đồng ý phải do chính khách chọn.

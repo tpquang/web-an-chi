@@ -4,7 +4,7 @@
 
 - [ ] Tên miền chính thức
 - [ ] Duyệt logo vector trong `design/logo`, nhất là dòng "TRẦM HƯƠNG" dựng lại bằng Be Vietnam Pro
-- [ ] Danh mục, ảnh và thông tin sản phẩm thật thay `sample-data.json`
+- [x] Danh mục, ảnh và thông tin sản phẩm thật thay `sample-data.json`: file seed giờ chép từ production (`npm run db:pull-seed`, 11/2026)
 - [ ] Link gian hàng Shopee, TikTok Shop thật. Dữ liệu mẫu đang trỏ tới trang tìm kiếm của sàn
 - [ ] Tài khoản ngân hàng nhận chuyển khoản, cổng thanh toán online, đơn vị vận chuyển, phí giao theo vùng
 - [ ] Nội dung chính sách đổi trả, giao hàng, bảo mật
@@ -19,9 +19,9 @@
 
 ## P0
 
-- [ ] Thông báo đơn mới cho shop (Zalo, email hoặc Telegram)
-- [ ] Rate limit cho `POST /orders` và `orders/lookup`
-- [ ] Trang chính sách và giới thiệu, link ở footer
+- [x] Thông báo đơn mới cho shop qua Telegram (11/2026). Điền `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` ở server
+- [x] Rate limit cho `POST /orders` và `orders/lookup`
+- [x] Trang chính sách và giới thiệu, link ở footer. Nội dung thật vẫn cần chủ shop viết
 
 ## P1
 
@@ -29,10 +29,10 @@
 - [ ] Thông báo tin chat mới cho nhân viên khi không mở CMS (Zalo, email hoặc thông báo trình duyệt)
 - [ ] Gửi ảnh trong chat
 
-- [ ] Quên mật khẩu, đổi mật khẩu cho tài khoản khách
+- [x] Quên mật khẩu (nhắn shop, shop gửi mật khẩu tạm), đổi mật khẩu ở trang Tài khoản (11/2026). Tự đặt lại qua OTP chờ có SMS
 
-- [ ] Ảnh OG mặc định và theo trang
-- [ ] Đo phễu theo `anchi-growth` mục 7
+- [x] Ảnh OG mặc định `public/brand/default-og.png` và ảnh theo trang qua `lib/seo.ts`
+- [x] Đo phễu: `view_item`, `add_to_cart`, `begin_checkout`, `purchase` (`lib/track.ts`). Cần đặt `NEXT_PUBLIC_GA_ID` ở server
 - [ ] Gợi ý dùng kèm trong bảng giỏ hàng sau khi thêm vào giỏ (bậc 3 của `anchi-growth`)
 - [ ] CI chạy typecheck, build, kiểm tra màu viết cứng; ESLint, test tự động; Dockerfile
 

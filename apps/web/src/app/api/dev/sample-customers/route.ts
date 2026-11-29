@@ -7,6 +7,7 @@ export async function GET() {
   const file = path.join(process.cwd(), "../api/prisma/sample-data.json");
   const sample = JSON.parse(await readFile(file, "utf8"));
   // Không trả mật khẩu mẫu ra trình duyệt
-  const customers = sample.customers.slice(0, 3).map(({ password: _password, ...customer }: { password?: string }) => customer);
+  // File seed chép từ production không có khách (dữ liệu cá nhân) nên thường là danh sách rỗng
+  const customers = (sample.customers ?? []).slice(0, 3).map(({ password: _password, ...customer }: { password?: string }) => customer);
   return Response.json({ data: customers });
 }

@@ -5,7 +5,10 @@ import { Select } from "../components/ui/Select";
 import { ErrorState, Skeleton, Tag } from "../components/ui/States";
 import { api } from "../lib/api";
 import { useAuth } from "../lib/auth";
-import { addMonths, loadProfit, monthLabel, monthOf, monthOptions, pct, type ProfitReport } from "../lib/finance";
+import { useState } from "react";
+import { Button } from "../components/ui/Button";
+import { showToast } from "../components/ui/Toast";
+import { addMonths, downloadOrdersCsv, downloadProfitCsv, loadProfit, monthLabel, monthOf, monthOptions, pct, type ProfitReport } from "../lib/finance";
 import { formatDateTime, formatVnd } from "../lib/format";
 import { options, orderStatus, salesChannel, type OrderStatus, type SalesChannel } from "../lib/labels";
 import { useLoad } from "../lib/use-load";
@@ -52,6 +55,18 @@ function ProfitSection() {
   const categories = useLoad(() => api.get<{ id: string; name: string }[]>("/categories"), []);
   const report = useLoad(() => loadProfit({ from, to, categoryId: query.values.category, channel: query.values.channel }), [from, to, query.values.category, query.values.channel]);
   const months = monthOptions();
+  const [exporting, setExporting] = useState(false);
+
+  async function exportOrders() {
+    setExporting(true);
+    try {
+      await downloadOrdersCsv({ from, to, channel: query.values.channel });
+    } catch (error) {
+      showToast("Chưa xuất được danh sách đơn", { desc: error instanceof Error ? error.message : undefined, type: "error" });
+    } finally {
+      setExporting(false);
+    }
+  }
 
   return (
     <section aria-labelledby="loi-nhuan" className="flex flex-col gap-4">
@@ -68,6 +83,12 @@ function ProfitSection() {
           />
         </div>
         <div className="w-44"><Select ariaLabel="Kênh bán" value={query.values.channel} onChange={(channel) => query.set({ channel })} options={[{ value: "", label: "Mọi kênh" }, ...options(salesChannel)]} /></div>
+        <div className="ml-auto flex gap-2">
+          <Button variant="secondary" size="sm" disabled={report.state.status !== "ready"} onClick={() => report.state.status === "ready" && downloadProfitCsv(report.state.data)}>
+            Xuất báo cáo CSV
+          </Button>
+          <Button variant="secondary" size="sm" loading={exporting} onClick={exportOrders}>Xuất đơn CSV</Button>
+        </div>
       </div>
 
       {report.state.status === "error" && <ErrorState title="Chưa tải được báo cáo" desc={report.state.error} onRetry={report.reload} />}
@@ -95,7 +116,12 @@ function ProfitBody({ data }: { data: ProfitReport }) {
         <Stat label={`Lợi nhuận gộp · ${pct(total.grossMarginPct)}`} value={formatVnd(total.grossProfitVnd)} delta={delta((m) => m.grossProfitVnd)} />
         <Stat label="Lợi nhuận ròng" value={formatVnd(total.netProfitVnd)} delta={delta((m) => m.netProfitVnd)} tone={total.netProfitVnd < 0 ? "err" : undefined} />
         <Stat label="Chi phí phát sinh" value={formatVnd(total.expensesVnd + total.batchOtherVnd)} hint={`Khấu hao, chi phí khác đợt nhập: ${pct(total.batchOtherPct)} doanh thu`} />
-        <Stat label="Số đơn" value={total.orders.toLocaleString("vi-VN")} delta={delta((m) => m.orders)} />
+        <Stat
+          label="Số đơn"
+          value={total.orders.toLocaleString("vi-VN")}
+          delta={delta((m) => m.orders)}
+          hint={total.voidOrders > 0 ? `${total.voidOrders} đơn huỷ, hoàn: giữ lại ${formatVnd(total.keptVnd)}, mất ${formatVnd(total.lostVnd)} ship và phí sàn` : undefined}
+        />
         <Stat label="Giá trị trung bình mỗi đơn" value={formatVnd(aov)} />
         <Stat label="Phí sàn" value={formatVnd(total.platformFeeVnd)} hint={`Ship thu khách ${formatVnd(total.shippingVnd)}, thực trả ${formatVnd(total.shippingCostVnd)}`} />
         <Stat label="Tiền đã thu" value={formatVnd(total.collectedVnd)} hint="Theo ngày nhận tiền nhập tay" />

@@ -22,6 +22,8 @@ ordersRouter.post("/cart/quote", async (req, res) => {
 const orderLimit = failureLimiter({ max: 5, windowMs: 10 * 60 * 1000, message: "Bạn đặt nhiều đơn quá nhanh. Đợi ít phút rồi thử lại, hoặc nhắn shop để được hỗ trợ." });
 // Huỷ đơn: sai số điện thoại nhiều lần thì chặn, để không dò được đơn của người khác
 const cancelLimit = failureLimiter({ max: 8, windowMs: 15 * 60 * 1000, message: "Bạn nhập sai nhiều lần. Đợi 15 phút hoặc nhắn shop để huỷ đơn." });
+// Tra cứu đơn: không khớp nhiều lần thì chặn, để không dò mã đơn và số điện thoại
+const lookupLimit = failureLimiter({ max: 10, windowMs: 15 * 60 * 1000, message: "Bạn tra cứu sai nhiều lần. Đợi 15 phút hoặc nhắn shop để được hỗ trợ." });
 
 ordersRouter.post("/orders", async (req, res) => {
   const input = checkoutInput.parse(req.body);
@@ -91,10 +93,13 @@ ordersRouter.get("/orders/:code", async (req, res) => {
 
 ordersRouter.post("/orders/lookup", async (req, res) => {
   const { code, phone } = z.object({ code: z.string().trim().min(4), phone: phoneField }).parse(req.body);
+  const ip = clientIp(req);
+  lookupLimit.check(ip);
   const order = await prisma.order.findFirst({
     where: { code: code.toUpperCase(), customerPhone: phone },
     select: { ...publicOrder, customerName: true, address: true },
   });
+  if (!order) lookupLimit.fail(ip);
   // Cùng một câu cho cả hai trường hợp để không dò được mã đơn nào tồn tại
   if (!order) throw new HttpError(404, "Không tìm thấy đơn với mã và số điện thoại này. Bạn kiểm tra lại giúp shop.");
   const { customerName, address, ...rest } = order;

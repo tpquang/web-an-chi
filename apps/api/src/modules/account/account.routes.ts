@@ -127,3 +127,19 @@ accountRouter.patch("/me", async (req, res) => {
   await prisma.customer.update({ where: { id: res.locals.customerId }, data });
   res.json({ data: { ok: true } });
 });
+
+// Đổi mật khẩu, kể cả sau khi shop gửi mật khẩu tạm. Sai mật khẩu hiện tại đếm chung giới hạn với đăng nhập
+const passwordInput = z.object({ currentPassword: z.string().min(1, "Nhập mật khẩu đang dùng."), newPassword: passwordField });
+
+accountRouter.post("/password", async (req, res) => {
+  const { currentPassword, newPassword } = passwordInput.parse(req.body);
+  const customer = await prisma.customer.findUniqueOrThrow({ where: { id: res.locals.customerId }, omit: { passwordHash: false } });
+  limiter.check(customer.phone);
+  if (!(await verifyPassword(currentPassword, customer.passwordHash))) {
+    limiter.fail(customer.phone);
+    throw new HttpError(400, "Mật khẩu đang dùng chưa đúng.", "BAD_PASSWORD");
+  }
+  limiter.reset(customer.phone);
+  await prisma.customer.update({ where: { id: customer.id }, data: { passwordHash: await hashPassword(newPassword) } });
+  res.json({ data: { ok: true } });
+});

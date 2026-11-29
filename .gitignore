@@ -17,3 +17,5 @@ apps/api/src/generated/
 docker-compose.prod.yml
 # Cấu hình VPS do scripts/deploy.sh sinh ra
 .deploy.env
+# Máy chủ để scripts/pull-seed.sh lấy dữ liệu seed
+.pull-seed.env

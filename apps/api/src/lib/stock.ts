@@ -81,10 +81,11 @@ export async function unitCosts(db: Db, items: StockItem[]) {
       db.material.findMany({ where: { id: { in: [...needs.materials.keys()] } }, select: { id: true, avgCostVnd: true } }),
       db.product.findMany({ where: { id: { in: [...needs.products.keys()] } }, select: { id: true, unitCostVnd: true } }),
     ]);
-    costs.push(
+    // Làm tròn tới đồng: giá vốn dòng đơn là tiền VND
+    costs.push(Math.round(
       materials.reduce((sum, m) => sum + m.avgCostVnd * (needs.materials.get(m.id) ?? 0), 0) +
         products.reduce((sum, p) => sum + (p.unitCostVnd ?? 0) * (needs.products.get(p.id) ?? 0), 0),
-    );
+    ));
   }
   return costs;
 }

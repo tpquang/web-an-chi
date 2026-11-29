@@ -204,6 +204,8 @@ adminInventoryRouter.post("/pack", async (req, res) => {
       if (count === 0) throw new HttpError(409, `Không đủ ${c.material.name}: cần ${need} ${c.material.unit}, kho còn ${c.material.stock}.`, "NOT_ENOUGH_STOCK");
       unitCostVnd += c.quantity * c.material.avgCostVnd;
     }
+    // Thành phẩm tính tiền tới đồng; nguyên liệu giữ số lẻ vì một viên hạt có thể chỉ vài chục đồng
+    unitCostVnd = Math.round(unitCostVnd);
 
     const run = await tx.packRun.create({ data: { productId, quantity, unitCostVnd, note } });
     await tx.stockMovement.createMany({
@@ -220,15 +222,54 @@ adminInventoryRouter.post("/pack", async (req, res) => {
       ],
     });
     // Hàng tồn cũ chưa có giá vốn thì coi như cùng giá với lần đóng này
-    const avg = movingAverage(product.stock, product.unitCostVnd ?? unitCostVnd, quantity, unitCostVnd);
+    const avg = Math.round(movingAverage(product.stock, product.unitCostVnd ?? unitCostVnd, quantity, unitCostVnd));
     await tx.product.update({ where: { id: productId }, data: { stock: { increment: quantity }, unitCostVnd: avg } });
     return run;
   });
   res.status(201).json({ data });
 });
 
+// Lần đóng đã hoàn tác có thêm dòng PACK_PRODUCE số âm cùng packRunId
+const UNDONE = { type: MovementType.PACK_PRODUCE, quantity: { lt: 0 } } as const;
+
 adminInventoryRouter.get("/pack-runs", async (_req, res) => {
-  const data = await prisma.packRun.findMany({ orderBy: { createdAt: "desc" }, take: 50, include: { product: { select: { name: true } } } });
+  const runs = await prisma.packRun.findMany({
+    orderBy: { createdAt: "desc" },
+    take: 50,
+    include: { product: { select: { name: true } }, movements: { where: UNDONE, select: { createdAt: true }, take: 1 } },
+  });
+  const data = runs.map(({ movements, ...run }) => ({ ...run, undoneAt: movements[0]?.createdAt ?? null }));
+  res.json({ data });
+});
+
+// Hoàn tác một lần đóng nhầm: trả nguyên liệu về kho theo đúng giá vốn lúc đóng, trừ thành phẩm.
+// Thành phẩm đã bán bớt, còn ít hơn số đã đóng thì không hoàn tác được
+adminInventoryRouter.post("/pack-runs/:id/undo", async (req, res) => {
+  const data = await prisma.$transaction(async (tx) => {
+    const run = await tx.packRun.findUniqueOrThrow({
+      where: { id: req.params.id },
+      include: { product: true, movements: { where: { type: MovementType.PACK_CONSUME, quantity: { lt: 0 } }, include: { material: true } } },
+    });
+    if (await tx.stockMovement.count({ where: { packRunId: run.id, ...UNDONE } })) throw new HttpError(409, "Lần đóng gói này đã hoàn tác rồi.", "ALREADY_UNDONE");
+    const { count } = await tx.product.updateMany({ where: { id: run.productId, stock: { gte: run.quantity } }, data: { stock: { decrement: run.quantity } } });
+    if (count === 0) {
+      throw new HttpError(409, `${run.product.name} chỉ còn ${run.product.stock}, ít hơn ${run.quantity} đã đóng. Dùng Hao hụt hoặc Kiểm kho để chỉnh.`, "NOT_ENOUGH_STOCK");
+    }
+    // Giá vốn bình quân của phần thành phẩm còn lại sau khi rút lô này ra
+    const left = run.product.stock - run.quantity;
+    const productCost = left > 0 ? Math.max(0, Math.round((run.product.stock * (run.product.unitCostVnd ?? 0) - run.quantity * run.unitCostVnd) / left)) : run.product.unitCostVnd;
+    await tx.product.update({ where: { id: run.productId }, data: { unitCostVnd: productCost } });
+    const note = `Hoàn tác đóng ${run.quantity} ${run.product.name}`;
+    for (const m of run.movements) {
+      if (!m.material) continue;
+      const back = -m.quantity;
+      const avgCostVnd = movingAverage(m.material.stock, m.material.avgCostVnd, back, m.unitCostVnd);
+      await tx.material.update({ where: { id: m.material.id }, data: { stock: { increment: back }, avgCostVnd } });
+      await tx.stockMovement.create({ data: { type: MovementType.PACK_CONSUME, materialId: m.material.id, quantity: back, unitCostVnd: m.unitCostVnd, packRunId: run.id, note } });
+    }
+    await tx.stockMovement.create({ data: { type: MovementType.PACK_PRODUCE, productId: run.productId, quantity: -run.quantity, unitCostVnd: run.unitCostVnd, packRunId: run.id, note } });
+    return { ...run, movements: undefined, undoneAt: new Date() };
+  });
   res.json({ data });
 });
 

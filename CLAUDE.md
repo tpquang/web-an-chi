@@ -29,7 +29,8 @@ Next.js 16 có thay đổi phá vỡ so với kiến thức cũ: trước khi vi
 | `npm start` | `scripts/dev.sh` (Windows: `start.cmd` → `scripts/dev.ps1`): cài thư viện, tạo `.env`, bật Docker + PostgreSQL (cổng 5433), áp migration, chạy cả 3 app |
 | `npm run dev` | Chạy cả 3 app khi database đã bật. Một app: `npm run dev -w @an-chi/web` |
 | `npm run db:migrate` | `prisma migrate dev`, mọi thay đổi `schema.prisma` đi qua đây |
-| `npm run db:seed` | Nạp `apps/api/prisma/sample-data.json`, chạy lại nhiều lần được. `-w @an-chi/api db:seed:reset` xoá sạch rồi nạp lại |
+| `npm run db:seed` | Nạp `apps/api/prisma/sample-data.json` + `sample-media/` (sản phẩm, bài viết, đợt nhập chép từ production), chạy lại nhiều lần được. `-w @an-chi/api db:seed:reset` xoá sạch rồi nạp lại |
+| `npm run db:pull-seed` | Chép sản phẩm, bài viết, đợt nhập từ production về làm file seed (`scripts/pull-seed.sh`, cần `.pull-seed.env` có `PROD_SSH`). File seed không sửa tay |
 
 Không có test tự động và lint. Kiểm tra trước khi commit: `npm run typecheck`, `npm run build`, và `node .claude/skills/anchi-ui-ux/scripts/find-hardcoded-colors.mjs`.
 

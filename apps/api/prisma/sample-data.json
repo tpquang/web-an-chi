@@ -1,26 +1,6 @@
 {
-  "_note": "Dữ liệu giả cho môi trường dev. Giá mỗi hạt theo bảng giá của shop. Sản phẩm kinh doanh chưa có giá (priceVnd 0) nên chưa hiện trên web cho tới khi định giá. Vòng xâu hạt không cần đóng gói: giá theo bảng giá hạt, số vòng còn bán tính từ số hạt trong kho, charm có giá sau lần nhập kho đầu (lãi 50% trên giá vốn). Hàng vào kho chỉ qua đợt nhập: seed có Đợt nhập đầu 50 hạt mỗi loại hạt trầm, đã nhập kho; hàng khác tồn kho bắt đầu từ 0: nhập qua đợt nhập, đóng gói ở CMS mới có thành phẩm.",
-  "store": {
-    "name": "An Chi Trầm Hương",
-    "phone": "0900 000 000",
-    "email": "lienhe@example.com",
-    "address": "Địa chỉ mẫu, Quận 1, TP. Hồ Chí Minh",
-    "openingHours": "8:00–20:00 mỗi ngày",
-    "shopeeUrl": "https://shopee.vn/search?keyword=tr%E1%BA%A7m%20h%C6%B0%C6%A1ng",
-    "tiktokUrl": "https://www.tiktok.com/search?q=tr%E1%BA%A7m%20h%C6%B0%C6%A1ng",
-    "shipping": {
-      "flatFeeVnd": 30000,
-      "freeFromVnd": 1000000,
-      "eta": "2–4 ngày làm việc"
-    },
-    "returnPolicy": "Đổi trả trong 7 ngày nếu sản phẩm lỗi hoặc không đúng mô tả. Sản phẩm còn nguyên tem và hộp.",
-    "bank": {
-      "bankName": "Ngân hàng mẫu",
-      "accountNumber": "0000 1111 2222",
-      "accountName": "CONG TY MAU AN CHI"
-    },
-    "launchAt": "2026-12-12T00:00:00+07:00"
-  },
+  "_note": "Dữ liệu seed chuẩn: sản phẩm, bài viết, đợt nhập chép từ production bằng npm run db:pull-seed (scripts/pull-seed.sh). Không sửa tay: sửa trên CMS production rồi chạy lại lệnh. Không chứa dữ liệu phát sinh (khách, đơn, chat, nhân viên, sổ kho, chi phí, tồn kho) và cấu hình cửa hàng, trang chủ, SEO, hạt vòng. Ảnh nằm ở sample-media/, giữ nguyên id.",
+  "exportedAt": "2026-11-29T16:05:54.354Z",
   "categories": [
     {
       "name": "Nụ trầm hương",
@@ -29,7 +9,8 @@
       "guide": "Nụ trầm đặt trên đĩa gốm hoặc lư xông có lót cát. Nụ dùng cho thác khói phải là loại có lỗ ở đáy.\n\nĐể nụ ở nơi khô ráo, đậy kín hộp sau khi dùng để nụ không hút ẩm.",
       "position": 1,
       "metaTitle": "Nụ trầm hương",
-      "metaDescription": "Nụ trầm hương dùng cho lư xông và thác khói, ghi rõ số viên, thời gian cháy mỗi nụ. Hướng dẫn đặt nụ đúng cách và bảo quản khỏi ẩm."
+      "metaDescription": "Nụ trầm hương dùng cho lư xông và thác khói, ghi rõ số viên, thời gian cháy mỗi nụ. Hướng dẫn đặt nụ đúng cách và bảo quản khỏi ẩm.",
+      "noindex": false
     },
     {
       "name": "Nhang trầm hương",
@@ -38,7 +19,8 @@
       "guide": "Nhang không tăm cháy sạch, ít khói, hợp với phòng kín. Nhang có tăm dễ cắm, hợp bàn thờ và lư hương lớn.\n\nNhang vòng cháy lâu, phù hợp dịp cần giữ hương nhiều giờ. Luôn đặt nhang vòng trên đế chống cháy.",
       "position": 2,
       "metaTitle": "Nhang trầm hương",
-      "metaDescription": "Nhang trầm hương có tăm, không tăm và nhang vòng, ghi rõ thành phần, độ dài và thời gian cháy. Cách chọn loại nhang hợp bàn thờ và phòng ở."
+      "metaDescription": "Nhang trầm hương có tăm, không tăm và nhang vòng, ghi rõ thành phần, độ dài và thời gian cháy. Cách chọn loại nhang hợp bàn thờ và phòng ở.",
+      "noindex": false
     },
     {
       "name": "Lư xông và phụ kiện",
@@ -47,7 +29,8 @@
       "guide": "Lư xông gốm chịu nhiệt tốt, hợp đốt nụ và nhang. Thác khói chỉ dùng với nụ trầm có lỗ ở đáy.\n\nVệ sinh lư bằng khăn khô khi đã nguội hẳn, không ngâm nước khi gốm còn nóng.",
       "position": 3,
       "metaTitle": "Lư xông trầm và phụ kiện",
-      "metaDescription": "Lư xông trầm, thác khói và đế nhang bằng gốm, ghi rõ kích thước và chất liệu. Hướng dẫn chọn lư hợp với nhang, nụ hoặc trầm miếng."
+      "metaDescription": "Lư xông trầm, thác khói và đế nhang bằng gốm, ghi rõ kích thước và chất liệu. Hướng dẫn chọn lư hợp với nhang, nụ hoặc trầm miếng.",
+      "noindex": false
     },
     {
       "name": "Vòng tay trầm hương",
@@ -56,7 +39,8 @@
       "guide": "Cỡ hạt nên chọn theo cổ tay: cổ tay nhỏ hợp hạt 6–8mm, cổ tay to hợp hạt 10–12mm. Số hạt thay đổi theo cỡ để vòng vừa tay.\n\nVòng trầm tự nhiên có vân và màu không đều giữa các hạt. Hạt đều màu tuyệt đối thường đã qua xử lý, bạn nên hỏi rõ trước khi mua.\n\nTránh để vòng tiếp xúc nước hoa, nước rửa tay và hoá chất tẩy rửa để giữ mùi lâu hơn.",
       "position": 4,
       "metaTitle": "Vòng tay trầm hương",
-      "metaDescription": "Vòng tay trầm hương cỡ hạt 6–12mm, ghi rõ số hạt, kích thước và xuất xứ. Hướng dẫn chọn cỡ hạt theo cổ tay và cách bảo quản vòng."
+      "metaDescription": "Vòng tay trầm hương cỡ hạt 6–12mm, ghi rõ số hạt, kích thước và xuất xứ. Hướng dẫn chọn cỡ hạt theo cổ tay và cách bảo quản vòng.",
+      "noindex": false
     },
     {
       "name": "Trầm miếng",
@@ -65,519 +49,100 @@
       "guide": "Trầm miếng không đốt trực tiếp bằng lửa. Đặt miếng trầm trên bếp xông điện ở nhiệt độ thấp để mùi toả từ từ.\n\nMột miếng nhỏ có thể xông nhiều lần, đến khi gỗ chuyển màu sẫm và không còn mùi.",
       "position": 5,
       "metaTitle": "Trầm miếng xông",
-      "metaDescription": "Trầm miếng để xông bằng bếp điện, ghi rõ trọng lượng và xuất xứ. Hướng dẫn xông trầm miếng ở nhiệt độ thấp để giữ mùi gỗ nguyên bản."
+      "metaDescription": "Trầm miếng để xông bằng bếp điện, ghi rõ trọng lượng và xuất xứ. Hướng dẫn xông trầm miếng ở nhiệt độ thấp để giữ mùi gỗ nguyên bản.",
+      "noindex": false
     }
   ],
   "materials": [
     {
       "name": "Hộp tròn",
       "group": "PACKAGING",
-      "unit": "cái",
-      "note": "Đựng 25 nụ."
+      "kind": "GENERAL",
+      "unit": "hộp"
     },
     {
-      "name": "Hộp vuông lớn",
-      "group": "PACKAGING",
-      "unit": "cái",
-      "note": "Đựng hộp tròn 25 nụ và một lư hương."
+      "name": "Hạt trầm 10li35k",
+      "group": "BEAD",
+      "kind": "BEAD",
+      "beadMaterial": "Trầm tốc",
+      "unit": "hạt"
     },
     {
-      "name": "Túi zip",
-      "group": "PACKAGING",
-      "unit": "cái"
+      "name": "Hạt trầm 6li10k",
+      "group": "BEAD",
+      "kind": "BEAD",
+      "beadMaterial": "Trầm tốc",
+      "unit": "hạt"
     },
     {
-      "name": "Túi đựng quà tặng",
-      "group": "PACKAGING",
-      "unit": "cái"
+      "name": "Hạt trầm 8li23k",
+      "group": "BEAD",
+      "kind": "BEAD",
+      "beadMaterial": "Trầm tốc",
+      "unit": "hạt"
     },
     {
-      "name": "Hộp nhang",
-      "group": "PACKAGING",
-      "unit": "cái",
-      "note": "Hộp giấy chữ nhật có ô cửa sổ, đựng 100 nén. Ảnh in ở design/assets/Hop huong.pdf."
-    },
-    {
-      "name": "Hộp carton ship",
-      "group": "CONSUMABLE",
-      "unit": "cái",
-      "note": "Vật tư tiêu hao: hộp ngoài cùng khi giao hàng, trừ bằng kiểm kho."
-    },
-    {
-      "name": "Dây xâu vòng",
-      "group": "CONSUMABLE",
-      "unit": "mét",
-      "note": "Vật tư tiêu hao, không tính vào giá vòng."
-    },
-    {
-      "name": "Lư gốm",
-      "group": "PRODUCT",
-      "unit": "cái"
-    },
-    {
-      "name": "Lư đồng",
-      "group": "PRODUCT",
-      "unit": "cái"
-    },
-    {
-      "name": "Lư thác đổ",
-      "group": "PRODUCT",
-      "unit": "cái"
-    },
-    {
-      "name": "Nụ trầm hương cao 38mm",
+      "name": "Nụ trầm 38x14",
       "group": "CONE",
-      "unit": "viên",
-      "note": "Cao 38mm, đường kính đáy 14mm."
+      "kind": "GENERAL",
+      "unit": "nụ",
+      "unitsPerKg": 1200
     },
     {
       "name": "Nhang trầm",
       "group": "STICK",
-      "unit": "gam",
-      "unitsPerKg": 1000
-    },
-    {
-      "name": "Hạt trầm 6mm loại 1",
-      "group": "BEAD",
-      "kind": "BEAD",
-      "beadMaterial": "Trầm loại 1",
-      "unit": "viên",
-      "note": "Giá bán 10.000đ mỗi hạt."
-    },
-    {
-      "name": "Hạt trầm 8mm loại 1",
-      "group": "BEAD",
-      "kind": "BEAD",
-      "beadMaterial": "Trầm loại 1",
-      "unit": "viên",
-      "note": "Giá bán 15.000đ mỗi hạt."
-    },
-    {
-      "name": "Hạt trầm 8mm loại 2",
-      "group": "BEAD",
-      "kind": "BEAD",
-      "beadMaterial": "Trầm loại 2",
-      "unit": "viên",
-      "note": "Giá bán 23.000đ mỗi hạt."
-    },
-    {
-      "name": "Hạt trầm 8mm loại 3",
-      "group": "BEAD",
-      "kind": "BEAD",
-      "beadMaterial": "Trầm loại 3",
-      "unit": "viên",
-      "note": "Giá bán 30.000đ mỗi hạt."
-    },
-    {
-      "name": "Hạt trầm 8mm loại 4",
-      "group": "BEAD",
-      "kind": "BEAD",
-      "beadMaterial": "Trầm loại 4",
-      "unit": "viên",
-      "note": "Giá bán 40.000đ mỗi hạt."
-    },
-    {
-      "name": "Hạt trầm 10mm loại 1",
-      "group": "BEAD",
-      "kind": "BEAD",
-      "beadMaterial": "Trầm loại 1",
-      "unit": "viên",
-      "note": "Giá bán 25.000đ mỗi hạt."
-    },
-    {
-      "name": "Hạt trầm 10mm loại 2",
-      "group": "BEAD",
-      "kind": "BEAD",
-      "beadMaterial": "Trầm loại 2",
-      "unit": "viên",
-      "note": "Giá bán 35.000đ mỗi hạt."
-    },
-    {
-      "name": "Hạt trầm 10mm loại 3",
-      "group": "BEAD",
-      "kind": "BEAD",
-      "beadMaterial": "Trầm loại 3",
-      "unit": "viên",
-      "note": "Giá bán 45.000đ mỗi hạt."
-    },
-    {
-      "name": "Hạt trầm 10mm loại 4",
-      "group": "BEAD",
-      "kind": "BEAD",
-      "beadMaterial": "Trầm loại 4",
-      "unit": "viên",
-      "note": "Giá bán 55.000đ mỗi hạt."
-    },
-    {
-      "name": "Charm vàng",
-      "group": "BEAD",
-      "kind": "CHARM",
-      "unit": "cái",
-      "markupPct": 50
-    },
-    {
-      "name": "Charm bạc",
-      "group": "BEAD",
-      "kind": "CHARM",
-      "unit": "cái",
-      "markupPct": 50
+      "kind": "GENERAL",
+      "unit": "gói",
+      "unitsPerKg": 6
     }
   ],
   "products": [
     {
-      "stock": 0,
-      "name": "Nụ trầm hương, hộp tròn 25 nụ",
-      "model3d": "ROUND_BOX",
-      "slug": "nu-tram-huong-hop-tron-25-nu",
+      "name": "Hộp nụ trầm hương",
+      "type": "RETAIL",
+      "slug": "hop-nu-tram-huong",
+      "summary": "Hộp nụ trầm hương",
+      "priceVnd": 250000,
+      "compareAtPriceVnd": 300000,
+      "featured": true,
+      "requiresDeposit": false,
+      "status": "PUBLISHED",
+      "noindex": false,
+      "ogTitle": "Trầm nụ An Chi - Trầm thiên nhiên",
+      "ogDescription": "Trầm nụ An Chi - Trầm thiên nhiên",
+      "ogImageUrl": "/api/media/cmwae80ce000ilxg0nxjhn7po",
       "category": "nu-tram-huong",
-      "priceVnd": 0,
-      "summary": "25 nụ cao 38mm trong hộp tròn.",
-      "specs": [
+      "images": [
         {
-          "label": "Số nụ",
-          "value": "25"
-        },
-        {
-          "label": "Chiều cao nụ",
-          "value": "38mm"
-        },
-        {
-          "label": "Đường kính đáy",
-          "value": "14mm"
+          "url": "/api/media/cmwae60jz000hlxg0d0u4ibnf",
+          "alt": "Nụ trầm hương An Chi"
         }
-      ],
-      "components": [
-        {
-          "material": "Nụ trầm hương cao 38mm",
-          "quantity": 25
-        },
-        {
-          "material": "Hộp tròn",
-          "quantity": 1
-        }
-      ],
-      "type": "RETAIL"
+      ]
     },
     {
-      "stock": 0,
-      "name": "Nụ trầm hương, túi zip 15 nụ",
-      "slug": "nu-tram-huong-tui-zip-15-nu",
-      "category": "nu-tram-huong",
-      "priceVnd": 0,
-      "summary": "15 nụ cao 38mm trong túi zip.",
+      "name": "Nhang trầm An Chi",
+      "type": "RETAIL",
+      "slug": "nhang-tram-an-chi",
+      "summary": "Hộp 100 nhang trầm An Chi",
+      "description": "Hộp 100 nhang trầm thiên nhiên, chất lượng cao. không chất phụ gia.",
+      "usage": "Bảo quản nơi khô ráo",
       "specs": [
         {
-          "label": "Số nụ",
-          "value": "15"
-        },
-        {
-          "label": "Chiều cao nụ",
-          "value": "38mm"
-        },
-        {
-          "label": "Đường kính đáy",
-          "value": "14mm"
-        }
-      ],
-      "components": [
-        {
-          "material": "Nụ trầm hương cao 38mm",
-          "quantity": 15
-        },
-        {
-          "material": "Túi zip",
-          "quantity": 1
-        }
-      ],
-      "type": "RETAIL"
-    },
-    {
-      "stock": 0,
-      "name": "Hộp quà nụ trầm và lư gốm",
-      "slug": "hop-qua-nu-tram-lu-gom",
-      "category": "lu-xong-va-phu-kien",
-      "priceVnd": 0,
-      "summary": "Hộp vuông gồm hộp 25 nụ và một lư gốm.",
-      "specs": [
-        {
-          "label": "Gồm",
-          "value": "Hộp tròn 25 nụ, 1 lư gốm"
-        },
-        {
-          "label": "Chiều cao nụ",
-          "value": "38mm"
-        },
-        {
-          "label": "Đường kính đáy",
-          "value": "14mm"
-        }
-      ],
-      "components": [
-        {
-          "material": "Nụ trầm hương cao 38mm",
-          "quantity": 25
-        },
-        {
-          "material": "Hộp tròn",
-          "quantity": 1
-        },
-        {
-          "material": "Lư gốm",
-          "quantity": 1
-        },
-        {
-          "material": "Hộp vuông lớn",
-          "quantity": 1
-        }
-      ],
-      "type": "RETAIL"
-    },
-    {
-      "stock": 0,
-      "name": "Hộp quà nụ trầm và lư đồng",
-      "slug": "hop-qua-nu-tram-lu-dong",
-      "category": "lu-xong-va-phu-kien",
-      "priceVnd": 0,
-      "summary": "Hộp vuông gồm hộp 25 nụ và một lư đồng.",
-      "specs": [
-        {
-          "label": "Gồm",
-          "value": "Hộp tròn 25 nụ, 1 lư đồng"
-        },
-        {
-          "label": "Chiều cao nụ",
-          "value": "38mm"
-        },
-        {
-          "label": "Đường kính đáy",
-          "value": "14mm"
-        }
-      ],
-      "components": [
-        {
-          "material": "Nụ trầm hương cao 38mm",
-          "quantity": 25
-        },
-        {
-          "material": "Hộp tròn",
-          "quantity": 1
-        },
-        {
-          "material": "Lư đồng",
-          "quantity": 1
-        },
-        {
-          "material": "Hộp vuông lớn",
-          "quantity": 1
-        }
-      ],
-      "type": "RETAIL"
-    },
-    {
-      "stock": 0,
-      "name": "Nhang trầm hương, hộp 100 nén",
-      "model3d": "INCENSE_BOX",
-      "slug": "nhang-tram-huong-hop-100-nen",
-      "category": "nhang-tram-huong",
-      "priceVnd": 0,
-      "summary": "100 nén nhang làm từ bột trầm Phúc Trạch và keo bời lời, đựng trong hộp giấy có ô nhìn thấy nhang.",
-      "usage": "Châm đầu nhang cho bén lửa, phẩy nhẹ cho tắt để nhang cháy âm ỉ, cắm vào bát hương hoặc đế cắm nơi thoáng khí.\n\nĐậy kín nắp, để nơi khô ráo, tránh nắng.",
-      "origin": "Phúc Trạch, Hà Tĩnh",
-      "specs": [
-        {
-          "label": "Số nén",
+          "label": "Nhang",
           "value": "100"
-        },
-        {
-          "label": "Thành phần",
-          "value": "Bột trầm Phúc Trạch, keo bời lời"
         }
       ],
-      "components": [
+      "priceVnd": 500000,
+      "origin": "Phúc Trạch, Hương Khê, Hà Tĩnh",
+      "featured": true,
+      "requiresDeposit": false,
+      "status": "PUBLISHED",
+      "noindex": false,
+      "category": "nhang-tram-huong",
+      "images": [
         {
-          "material": "Hộp nhang",
-          "quantity": 1
-        }
-      ],
-      "type": "RETAIL"
-    },
-    {
-      "stock": 0,
-      "name": "Vòng trầm hương 108 hạt 6mm, loại 1",
-      "slug": "vong-tram-huong-108-hat-6mm-loai-1",
-      "category": "vong-tay-tram-huong",
-      "priceVnd": 0,
-      "summary": "108 hạt 6mm, loại 1.",
-      "specs": [
-        {
-          "label": "Kích thước hạt",
-          "value": "6mm"
-        },
-        {
-          "label": "Số hạt",
-          "value": "108"
-        }
-      ],
-      "components": [
-        {
-          "material": "Hạt trầm 6mm loại 1",
-          "quantity": 108
-        }
-      ],
-      "type": "CUSTOM"
-    },
-    {
-      "stock": 0,
-      "name": "Vòng trầm hương 21 hạt 8mm, loại 1",
-      "slug": "vong-tram-huong-21-hat-8mm-loai-1",
-      "category": "vong-tay-tram-huong",
-      "priceVnd": 0,
-      "summary": "21 hạt 8mm, loại 1.",
-      "specs": [
-        {
-          "label": "Kích thước hạt",
-          "value": "8mm"
-        },
-        {
-          "label": "Số hạt",
-          "value": "21"
-        }
-      ],
-      "components": [
-        {
-          "material": "Hạt trầm 8mm loại 1",
-          "quantity": 21
-        }
-      ],
-      "type": "CUSTOM"
-    },
-    {
-      "stock": 0,
-      "name": "Vòng trầm hương 21 hạt 8mm, loại 2",
-      "slug": "vong-tram-huong-21-hat-8mm-loai-2",
-      "category": "vong-tay-tram-huong",
-      "priceVnd": 0,
-      "summary": "21 hạt 8mm, loại 2.",
-      "specs": [
-        {
-          "label": "Kích thước hạt",
-          "value": "8mm"
-        },
-        {
-          "label": "Số hạt",
-          "value": "21"
-        }
-      ],
-      "components": [
-        {
-          "material": "Hạt trầm 8mm loại 2",
-          "quantity": 21
-        }
-      ],
-      "type": "CUSTOM"
-    },
-    {
-      "stock": 0,
-      "name": "Vòng trầm hương 21 hạt 8mm, loại 3",
-      "slug": "vong-tram-huong-21-hat-8mm-loai-3",
-      "category": "vong-tay-tram-huong",
-      "priceVnd": 0,
-      "summary": "21 hạt 8mm, loại 3.",
-      "specs": [
-        {
-          "label": "Kích thước hạt",
-          "value": "8mm"
-        },
-        {
-          "label": "Số hạt",
-          "value": "21"
-        }
-      ],
-      "components": [
-        {
-          "material": "Hạt trầm 8mm loại 3",
-          "quantity": 21
-        }
-      ],
-      "type": "CUSTOM"
-    },
-    {
-      "stock": 0,
-      "name": "Vòng trầm hương 21 hạt 8mm, loại 4",
-      "slug": "vong-tram-huong-21-hat-8mm-loai-4",
-      "category": "vong-tay-tram-huong",
-      "priceVnd": 0,
-      "summary": "21 hạt 8mm, loại 4.",
-      "specs": [
-        {
-          "label": "Kích thước hạt",
-          "value": "8mm"
-        },
-        {
-          "label": "Số hạt",
-          "value": "21"
-        }
-      ],
-      "components": [
-        {
-          "material": "Hạt trầm 8mm loại 4",
-          "quantity": 21
-        }
-      ],
-      "type": "CUSTOM"
-    }
-  ],
-  "batches": [
-    {
-      "name": "Đợt nhập đầu: hạt trầm",
-      "orderedAt": "2026-11-06",
-      "receive": true,
-      "note": "Đợt nhập khởi tạo kho hạt, 50 hạt mỗi loại. Chưa có giá vốn thật nên tiền hàng để 0.",
-      "lines": [
-        {
-          "material": "Hạt trầm 6mm loại 1",
-          "quantity": 50,
-          "totalCostVnd": 0
-        },
-        {
-          "material": "Hạt trầm 8mm loại 1",
-          "quantity": 50,
-          "totalCostVnd": 0
-        },
-        {
-          "material": "Hạt trầm 8mm loại 2",
-          "quantity": 50,
-          "totalCostVnd": 0
-        },
-        {
-          "material": "Hạt trầm 8mm loại 3",
-          "quantity": 50,
-          "totalCostVnd": 0
-        },
-        {
-          "material": "Hạt trầm 8mm loại 4",
-          "quantity": 50,
-          "totalCostVnd": 0
-        },
-        {
-          "material": "Hạt trầm 10mm loại 1",
-          "quantity": 50,
-          "totalCostVnd": 0
-        },
-        {
-          "material": "Hạt trầm 10mm loại 2",
-          "quantity": 50,
-          "totalCostVnd": 0
-        },
-        {
-          "material": "Hạt trầm 10mm loại 3",
-          "quantity": 50,
-          "totalCostVnd": 0
-        },
-        {
-          "material": "Hạt trầm 10mm loại 4",
-          "quantity": 50,
-          "totalCostVnd": 0
+          "url": "/api/media/cmwaec972000llxg00fapf27k",
+          "alt": "Logo An Chi"
         }
       ]
     }
@@ -587,230 +152,217 @@
       "name": "Kiến thức trầm hương",
       "slug": "kien-thuc-tram-huong",
       "description": "Trầm hương là gì, các loại trầm và cách phân biệt.",
-      "position": 1
+      "position": 1,
+      "noindex": false
     },
     {
       "name": "Hướng dẫn sử dụng",
       "slug": "huong-dan-su-dung",
       "description": "Cách đốt nhang, xông nụ, đeo và bảo quản vòng trầm.",
-      "position": 2
+      "position": 2,
+      "noindex": false
     },
     {
       "name": "Văn hoá và dịp lễ",
       "slug": "van-hoa-va-dip-le",
       "description": "Trầm hương trong đời sống, chuẩn bị cho các dịp lễ trong năm.",
-      "position": 3
+      "position": 3,
+      "noindex": false
     }
   ],
   "posts": [
     {
       "title": "Cách phân biệt trầm hương thật",
       "slug": "cach-phan-biet-tram-huong-that",
-      "featured": true,
-      "category": "kien-thuc-tram-huong",
-      "authorName": "Ban biên tập An Chi",
-      "publishedAt": "2026-10-05T08:00:00+07:00",
       "excerpt": "Năm dấu hiệu bạn có thể tự kiểm tra ở nhà: vân gỗ, mùi khi chưa đốt, mùi khi đốt, khói và tro.",
+      "content": "Trầm hương là phần gỗ của cây dó bầu đã tích tụ tinh dầu. Vì giá trị cao, trên thị trường có nhiều sản phẩm pha tạp hoặc tẩm hương liệu. Bài này nêu những dấu hiệu bạn có thể tự quan sát ở nhà.\n\n## Nhìn vân gỗ\n\nGỗ trầm tự nhiên có vân dầu sẫm màu xen lẫn phần gỗ sáng, không đều nhau. Hạt vòng đều màu tuyệt đối, bóng như sơn, thường đã qua xử lý bề mặt.\n\n## Ngửi khi chưa đốt\n\nTrầm thật có mùi nhẹ, phải đưa sát mũi mới rõ. Mùi quá nồng ngay khi mở hộp có thể đến từ hương liệu tẩm thêm.\n\n## Ngửi khi đốt\n\nKhói trầm thật có mùi ngọt và dịu, không gây cay mắt. Mùi hắc hoặc cay mũi là dấu hiệu nên cân nhắc.\n\n## Quan sát khói và tro\n\n- Khói trầm thật thường mỏng, màu trắng xanh.\n- Tro của nhang không tăm tốt có màu xám nhạt, giữ được hình dạng một lúc rồi mới rơi.\n- Khói đen, đặc hoặc tro vụn ngay thường do nhiều phụ gia.\n\n## Những điều nên hỏi người bán\n\n- Trầm tự nhiên hay trầm cấy, có tỉ lệ phụ gia không.\n- Xuất xứ và căn cứ cho xuất xứ đó.\n- Chính sách đổi trả nếu sản phẩm không đúng mô tả.\n\nKhông có dấu hiệu nào chắc chắn tuyệt đối khi đứng riêng. Bạn nên kết hợp nhiều dấu hiệu và mua ở nơi ghi rõ thông tin sản phẩm.",
+      "authorName": "Ban biên tập An Chi",
+      "status": "PUBLISHED",
       "metaDescription": "Năm dấu hiệu tự kiểm tra trầm hương thật ở nhà: vân gỗ, mùi khi chưa đốt và khi đốt, màu khói, tro. Kèm những điều nên hỏi người bán trước khi mua.",
-      "content": "Trầm hương là phần gỗ của cây dó bầu đã tích tụ tinh dầu. Vì giá trị cao, trên thị trường có nhiều sản phẩm pha tạp hoặc tẩm hương liệu. Bài này nêu những dấu hiệu bạn có thể tự quan sát ở nhà.\n\n## Nhìn vân gỗ\n\nGỗ trầm tự nhiên có vân dầu sẫm màu xen lẫn phần gỗ sáng, không đều nhau. Hạt vòng đều màu tuyệt đối, bóng như sơn, thường đã qua xử lý bề mặt.\n\n## Ngửi khi chưa đốt\n\nTrầm thật có mùi nhẹ, phải đưa sát mũi mới rõ. Mùi quá nồng ngay khi mở hộp có thể đến từ hương liệu tẩm thêm.\n\n## Ngửi khi đốt\n\nKhói trầm thật có mùi ngọt và dịu, không gây cay mắt. Mùi hắc hoặc cay mũi là dấu hiệu nên cân nhắc.\n\n## Quan sát khói và tro\n\n- Khói trầm thật thường mỏng, màu trắng xanh.\n- Tro của nhang không tăm tốt có màu xám nhạt, giữ được hình dạng một lúc rồi mới rơi.\n- Khói đen, đặc hoặc tro vụn ngay thường do nhiều phụ gia.\n\n## Những điều nên hỏi người bán\n\n- Trầm tự nhiên hay trầm cấy, có tỉ lệ phụ gia không.\n- Xuất xứ và căn cứ cho xuất xứ đó.\n- Chính sách đổi trả nếu sản phẩm không đúng mô tả.\n\nKhông có dấu hiệu nào chắc chắn tuyệt đối khi đứng riêng. Bạn nên kết hợp nhiều dấu hiệu và mua ở nơi ghi rõ thông tin sản phẩm."
+      "noindex": false,
+      "featured": false,
+      "category": "kien-thuc-tram-huong",
+      "publishedAt": "2026-10-05T01:00:00.000Z"
     },
     {
       "title": "Trầm tự nhiên và trầm cấy khác nhau thế nào",
       "slug": "tram-tu-nhien-va-tram-cay",
-      "featured": true,
-      "category": "kien-thuc-tram-huong",
-      "authorName": "Ban biên tập An Chi",
-      "publishedAt": "2026-10-12T08:00:00+07:00",
       "excerpt": "Hai cách tạo trầm, khác biệt về mùi, giá và cách người bán nên ghi trên sản phẩm.",
+      "content": "Trầm hương hình thành khi cây dó bầu bị tổn thương và tiết ra tinh dầu để tự bảo vệ. Tuỳ cách tổn thương xảy ra, người ta chia thành trầm tự nhiên và trầm cấy.\n\n## Trầm tự nhiên\n\nTrầm tự nhiên hình thành trong rừng, do cây bị gãy, sét đánh hoặc côn trùng. Quá trình tích dầu kéo dài nhiều năm, nên trầm tự nhiên hiếm và giá cao.\n\n## Trầm cấy\n\nTrầm cấy được tạo bằng cách khoan và đưa chế phẩm vào thân cây trồng để kích thích tiết dầu. Thời gian thu hoạch ngắn hơn, nguồn cung ổn định hơn và giá dễ tiếp cận hơn.\n\n## Khác biệt khi dùng\n\n- Mùi trầm tự nhiên thường sâu và nhiều tầng hơn.\n- Trầm cấy có mùi nhẹ và đơn giản hơn, vẫn phù hợp để xông và làm nhang hằng ngày.\n\n## Người bán nên ghi gì\n\nMỗi sản phẩm nên ghi rõ loại trầm, xuất xứ và có phụ gia hay không. Khi người bán không có căn cứ, thông tin đó nên để trống thay vì phỏng đoán.",
+      "authorName": "Ban biên tập An Chi",
+      "status": "PUBLISHED",
       "metaDescription": "So sánh trầm tự nhiên và trầm cấy: cách hình thành, khác biệt về mùi, giá và thời gian tích dầu. Cách đọc thông tin loại trầm ghi trên sản phẩm.",
-      "content": "Trầm hương hình thành khi cây dó bầu bị tổn thương và tiết ra tinh dầu để tự bảo vệ. Tuỳ cách tổn thương xảy ra, người ta chia thành trầm tự nhiên và trầm cấy.\n\n## Trầm tự nhiên\n\nTrầm tự nhiên hình thành trong rừng, do cây bị gãy, sét đánh hoặc côn trùng. Quá trình tích dầu kéo dài nhiều năm, nên trầm tự nhiên hiếm và giá cao.\n\n## Trầm cấy\n\nTrầm cấy được tạo bằng cách khoan và đưa chế phẩm vào thân cây trồng để kích thích tiết dầu. Thời gian thu hoạch ngắn hơn, nguồn cung ổn định hơn và giá dễ tiếp cận hơn.\n\n## Khác biệt khi dùng\n\n- Mùi trầm tự nhiên thường sâu và nhiều tầng hơn.\n- Trầm cấy có mùi nhẹ và đơn giản hơn, vẫn phù hợp để xông và làm nhang hằng ngày.\n\n## Người bán nên ghi gì\n\nMỗi sản phẩm nên ghi rõ loại trầm, xuất xứ và có phụ gia hay không. Khi người bán không có căn cứ, thông tin đó nên để trống thay vì phỏng đoán."
+      "noindex": false,
+      "featured": false,
+      "category": "kien-thuc-tram-huong",
+      "publishedAt": "2026-10-12T01:00:00.000Z"
     },
     {
       "title": "Cách đốt nụ trầm đúng cách",
       "slug": "cach-dot-nu-tram",
-      "featured": true,
-      "category": "huong-dan-su-dung",
-      "authorName": "Ban biên tập An Chi",
-      "publishedAt": "2026-10-18T08:00:00+07:00",
       "excerpt": "Chuẩn bị lư, châm lửa, thổi tắt và những lưu ý để nụ cháy đều, ít khói.",
+      "content": "Nụ trầm dễ dùng nhưng đốt sai cách sẽ khiến nụ tắt giữa chừng hoặc khói nhiều. Dưới đây là các bước cơ bản.\n\n## Chuẩn bị\n\n- Lư xông gốm hoặc đĩa chịu nhiệt.\n- Một lớp cát hoặc tro mỏng lót đáy lư.\n- Bật lửa hoặc nến.\n\n## Các bước\n\n### Châm lửa\n\nCầm phần đáy nụ, hơ đỉnh nụ trên lửa khoảng 5 giây đến khi bắt lửa.\n\n### Thổi tắt\n\nĐể lửa cháy vài giây rồi thổi tắt. Đầu nụ đỏ âm ỉ và bắt đầu toả khói là được.\n\n### Đặt vào lư\n\nĐặt nụ đứng trên lớp cát, đậy nắp nếu lư có nắp đục lỗ.\n\n## Dùng với thác khói\n\nChỉ nụ có lỗ ở đáy mới tạo được dòng khói chảy xuống. Đặt thác khói nơi kín gió để khói chảy đều.\n\n## Lưu ý an toàn\n\nKhông đặt lư gần rèm, giấy hoặc nơi trẻ nhỏ với tới. Đợi tro nguội hẳn rồi mới đổ.",
+      "authorName": "Ban biên tập An Chi",
+      "status": "PUBLISHED",
       "metaDescription": "Hướng dẫn đốt nụ trầm từng bước: chuẩn bị lư có lót cát, châm lửa ở đỉnh, thổi tắt để nụ cháy âm ỉ, cách dùng với thác khói và lưu ý an toàn.",
-      "content": "Nụ trầm dễ dùng nhưng đốt sai cách sẽ khiến nụ tắt giữa chừng hoặc khói nhiều. Dưới đây là các bước cơ bản.\n\n## Chuẩn bị\n\n- Lư xông gốm hoặc đĩa chịu nhiệt.\n- Một lớp cát hoặc tro mỏng lót đáy lư.\n- Bật lửa hoặc nến.\n\n## Các bước\n\n### Châm lửa\n\nCầm phần đáy nụ, hơ đỉnh nụ trên lửa khoảng 5 giây đến khi bắt lửa.\n\n### Thổi tắt\n\nĐể lửa cháy vài giây rồi thổi tắt. Đầu nụ đỏ âm ỉ và bắt đầu toả khói là được.\n\n### Đặt vào lư\n\nĐặt nụ đứng trên lớp cát, đậy nắp nếu lư có nắp đục lỗ.\n\n## Dùng với thác khói\n\nChỉ nụ có lỗ ở đáy mới tạo được dòng khói chảy xuống. Đặt thác khói nơi kín gió để khói chảy đều.\n\n## Lưu ý an toàn\n\nKhông đặt lư gần rèm, giấy hoặc nơi trẻ nhỏ với tới. Đợi tro nguội hẳn rồi mới đổ."
+      "noindex": false,
+      "featured": false,
+      "category": "huong-dan-su-dung",
+      "publishedAt": "2026-10-18T01:00:00.000Z"
     },
     {
       "title": "Bảo quản vòng tay trầm hương để giữ mùi lâu",
       "slug": "bao-quan-vong-tay-tram-huong",
-      "category": "huong-dan-su-dung",
-      "authorName": "Ban biên tập An Chi",
-      "publishedAt": "2026-10-22T08:00:00+07:00",
       "excerpt": "Những việc nên và không nên làm để vòng trầm giữ mùi và độ bền.",
+      "content": "Vòng trầm là gỗ tự nhiên nên cần bảo quản đúng để giữ mùi và tránh nứt hạt.\n\n## Nên làm\n\n- Lau vòng bằng khăn mềm khô sau khi đeo cả ngày.\n- Cất vòng trong túi vải hoặc hộp gỗ khi không đeo.\n- Thay dây chun sau khoảng 6–12 tháng, sớm hơn nếu thấy dây giãn.\n\n## Không nên làm\n\n- Đeo vòng khi tắm, bơi hoặc rửa bát.\n- Xịt nước hoa, kem dưỡng trực tiếp lên vòng.\n- Phơi vòng dưới nắng gắt hoặc để gần nguồn nhiệt.\n\n## Khi vòng nhạt mùi\n\nMùi nhạt dần theo thời gian là đặc tính của gỗ. Bạn có thể cất vòng trong hộp kín vài ngày, mùi sẽ đậm hơn khi lấy ra.",
+      "authorName": "Ban biên tập An Chi",
+      "status": "PUBLISHED",
       "metaDescription": "Cách bảo quản vòng tay trầm hương: tránh nước, nước hoa và hoá chất, lau bằng khăn khô, cất trong túi vải, thay dây chun định kỳ để vòng bền lâu.",
-      "content": "Vòng trầm là gỗ tự nhiên nên cần bảo quản đúng để giữ mùi và tránh nứt hạt.\n\n## Nên làm\n\n- Lau vòng bằng khăn mềm khô sau khi đeo cả ngày.\n- Cất vòng trong túi vải hoặc hộp gỗ khi không đeo.\n- Thay dây chun sau khoảng 6–12 tháng, sớm hơn nếu thấy dây giãn.\n\n## Không nên làm\n\n- Đeo vòng khi tắm, bơi hoặc rửa bát.\n- Xịt nước hoa, kem dưỡng trực tiếp lên vòng.\n- Phơi vòng dưới nắng gắt hoặc để gần nguồn nhiệt.\n\n## Khi vòng nhạt mùi\n\nMùi nhạt dần theo thời gian là đặc tính của gỗ. Bạn có thể cất vòng trong hộp kín vài ngày, mùi sẽ đậm hơn khi lấy ra."
+      "noindex": false,
+      "featured": false,
+      "category": "huong-dan-su-dung",
+      "publishedAt": "2026-10-22T01:00:00.000Z"
     },
     {
       "title": "Chuẩn bị nhang trầm cho rằm tháng Giêng",
       "slug": "chuan-bi-nhang-tram-ram-thang-gieng",
-      "category": "van-hoa-va-dip-le",
-      "authorName": "Ban biên tập An Chi",
-      "publishedAt": "2026-10-28T08:00:00+07:00",
       "excerpt": "Gợi ý chọn loại nhang, lượng cần dùng và thời điểm nên mua trước dịp rằm.",
+      "content": "Rằm tháng Giêng là dịp nhiều gia đình thắp hương nhiều nhất trong năm. Chuẩn bị sớm giúp bạn chọn được loại nhang phù hợp và tránh giao hàng trễ.\n\n## Chọn loại nhang\n\n- Nhang có tăm dài 30cm hợp bàn thờ gia tiên và lư hương lớn.\n- Nhang không tăm ít khói, hợp nhà chung cư hoặc phòng kín.\n- Nhang vòng hợp khi cần giữ hương nhiều giờ, luôn đặt đế chống cháy.\n\n## Ước lượng số lượng\n\nMột bó 500g có khoảng 350 cây. Gia đình thắp 3 cây mỗi lần, ngày hai lần, dùng một bó được khoảng hai tháng.\n\n## Nên mua trước bao lâu\n\nThời gian giao thường 2–4 ngày làm việc, dịp lễ có thể lâu hơn. Bạn nên đặt trước ít nhất một tuần.",
+      "authorName": "Ban biên tập An Chi",
+      "status": "PUBLISHED",
       "metaDescription": "Gợi ý chuẩn bị nhang trầm cho rằm tháng Giêng: chọn nhang có tăm hay không tăm, ước lượng số lượng cần dùng và nên mua trước bao lâu để kịp giao.",
-      "content": "Rằm tháng Giêng là dịp nhiều gia đình thắp hương nhiều nhất trong năm. Chuẩn bị sớm giúp bạn chọn được loại nhang phù hợp và tránh giao hàng trễ.\n\n## Chọn loại nhang\n\n- Nhang có tăm dài 30cm hợp bàn thờ gia tiên và lư hương lớn.\n- Nhang không tăm ít khói, hợp nhà chung cư hoặc phòng kín.\n- Nhang vòng hợp khi cần giữ hương nhiều giờ, luôn đặt đế chống cháy.\n\n## Ước lượng số lượng\n\nMột bó 500g có khoảng 350 cây. Gia đình thắp 3 cây mỗi lần, ngày hai lần, dùng một bó được khoảng hai tháng.\n\n## Nên mua trước bao lâu\n\nThời gian giao thường 2–4 ngày làm việc, dịp lễ có thể lâu hơn. Bạn nên đặt trước ít nhất một tuần."
+      "noindex": false,
+      "featured": false,
+      "category": "van-hoa-va-dip-le",
+      "publishedAt": "2026-10-28T01:00:00.000Z"
     },
     {
       "title": "Xông trầm ở góc làm việc cho người mới bắt đầu",
       "slug": "xong-tram-o-goc-lam-viec",
-      "category": "huong-dan-su-dung",
-      "authorName": "An Chi Trầm Hương",
-      "publishedAt": "2026-10-20T08:00:00+07:00",
       "excerpt": "Chọn nụ hay nhang không tăm, đặt lư ở đâu và xông bao lâu để phòng thơm mà không ngột.",
+      "content": "## Chọn loại trầm\n\nNụ trầm cho khói rõ và mùi lan nhanh, mỗi nụ cháy 15–20 phút. Nhang không tăm khói mỏng hơn, hợp phòng nhỏ và người nhạy với khói.\n\nNếu chưa biết mình hợp mùi nào, hãy bắt đầu bằng hộp nhỏ rồi mới mua hộp lớn.\n\n## Đặt lư ở đâu\n\nĐặt lư trên mặt phẳng không bắt lửa, cách xa giấy tờ, rèm và quạt thổi thẳng. Lư 7cm là đủ cho bàn làm việc.\n\n## Xông bao lâu\n\nPhòng 10–15m² chỉ cần một nụ hoặc một que nhang. Mở hé cửa để không khí lưu thông, tránh xông liên tục nhiều giờ trong phòng kín.\n\n## Sau khi xông\n\nĐể tro nguội hẳn rồi mới đổ. Cất nụ và nhang trong hộp kín, tránh ẩm để giữ mùi.",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
       "metaDescription": "Hướng dẫn xông trầm ở bàn làm việc và phòng ngủ cho người mới: chọn nụ trầm hay nhang không tăm, cỡ lư, thời gian xông và cách giữ phòng thoáng.",
-      "content": "## Chọn loại trầm\n\nNụ trầm cho khói rõ và mùi lan nhanh, mỗi nụ cháy 15–20 phút. Nhang không tăm khói mỏng hơn, hợp phòng nhỏ và người nhạy với khói.\n\nNếu chưa biết mình hợp mùi nào, hãy bắt đầu bằng hộp nhỏ rồi mới mua hộp lớn.\n\n## Đặt lư ở đâu\n\nĐặt lư trên mặt phẳng không bắt lửa, cách xa giấy tờ, rèm và quạt thổi thẳng. Lư 7cm là đủ cho bàn làm việc.\n\n## Xông bao lâu\n\nPhòng 10–15m² chỉ cần một nụ hoặc một que nhang. Mở hé cửa để không khí lưu thông, tránh xông liên tục nhiều giờ trong phòng kín.\n\n## Sau khi xông\n\nĐể tro nguội hẳn rồi mới đổ. Cất nụ và nhang trong hộp kín, tránh ẩm để giữ mùi."
+      "noindex": false,
+      "featured": false,
+      "category": "huong-dan-su-dung",
+      "publishedAt": "2026-10-20T01:00:00.000Z"
     },
     {
       "title": "Chọn nhang trầm cho bàn thờ gia đình",
       "slug": "chon-nhang-tram-cho-ban-tho",
-      "category": "van-hoa-va-dip-le",
-      "authorName": "An Chi Trầm Hương",
-      "publishedAt": "2026-10-27T08:00:00+07:00",
       "excerpt": "Đọc thành phần trên bao bì, chọn độ dài nhang theo lư và nhận biết nhang có phụ gia.",
+      "content": "## Đọc thành phần\n\nBao bì nên ghi rõ nhang làm từ bột trầm, có keo kết dính gì và có thêm hương liệu hay không. Nhang không ghi thành phần thì bạn nên hỏi người bán trước khi mua.\n\n## Có tăm hay không tăm\n\nNhang có tăm 30cm dễ cắm, hợp lư hương lớn trên bàn thờ. Nhang không tăm cháy hết, ít tàn, hợp bàn thờ trong phòng kín hoặc căn hộ.\n\n## Nhận biết nhang có hương liệu\n\nNhang có hương liệu thường thơm gắt ngay khi chưa đốt và mùi giống nhau giữa các lần mua. Nhang từ bột trầm có mùi gỗ nhẹ khi chưa đốt, mùi thay đổi theo từng mẻ gỗ.\n\n## Bảo quản\n\nĐể nhang nơi khô ráo, tránh ánh nắng trực tiếp. Bó nhang đã mở nên cho vào túi kín.",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
       "metaDescription": "Cách chọn nhang trầm cho bàn thờ gia đình: đọc thành phần, chọn nhang có tăm hay không tăm theo cỡ lư, nhận biết nhang có hương liệu và cách bảo quản.",
-      "content": "## Đọc thành phần\n\nBao bì nên ghi rõ nhang làm từ bột trầm, có keo kết dính gì và có thêm hương liệu hay không. Nhang không ghi thành phần thì bạn nên hỏi người bán trước khi mua.\n\n## Có tăm hay không tăm\n\nNhang có tăm 30cm dễ cắm, hợp lư hương lớn trên bàn thờ. Nhang không tăm cháy hết, ít tàn, hợp bàn thờ trong phòng kín hoặc căn hộ.\n\n## Nhận biết nhang có hương liệu\n\nNhang có hương liệu thường thơm gắt ngay khi chưa đốt và mùi giống nhau giữa các lần mua. Nhang từ bột trầm có mùi gỗ nhẹ khi chưa đốt, mùi thay đổi theo từng mẻ gỗ.\n\n## Bảo quản\n\nĐể nhang nơi khô ráo, tránh ánh nắng trực tiếp. Bó nhang đã mở nên cho vào túi kín."
+      "noindex": false,
+      "featured": false,
+      "category": "van-hoa-va-dip-le",
+      "publishedAt": "2026-10-27T01:00:00.000Z"
     }
   ],
-  "beads": [
+  "suppliers": [
     {
-      "name": "Hạt trầm 6mm loại 1",
-      "slug": "hat-tram-6mm-loai-1",
-      "kind": "BEAD",
-      "material": "Trầm loại 1",
-      "sizeMm": 6,
-      "priceVnd": 10000,
-      "color": "#6B4428",
-      "finish": "wood",
-      "position": 0,
-      "stockItem": "Hạt trầm 6mm loại 1"
+      "name": "Colorprint",
+      "active": true
     },
     {
-      "name": "Hạt trầm 8mm loại 1",
-      "slug": "hat-tram-8mm-loai-1",
-      "kind": "BEAD",
-      "material": "Trầm loại 1",
-      "sizeMm": 8,
-      "priceVnd": 15000,
-      "color": "#6B4428",
-      "finish": "wood",
-      "position": 1,
-      "stockItem": "Hạt trầm 8mm loại 1"
+      "name": "Hà Anh",
+      "active": true
+    }
+  ],
+  "batches": [
+    {
+      "name": "2026.11",
+      "supplier": "Hà Anh",
+      "status": "PLANNED",
+      "orderedAt": "2026-11-15T00:00:00.000Z",
+      "lines": [
+        {
+          "material": "Hạt trầm 10li35k",
+          "quantity": 50,
+          "totalCostVnd": 1750000
+        },
+        {
+          "material": "Hạt trầm 6li10k",
+          "quantity": 500,
+          "totalCostVnd": 5000000
+        },
+        {
+          "material": "Hạt trầm 8li23k",
+          "quantity": 100,
+          "totalCostVnd": 2300000
+        },
+        {
+          "material": "Nụ trầm 38x14",
+          "quantity": 4800,
+          "totalCostVnd": 10000000,
+          "inputKg": 4,
+          "pricePerKgVnd": 2500000
+        },
+        {
+          "material": "Nhang trầm",
+          "quantity": 30,
+          "totalCostVnd": 3000000,
+          "inputKg": 5,
+          "pricePerKgVnd": 600000
+        }
+      ],
+      "extras": [
+        {
+          "label": "Phí vận chuyển nhập hàng",
+          "amountVnd": 0,
+          "allocate": true
+        }
+      ]
     },
     {
-      "name": "Hạt trầm 8mm loại 2",
-      "slug": "hat-tram-8mm-loai-2",
-      "kind": "BEAD",
-      "material": "Trầm loại 2",
-      "sizeMm": 8,
-      "priceVnd": 23000,
-      "color": "#5A3820",
-      "finish": "wood",
-      "position": 2,
-      "stockItem": "Hạt trầm 8mm loại 2"
+      "name": "2026.11",
+      "supplier": "Colorprint",
+      "status": "PLANNED",
+      "orderedAt": "2026-11-20T00:00:00.000Z",
+      "lines": [
+        {
+          "material": "Hộp tròn",
+          "quantity": 500,
+          "totalCostVnd": 8400000
+        }
+      ],
+      "extras": [
+        {
+          "label": "Phí vận chuyển nhập hàng",
+          "amountVnd": 0,
+          "allocate": true
+        }
+      ]
+    }
+  ],
+  "media": [
+    {
+      "id": "cmwae60jz000hlxg0d0u4ibnf",
+      "mime": "image/webp",
+      "width": 678,
+      "height": 678,
+      "fileName": "anh nu tram.jpg",
+      "file": "cmwae60jz000hlxg0d0u4ibnf.webp"
     },
     {
-      "name": "Hạt trầm 8mm loại 3",
-      "slug": "hat-tram-8mm-loai-3",
-      "kind": "BEAD",
-      "material": "Trầm loại 3",
-      "sizeMm": 8,
-      "priceVnd": 30000,
-      "color": "#4A2E1A",
-      "finish": "wood",
-      "position": 3,
-      "stockItem": "Hạt trầm 8mm loại 3"
+      "id": "cmwae80ce000ilxg0nxjhn7po",
+      "mime": "image/webp",
+      "width": 1200,
+      "height": 630,
+      "fileName": "Frame 10.png",
+      "file": "cmwae80ce000ilxg0nxjhn7po.webp"
     },
     {
-      "name": "Hạt trầm 8mm loại 4",
-      "slug": "hat-tram-8mm-loai-4",
-      "kind": "BEAD",
-      "material": "Trầm loại 4",
-      "sizeMm": 8,
-      "priceVnd": 40000,
-      "color": "#3A2414",
-      "finish": "wood",
-      "position": 4,
-      "stockItem": "Hạt trầm 8mm loại 4"
-    },
-    {
-      "name": "Hạt trầm 10mm loại 1",
-      "slug": "hat-tram-10mm-loai-1",
-      "kind": "BEAD",
-      "material": "Trầm loại 1",
-      "sizeMm": 10,
-      "priceVnd": 25000,
-      "color": "#6B4428",
-      "finish": "wood",
-      "position": 5,
-      "stockItem": "Hạt trầm 10mm loại 1"
-    },
-    {
-      "name": "Hạt trầm 10mm loại 2",
-      "slug": "hat-tram-10mm-loai-2",
-      "kind": "BEAD",
-      "material": "Trầm loại 2",
-      "sizeMm": 10,
-      "priceVnd": 35000,
-      "color": "#5A3820",
-      "finish": "wood",
-      "position": 6,
-      "stockItem": "Hạt trầm 10mm loại 2"
-    },
-    {
-      "name": "Hạt trầm 10mm loại 3",
-      "slug": "hat-tram-10mm-loai-3",
-      "kind": "BEAD",
-      "material": "Trầm loại 3",
-      "sizeMm": 10,
-      "priceVnd": 45000,
-      "color": "#4A2E1A",
-      "finish": "wood",
-      "position": 7,
-      "stockItem": "Hạt trầm 10mm loại 3"
-    },
-    {
-      "name": "Hạt trầm 10mm loại 4",
-      "slug": "hat-tram-10mm-loai-4",
-      "kind": "BEAD",
-      "material": "Trầm loại 4",
-      "sizeMm": 10,
-      "priceVnd": 55000,
-      "color": "#3A2414",
-      "finish": "wood",
-      "position": 8,
-      "stockItem": "Hạt trầm 10mm loại 4"
-    },
-    {
-      "name": "Charm vàng",
-      "slug": "charm-vang",
-      "material": "Charm vàng",
-      "priceVnd": 0,
-      "color": "#C9A04E",
-      "kind": "CHARM",
-      "sizeMm": 8,
-      "finish": "metal",
-      "position": 9,
-      "stockItem": "Charm vàng",
-      "active": false
-    },
-    {
-      "name": "Charm bạc",
-      "slug": "charm-bac",
-      "material": "Charm bạc",
-      "priceVnd": 0,
-      "color": "#C9C7C2",
-      "kind": "CHARM",
-      "sizeMm": 8,
-      "finish": "metal",
-      "position": 10,
-      "stockItem": "Charm bạc",
-      "active": false
+      "id": "cmwaec972000llxg00fapf27k",
+      "mime": "image/webp",
+      "width": 1200,
+      "height": 630,
+      "fileName": "Frame 10.png",
+      "file": "cmwaec972000llxg00fapf27k.webp"
     }
   ]
 }

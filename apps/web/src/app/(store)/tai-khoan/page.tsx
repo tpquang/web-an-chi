@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { LogoutButton } from "@/components/account/logout-button";
+import { PasswordForm } from "@/components/account/password-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { Button } from "@/components/ui/button";
 import { PageFrame, PageHeader } from "@/components/ui/layout";
@@ -56,8 +57,9 @@ export default async function AccountPage() {
             </ul>
           )}
         </section>
-        <div className="lg:col-span-5">
+        <div className="flex flex-col gap-6 lg:col-span-5">
           <ProfileForm account={account} />
+          <PasswordForm />
         </div>
       </div>
     </PageFrame>

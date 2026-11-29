@@ -3,7 +3,8 @@
 # Cần chạy scripts/deploy.sh một lần trước đó trên VPS này (nó tạo .env, database, nginx, HTTPS).
 #
 # Biến tuỳ chọn:
-#   SEED=1      nạp lại dữ liệu mẫu (sản phẩm, bài viết, hạt vòng tay). Ghi đè dữ liệu mẫu cùng mã.
+#   SEED=1      nạp lại file seed (bản sao production lấy bằng npm run db:pull-seed). Ghi đè sản phẩm, bài viết
+#               cùng slug bằng bản trong file: sửa trên CMS sau lần chép gần nhất sẽ mất. Thường không cần dùng.
 #   NO_PULL=1   không git pull, build đúng code đang có trong thư mục
 set -euo pipefail
 

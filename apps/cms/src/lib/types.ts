@@ -173,7 +173,7 @@ export type Order = OrderRow & {
   customerHistory: Partial<Record<OrderStatus, number>>;
 };
 
-export type Customer = Omit<CustomerRow, "spentVnd" | "lastOrderAt" | "_count"> & { orders: OrderRow[] };
+export type Customer = Omit<CustomerRow, "spentVnd" | "lastOrderAt" | "_count"> & { orders: OrderRow[]; hasAccount: boolean };
 
 export type HomeLink = { label: string; href: string };
 export type HomeBanner = { eyebrow: string; title: string; text: string; imageId: string | null; imageAlt: string; primary: HomeLink; secondary: HomeLink | null };

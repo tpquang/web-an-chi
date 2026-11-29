@@ -4,6 +4,7 @@ import { AdjustModal } from "../components/business/AdjustModal";
 import { Button } from "../components/ui/Button";
 import { Field, NumberInput, Textarea } from "../components/ui/Field";
 import { DataTable, PageHeader, Panel, td, tdMoney, th } from "../components/ui/Page";
+import { confirmDialog } from "../components/ui/Modal";
 import { Select } from "../components/ui/Select";
 import { EmptyState, ErrorState, TableSkeleton } from "../components/ui/States";
 import { showToast } from "../components/ui/Toast";
@@ -13,7 +14,7 @@ import { formatQty, loadRecipes, type RecipeRow } from "../lib/inventory";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
 
-type Run = { id: string; quantity: number; unitCostVnd: number; note: string | null; createdAt: string; product: { name: string } };
+type Run = { id: string; quantity: number; unitCostVnd: number; note: string | null; createdAt: string; undoneAt: string | null; product: { name: string } };
 
 export function PackingPage() {
   const recipes = useLoad(loadRecipes, []);
@@ -40,6 +41,24 @@ export function PackingPage() {
       recipes.reload();
       runs.reload();
     }, "Chưa đóng gói được");
+  }
+
+  async function undo(x: Run) {
+    const ok = await confirmDialog({
+      title: "Hoàn tác lần đóng gói",
+      desc: `Trừ ${x.quantity} ${x.product.name} khỏi tồn thành phẩm và trả nguyên liệu về kho theo giá vốn lúc đóng.`,
+      confirmLabel: "Hoàn tác",
+      danger: true,
+    });
+    if (!ok) return;
+    try {
+      await api.post(`/pack-runs/${x.id}/undo`, {});
+      showToast(`Đã hoàn tác lần đóng ${x.quantity} ${x.product.name}.`);
+      recipes.reload();
+      runs.reload();
+    } catch (error) {
+      showToast("Chưa hoàn tác được", { desc: error instanceof Error ? error.message : undefined, type: "error" });
+    }
   }
 
   return (
@@ -75,9 +94,9 @@ export function PackingPage() {
               <h2 className="mb-3 font-serif text-xl font-semibold">Lần đóng gói gần đây</h2>
               {runs.state.status === "ready" && runs.state.data.length === 0 && <p className="text-sm text-ink-2">Chưa đóng gói lần nào.</p>}
               {runs.state.status === "ready" && runs.state.data.length > 0 && (
-                <DataTable head={<tr><th className={th}>Thời gian</th><th className={th}>Sản phẩm</th><th className={`${th} text-right`}>Số lượng</th><th className={`${th} text-right`}>Giá vốn mỗi cái</th></tr>}>
+                <DataTable head={<tr><th className={th}>Thời gian</th><th className={th}>Sản phẩm</th><th className={`${th} text-right`}>Số lượng</th><th className={`${th} text-right`}>Giá vốn mỗi cái</th><th className={th}><span className="sr-only">Thao tác</span></th></tr>}>
                   {runs.state.data.map((x) => (
-                    <tr key={x.id}><td className={`${td} whitespace-nowrap`}>{formatDateTime(x.createdAt)}</td><td className={td}>{x.product.name}{x.note && <span className="block text-[13px] text-ink-3">{x.note}</span>}</td><td className={tdMoney}>{x.quantity}</td><td className={tdMoney}>{formatVnd(x.unitCostVnd)}</td></tr>
+                    <tr key={x.id}><td className={`${td} whitespace-nowrap`}>{formatDateTime(x.createdAt)}</td><td className={td}>{x.product.name}{x.note && <span className="block text-[13px] text-ink-3">{x.note}</span>}</td><td className={tdMoney}>{x.quantity}</td><td className={tdMoney}>{formatVnd(x.unitCostVnd)}</td><td className={`${td} text-right whitespace-nowrap`}>{x.undoneAt ? <span className="text-[13px] text-ink-3">Đã hoàn tác</span> : <Button variant="text" size="sm" onClick={() => undo(x)}>Hoàn tác</Button>}</td></tr>
                   ))}
                 </DataTable>
               )}

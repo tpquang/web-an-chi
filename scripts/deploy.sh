@@ -62,6 +62,10 @@ ADMIN_EMAIL=admin
 ADMIN_PASSWORD=${ADMIN_PASS}
 AUTH_SECRET=$(openssl rand -hex 32)
 DEV_LOGIN=off
+CMS_URL=https://${CMS_DOMAIN}
+# Báo đơn mới qua Telegram, điền rồi chạy lại scripts/update.sh
+TELEGRAM_BOT_TOKEN=
+TELEGRAM_CHAT_ID=
 EOF
   chmod 600 apps/api/.env
   NEW_ADMIN=1

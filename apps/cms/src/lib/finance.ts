@@ -12,6 +12,10 @@ export type MonthRow = Money & {
   expensesVnd: number;
   batchOtherVnd: number;
   collectedVnd: number;
+  // Đơn huỷ, hoàn hàng: tiền shop giữ lại (cọc, ship khách chịu) và ship thực trả + phí sàn bị mất
+  voidOrders: number;
+  keptVnd: number;
+  lostVnd: number;
   netProfitVnd: number;
   batchOtherPct: number | null;
 };
@@ -57,4 +61,30 @@ export const loadProfit = (q: { from: string; to: string; categoryId?: string; c
   if (q.channel) params.set("channel", q.channel);
   return api.get<ProfitReport>(`/reports/profit?${params}`);
 };
+// Tải danh sách đơn trong khoảng tháng ra file CSV (mở được bằng Excel)
+export async function downloadOrdersCsv(q: { from: string; to: string; channel?: string }) {
+  const params = new URLSearchParams({ from: q.from, to: q.to });
+  if (q.channel) params.set("channel", q.channel);
+  const bytes = await api.download(`/reports/orders.csv?${params}`);
+  saveFile(new Blob([bytes], { type: "text/csv;charset=utf-8" }), `don-hang-${q.from}-${q.to}.csv`);
+}
+
+// Bảng lợi nhuận theo tháng đang xem ra CSV, dựng ngay ở trình duyệt
+export function downloadProfitCsv(report: ProfitReport) {
+  const head = ["Tháng", "Đơn", "Doanh thu", "Giá vốn", "Lợi nhuận gộp", "Phí sàn", "Ship thu khách", "Ship thực trả", "Chi phí phát sinh", "Chi phí khác đợt nhập", "Đơn huỷ, hoàn", "Tiền giữ lại", "Tiền mất", "Lợi nhuận ròng", "Tiền đã thu"];
+  const row = (label: string, m: MonthRow) => [label, m.orders, m.revenueVnd, m.costVnd, m.grossProfitVnd, m.platformFeeVnd, m.shippingVnd, m.shippingCostVnd, m.expensesVnd, m.batchOtherVnd, m.voidOrders, m.keptVnd, m.lostVnd, m.netProfitVnd, m.collectedVnd];
+  const rows = [head, ...report.months.map((m) => row(m.month, m)), row("Tổng", report.total)];
+  const csv = "﻿" + rows.map((r) => r.map((c) => (/[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(",")).join("\r\n");
+  saveFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), `loi-nhuan-${report.from}-${report.to}.csv`);
+}
+
+function saveFile(blob: Blob, name: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export const pct = (value: number | null) => (value === null ? "–" : `${value.toLocaleString("vi-VN")}%`);

@@ -35,6 +35,8 @@ Ký hiệu: `?` là không bắt buộc, `|` là một trong các giá trị, `[
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | có | tài khoản chủ shop dự phòng |
 | `AUTH_SECRET` | có | ít nhất 32 ký tự, khoá ký token |
 | `DEV_LOGIN` | không | `on` \| `off`. Chỉ có tác dụng khi `NODE_ENV` khác `production` |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | không | có đủ cả hai thì báo đơn web mới qua Telegram (mục 3.5) |
+| `CMS_URL` | không | gốc địa chỉ CMS, để tin báo đơn có link `<CMS_URL>/orders/<id>` |
 
 Thiếu biến bắt buộc thì tiến trình dừng ngay khi khởi động.
 
@@ -93,6 +95,7 @@ CMS và web đọc `issues[].path` và `issues[].message` để gắn lỗi vào
 | Khách huỷ đơn sai số điện thoại | IP | 8 | 15 phút | "Bạn nhập sai nhiều lần. Đợi 15 phút hoặc nhắn shop để huỷ đơn." |
 | Cổng nhà cung cấp | một khoá chung | 30 | 15 phút | "Nhập sai mã nhiều lần. Vui lòng thử lại sau 15 phút." |
 | Chat của khách | hash khách, đếm mọi tin | 30 | 5 phút | "Bạn gửi nhanh quá. Đợi một chút rồi gửi tiếp nhé." |
+| Tra cứu đơn (`POST /orders/lookup`) không khớp | IP | 10 | 15 phút | "Bạn tra cứu sai nhiều lần. Đợi 15 phút hoặc nhắn shop để được hỗ trợ." |
 
 Chat còn một giới hạn riêng không theo thời gian, xem mục 3.7: tối đa 10 tin khách liên tiếp khi nhân viên chưa trả lời.
 
@@ -266,7 +269,7 @@ Luật tính (xem thêm mục 6):
 
 Tên vòng: chuỗi 108 hạt là `"Chuỗi 108 hạt <chất liệu chữ thường> quấn 4 vòng[ có hạt chủ và tua]"`, vòng thường là `"Vòng tự thiết kế <chất liệu chữ thường> <số hạt> hạt"`. Chất liệu lấy từ hạt loại `BEAD` xuất hiện nhiều nhất.
 
-**`POST /orders`** đọc token khách nếu có.
+**`POST /orders`** đọc token khách nếu có. Tạo đơn mới xong (không tính lần gửi lại cùng `idempotencyKey`) thì gửi Telegram `sendMessage` tới `TELEGRAM_CHAT_ID`: dòng đầu "Đơn mới" hoặc "Đơn đặt chờ" + mã + tổng tiền + cách trả, rồi tên · số điện thoại, địa chỉ, ghi chú, link CMS. Không chờ, timeout 5 giây, lỗi chỉ ghi log, không ảnh hưởng response.
 
 | Trường | Luật |
 |---|---|
@@ -335,6 +338,7 @@ Việc phải làm trong một transaction:
 | `POST /dev-login` | `{ phone? }` | token khách | chỉ có khi `DEV_LOGIN=on` và không phải production. 404 khi chưa có khách |
 | `GET /me` | token khách | `{ name, phone, email, address, marketingConsent, orders: [{ code, createdAt, status, paymentMethod, paymentStatus, totalVnd, items: [{productName, quantity}] }] }`, đơn mới nhất trước | 401 |
 | `PATCH /me` | `{ name: 2–80, email? (rỗng→null), address? (≤300, rỗng→null), marketingConsent: bool }` | `{ ok: true }` | 401 |
+| `POST /password` | `{ currentPassword: ≥1 ("Nhập mật khẩu đang dùng."), newPassword: 8–100 }` | `{ ok: true }` | 401. Sai mật khẩu đang dùng: 400 `BAD_PASSWORD` "Mật khẩu đang dùng chưa đúng.", đếm vào giới hạn đăng nhập khách theo số điện thoại của tài khoản |
 
 Đăng ký: số đã có Customer (từng đặt hàng) nhưng chưa có mật khẩu thì cần `orderCode` là mã một đơn của khách đó, đúng thì đặt mật khẩu và cập nhật tên vào hồ sơ cũ. Đăng nhập đúng thì xoá bộ đếm sai của số đó.
 
@@ -489,7 +493,8 @@ Chất liệu không có trong Bead và trong `Material.beadMaterial` thì 404 "
 | `DELETE /materials/:id/model` | 204 | |
 | `GET /recipes` | sản phẩm có công thức: `{ id, name, type, priceVnd, stock, unitCostVnd, components: [{ quantity, material: { id, name, unit, stock, avgCostVnd, beads: [{priceVnd}] } }], canPack, materialCostVnd, customPriceVnd }` | `canPack = min(floor(stock/quantity))`, `materialCostVnd = Σ quantity × avgCostVnd`, `customPriceVnd` chỉ có ở `CUSTOM` |
 | `POST /pack` | `201` PackRun | xem dưới |
-| `GET /pack-runs` | 50 PackRun mới nhất + `product:{name}` | |
+| `GET /pack-runs` | 50 PackRun mới nhất + `product:{name}` + `undoneAt` (thời điểm hoàn tác hoặc null) | |
+| `POST /pack-runs/:id/undo` | PackRun + `undoneAt` | xem dưới |
 | `GET /movements` | StockMovement[] + `material:{name,unit}`, `product:{name}`, `batch:{id,name}` + meta. Query `materialId?`, `productId?`, `type?` | |
 
 **Đóng gói** `{ productId, quantity: 1–100.000, note }`, trong một transaction:
@@ -499,6 +504,15 @@ Chất liệu không có trong Bead và trong `Material.beadMaterial` thì 404 "
 3. Giá vốn một đơn vị = Σ số lượng × `avgCostVnd`.
 4. Tạo PackRun và StockMovement: `PACK_CONSUME` cho mỗi nguyên liệu (số âm), `PACK_PRODUCE` cho thành phẩm.
 5. Cộng tồn thành phẩm. `unitCostVnd` mới = bình quân gia quyền (mục 6.3), hàng cũ chưa có giá vốn thì lấy giá của lần đóng này.
+
+Giá vốn thành phẩm (PackRun, Product `unitCostVnd`) và giá vốn dòng đơn (OrderItem `unitCostVnd`) làm tròn tới đồng. Giá vốn bình quân nguyên liệu (`avgCostVnd`) giữ số lẻ vì một viên hạt có thể chỉ vài chục đồng.
+
+**Hoàn tác đóng gói**, trong một transaction:
+
+1. Đã có dòng `PACK_PRODUCE` số âm cùng `packRunId` thì 409 `ALREADY_UNDONE` "Lần đóng gói này đã hoàn tác rồi.".
+2. Trừ tồn thành phẩm `quantity` chỉ khi tồn đủ. Thiếu thì 409 `NOT_ENOUGH_STOCK` "<tên> chỉ còn N, ít hơn M đã đóng. Dùng Hao hụt hoặc Kiểm kho để chỉnh.".
+3. Giá vốn thành phẩm còn lại = round((tồn × giá vốn − quantity × giá lần đóng) / (tồn − quantity)), không âm. Không còn hàng thì giữ giá cũ.
+4. Mỗi nguyên liệu đã trừ: cộng lại đúng số đó, `avgCostVnd` bình quân với giá lúc đóng. Ghi `PACK_CONSUME` số dương cho nguyên liệu và `PACK_PRODUCE` số âm cho thành phẩm, cùng `packRunId`, ghi chú "Hoàn tác đóng N <tên>".
 
 ### 4.7 Đợt nhập, nhà cung cấp
 
@@ -591,7 +605,8 @@ Sản phẩm không có thì 400 `UNKNOWN_PRODUCT` "Có sản phẩm không còn
 | Method, đường dẫn | Input | Output |
 |---|---|---|
 | `GET /customers` | `page`, `limit`, `q?` (tên hoặc số điện thoại) | Customer đủ cột (không có `passwordHash`) + `_count.orders` + `spentVnd` (tổng `totalVnd` đơn COMPLETED) + `lastOrderAt`, sắp `updatedAt` giảm dần + meta |
-| `GET /customers/:id` | | Customer + `orders[]` (+ `_count.items`) mới nhất trước |
+| `GET /customers/:id` | | Customer + `orders[]` (+ `_count.items`) mới nhất trước + `hasAccount` (đã đặt mật khẩu trên web) |
+| `POST /customers/:id/reset-password` | | `{ password }`: mật khẩu tạm 8 ký tự từ `abcdefghjkmnpqrstuvwxyz23456789`, lưu hash thay mật khẩu cũ. Khách chưa có mật khẩu thì 409 `NO_ACCOUNT` "Khách này chưa tạo tài khoản trên web." |
 | `PUT /customers/:id` | `{ name: 2–120, phone, email (rỗng→null, "Email chưa đúng"), address }` | Customer. Không sửa `marketingConsent` |
 | `DELETE /customers/:id` | | 204. Đơn giữ lại, bỏ liên kết |
 | `GET /dashboard` | | `{ ordersByStatus: { [status]: n }, lowStock: [{id,name,stock}] (sản phẩm PUBLISHED không phải SUPPLY, tồn thật ≤ 3, ít nhất trước, tối đa 8), lowMaterials: [{id,name,stock,unit}] (tồn ≤ 10, tối đa 8), recentOrders: [{id,code,customerName,totalVnd,status,channel,createdAt}] (8 đơn) }` |
@@ -607,6 +622,7 @@ Sản phẩm không có thì 400 `UNKNOWN_PRODUCT` "Có sản phẩm không còn
 | `PUT /expenses/:id` | Expense input | Expense |
 | `DELETE /expenses/:id` | | 204 |
 | `GET /reports/profit` | `from`, `to` (`month`, bắt buộc), `categoryId?`, `channel?` | xem dưới |
+| `GET /reports/orders.csv` | `from`, `to` (`month`, bắt buộc), `channel?` | `text/csv; charset=utf-8`, `content-disposition: attachment; filename="don-hang-<from>-<to>.csv"`, mở đầu BOM, xuống dòng CRLF. Mọi trạng thái, lọc `createdAt`, cũ nhất trước, mỗi dòng sản phẩm một hàng. Cột: Mã đơn, Ngày đặt (giờ VN `YYYY-MM-DD HH:mm`), Trạng thái (tiếng Việt), Kênh, Mã sàn, Khách, Số điện thoại, Sản phẩm, Số lượng, Đơn giá, Giá vốn (làm tròn), rồi Tiền hàng, Ship thu khách, Tổng đơn, Ship thực trả, Phí sàn, Đã nhận, Hoàn khách, Ngày nhận tiền chỉ ghi ở dòng đầu mỗi đơn |
 
 **Báo cáo lợi nhuận.** Khoảng thời gian từ đầu tháng `from` tới hết tháng `to`, theo giờ Việt Nam.
 
@@ -615,7 +631,8 @@ Sản phẩm không có thì 400 `UNKNOWN_PRODUCT` "Có sản phẩm không còn
 - Có lọc `categoryId` hoặc `channel` thì `includesSharedCosts=false`, không trừ chi phí phát sinh và chi phí khác của đợt nhập.
 - Mỗi tháng (kể cả tháng không có số liệu) có: `orders`, `revenueVnd` (Σ giá × số lượng), `costVnd` (Σ giá vốn × số lượng), `platformFeeVnd`, `shippingVnd`, `shippingCostVnd`, `expensesVnd`, `batchOtherVnd` (PurchaseExtra `allocate=false` theo tháng `receivedAt` của đợt), `collectedVnd` (Σ `totalVnd` đơn không huỷ, theo tháng `paidAt`).
 - `grossProfitVnd = revenue − cost`.
-- `netProfitVnd = revenue − cost − platformFee + shipping − shippingCost − expenses − batchOther`.
+- `voidOrders`, `keptVnd`, `lostVnd`: đơn CANCELLED, RETURNED theo `createdAt` (lọc `channel` nếu có; lọc `categoryId` thì bằng 0) có `paidVnd`, `shippingCostVnd` hoặc `platformFeeVnd` > 0. `keptVnd = Σ max(0, paidVnd − refundVnd)` (cọc giữ lại, ship khách chịu khi hoàn), `lostVnd = Σ (shippingCostVnd + platformFeeVnd)`.
+- `netProfitVnd = revenue − cost − platformFee + shipping − shippingCost − expenses − batchOther + kept − lost`.
 - `pct(a, b)`: `b > 0` thì làm tròn `a/b×100` tới 1 chữ số thập phân, nếu không thì `null`.
 
 Output:
@@ -859,7 +876,8 @@ Chạy nhiều tiến trình thì cần khoá (advisory lock) để không chạ
 
 ## 8. Script ngoài HTTP
 
-- `prisma/seed.ts` nạp `prisma/sample-data.json`, chạy lại nhiều lần được. Cờ `--reset` (xoá rồi nạp), `--initial` (dữ liệu lúc cài đặt). Seed nhập kho đợt đầu bằng cùng luật mục 6.11.
+- `prisma/seed.ts` nạp `prisma/sample-data.json` (danh mục, nguyên liệu, sản phẩm, chủ đề, bài viết, nhà cung cấp, đợt nhập, ảnh) và ảnh trong `prisma/sample-media/`, chạy lại nhiều lần được. Ảnh MediaImage giữ nguyên id. Không đụng tới Setting, Bead, BeadTexture, SiteImage. Cờ `--reset` xoá sổ kho, đóng gói, đợt nhập, nhà cung cấp, đơn, chi phí, bài viết, chủ đề, sản phẩm, danh mục, MediaImage, hội thoại, khách, đưa tồn kho và giá vốn nguyên liệu về 0, rồi nạp lại (giữ nhân viên). Cờ `--initial` chỉ nạp khi chưa có nguyên liệu, sản phẩm. Đợt nhập `RECEIVED` được nhập kho bằng cùng luật mục 6.11. Mã cổng nhà cung cấp tạo mới.
+- `prisma/export-seed.ts` làm ngược lại: đọc database (`DATABASE_URL`), ghi đè `sample-data.json` và `sample-media/`. Chỉ xuất sản phẩm, bài viết, đợt nhập và danh mục, nguyên liệu, nhà cung cấp, chủ đề, MediaImage mà chúng dùng (id ảnh lấy từ link `/api/media/<id>` trong ảnh sản phẩm, ảnh bìa, ảnh OG, nội dung). Không xuất dữ liệu phát sinh, cấu hình, hạt, mã cổng nhà cung cấp, tồn kho. `scripts/pull-seed.sh` (`npm run db:pull-seed`) chạy file này trên bản sao database production.
 - Migration: giữ thư mục `prisma/migrations`. Bản mới có thể tiếp tục chạy `prisma migrate deploy` hoặc chuyển sang công cụ khác, nhưng không được đổi schema đang có.
 
 ## 9. Cách kiểm bản viết lại
@@ -877,5 +895,7 @@ Mỗi dòng: ngày, phần đổi, input/output thay đổi thế nào. Mới nh
 
 | Ngày | Phần | Thay đổi |
 |---|---|---|
+| 2026-11-29 | 8 Script | File seed chép sản phẩm, bài viết, đợt nhập từ production: `sample-data.json` thêm `media`, `suppliers`, đủ trường sản phẩm, bài viết, đợt nhập, bỏ `store`, `beads`; ảnh ở `sample-media/`. Thêm `prisma/export-seed.ts`, `scripts/pull-seed.sh`. Seed không còn tạo cấu hình cửa hàng, hạt |
+| 2026-11-29 | 1.2, 3.5, 4.6, 4.9, 4.10 | Thêm biến `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CMS_URL`: đơn web mới gửi tin Telegram. `POST /pack-runs/:id/undo` (409 `ALREADY_UNDONE`, `NOT_ENOUGH_STOCK`), `GET /pack-runs` thêm `undoneAt`. Giá vốn thành phẩm và dòng đơn làm tròn tới đồng. `GET /customers/:id` thêm `hasAccount`, thêm `POST /customers/:id/reset-password` (409 `NO_ACCOUNT`). Báo cáo lợi nhuận thêm `voidOrders`, `keptVnd`, `lostVnd` và trừ, cộng vào `netProfitVnd`. Thêm `GET /reports/orders.csv`. Thêm `POST /account/password` `{ currentPassword, newPassword: 8–100 }` → `{ ok: true }`, sai mật khẩu đang dùng thì 400 `BAD_PASSWORD` "Mật khẩu đang dùng chưa đúng." và đếm chung giới hạn đăng nhập khách. `POST /orders/lookup` có giới hạn 10 lần không khớp mỗi IP trong 15 phút |
 | 2026-11-28 | 3.7 Chat, 7 Việc nền | `GET /chat/conversation` trả 200 tin mới nhất trong 365 ngày (trước: 200 tin cũ nhất), thêm `conversation.unanswered`, `conversation.unansweredMax`. Gửi tin khi đã có 10 tin khách liên tiếp chưa được trả lời: `429 CHAT_WAIT_REPLY`. Việc nền mỗi ngày xoá tin, hội thoại chat quá 365 ngày |
 | 2026-11-28 | Toàn bộ | Bản đầu, ghi lại API ở commit `9747814` |
