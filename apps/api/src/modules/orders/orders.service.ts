@@ -46,6 +46,8 @@ export const phoneField = z
 
 export const checkoutInput = z.object({
   idempotencyKey: z.uuid(),
+  // Khách tích ô đồng ý chính sách bảo mật ở bước đặt hàng (chỉ hiện khi tài khoản chưa đồng ý bản hiện hành)
+  acceptPrivacy: z.boolean().optional(),
   customer: z.object({
     name: z.string().trim().min(2, "Vui lòng nhập họ tên người nhận.").max(80),
     phone: phoneField,
@@ -244,9 +246,12 @@ export async function placeOrder(input: z.infer<typeof checkoutInput>, accountId
       // Đã đăng nhập: gắn đơn vào tài khoản, người nhận có thể là người khác nên không dò theo số điện thoại
       const account = accountId ? await tx.customer.findUnique({ where: { id: accountId } }) : null;
       if (account) {
+        // Tài khoản Google chưa có số: lấy số của đơn đầu tiên, nếu số đó chưa thuộc hồ sơ khác
+        const takePhone = !account.phone && !(await tx.customer.findUnique({ where: { phone: customer.phone }, select: { id: true } }));
         await tx.customer.update({
           where: { id: account.id },
           data: {
+            ...(takePhone ? { phone: customer.phone } : {}),
             ...(account.address ? {} : { address: customer.address }),
             ...(account.email || !customer.email ? {} : { email: customer.email }),
             ...(input.marketingConsent ? { marketingConsent: true } : {}),

@@ -1,10 +1,9 @@
-import { randomInt } from "node:crypto";
 import { Router } from "express";
-import { hashPassword } from "../../lib/password.js";
 import { z } from "zod";
 import { OrderEventType, OrderStatus, PaymentMethod, PaymentStatus, ProductType, SalesChannel, type Prisma } from "../../generated/prisma/client.js";
 import type { StaffContext } from "../../lib/auth.js";
 import { applyStock, stockNeeds, unitCosts, withLiveStock } from "../../lib/stock.js";
+import { hashPassword } from "../../lib/password.js";
 import { optionalText } from "../../lib/text.js";
 import { HttpError } from "../../middleware/errors.js";
 import { prisma } from "../../lib/prisma.js";
@@ -46,31 +45,33 @@ adminSalesRouter.get("/customers", async (req, res) => {
 });
 
 adminSalesRouter.get("/customers/:id", async (req, res) => {
-  const { passwordHash, ...customer } = await prisma.customer.findUniqueOrThrow({
+  const { passwordHash, googleSub, ...data } = await prisma.customer.findUniqueOrThrow({
     where: { id: req.params.id },
     include: { orders: { orderBy: { createdAt: "desc" }, include: { _count: { select: { items: true } } } } },
     omit: { passwordHash: false },
   });
-  res.json({ data: { ...customer, hasAccount: passwordHash !== null } });
+  // Chỉ báo khách đã tạo tài khoản đăng nhập hay chưa, không trả hash
+  res.json({ data: { ...data, hasPassword: Boolean(passwordHash), google: Boolean(googleSub) } });
 });
 
-// Khách quên mật khẩu: nhắn shop, nhân viên đặt mật khẩu tạm rồi gửi qua Zalo hoặc điện thoại.
-// Chưa có SMS, email nên khách không tự đặt lại được. Mật khẩu tạm chỉ trả về một lần
-const TEMP_CHARS = "abcdefghjkmnpqrstuvwxyz23456789";
-
-adminSalesRouter.post("/customers/:id/reset-password", async (req, res) => {
-  const customer = await prisma.customer.findUniqueOrThrow({ where: { id: req.params.id }, omit: { passwordHash: false } });
-  if (!customer.passwordHash) throw new HttpError(409, "Khách này chưa tạo tài khoản trên web.", "NO_ACCOUNT");
-  const password = Array.from({ length: 8 }, () => TEMP_CHARS[randomInt(TEMP_CHARS.length)]).join("");
-  await prisma.customer.update({ where: { id: customer.id }, data: { passwordHash: await hashPassword(password) } });
-  res.json({ data: { password } });
+// Đặt lại mật khẩu khi khách quên (chưa có OTP). Nhân viên báo mật khẩu tạm qua điện thoại, không gửi qua chat.
+// Mọi phiên đăng nhập cũ của khách hết hiệu lực
+adminSalesRouter.post("/customers/:id/password", async (req, res) => {
+  const { password } = z.object({ password: z.string().min(8, "Mật khẩu tạm cần ít nhất 8 ký tự.").max(100) }).parse(req.body);
+  await prisma.customer.update({
+    where: { id: req.params.id },
+    data: { passwordHash: await hashPassword(password), sessionVersion: { increment: 1 } },
+    select: { id: true },
+  });
+  res.json({ data: { ok: true } });
 });
 
 // Sửa hồ sơ khách. Không sửa "nhận tin tiếp thị": đồng ý phải do chính khách chọn.
 // Đơn cũ giữ thông tin giao hàng lúc đặt nên không đổi theo
 const customerInput = z.object({
   name: z.string().trim().min(2, "Nhập tên khách").max(120),
-  phone: phoneField,
+  // Khách tạo qua Google có thể chưa có số. Bỏ trống thì giữ nguyên số đang có
+  phone: z.union([z.literal(""), phoneField]).transform((v) => v || undefined),
   email: z
     .string()
     .trim()

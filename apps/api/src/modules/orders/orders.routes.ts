@@ -5,6 +5,7 @@ import { customerIdFrom } from "../../lib/auth.js";
 import { publishOrder } from "../../lib/chat-bus.js";
 import { clientIp } from "../../lib/client-ip.js";
 import { prisma } from "../../lib/prisma.js";
+import { hasCurrentConsent, privacyConsent } from "../../lib/privacy.js";
 import { failureLimiter } from "../../lib/rate-limit.js";
 import { getStore } from "../../lib/store.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -25,11 +26,21 @@ const cancelLimit = failureLimiter({ max: 8, windowMs: 15 * 60 * 1000, message: 
 // Tra cứu đơn: không khớp nhiều lần thì chặn, để không dò mã đơn và số điện thoại
 const lookupLimit = failureLimiter({ max: 10, windowMs: 15 * 60 * 1000, message: "Bạn tra cứu sai nhiều lần. Đợi 15 phút hoặc nhắn shop để được hỗ trợ." });
 
+// Khách phải đăng nhập mới đặt được hàng (yêu cầu chủ shop 11/2026). Đơn nhập tay ở CMS không đi qua đây
 ordersRouter.post("/orders", async (req, res) => {
+  const customerId = await customerIdFrom(req);
+  if (!customerId) throw new HttpError(401, "Bạn đăng nhập để đặt hàng.", "LOGIN_REQUIRED");
   const input = checkoutInput.parse(req.body);
+  // Phải có đồng ý xử lý dữ liệu cá nhân bản hiện hành trước khi xử lý địa chỉ, số điện thoại của đơn (Luật 91/2025/QH15 Điều 9, 11).
+  // Tài khoản tạo trước khi có chính sách, hoặc chính sách đổi phiên bản, thì khách tích ô ở bước đặt hàng
+  const account = await prisma.customer.findUniqueOrThrow({ where: { id: customerId }, select: { privacyVersion: true } });
+  if (!hasCurrentConsent(account)) {
+    if (!input.acceptPrivacy) throw new HttpError(400, "Bạn đánh dấu đồng ý chính sách bảo mật để shop xử lý thông tin giao hàng.", "PRIVACY_REQUIRED");
+    await prisma.customer.update({ where: { id: customerId }, data: privacyConsent("checkout") });
+  }
   const ip = clientIp(req);
   orderLimit.check(ip);
-  const { order, created } = await placeOrder(input, customerIdFrom(req));
+  const { order, created } = await placeOrder(input, customerId);
   if (created) {
     orderLimit.fail(ip);
     publishOrder({ id: order.id, code: order.code, kind: "created", customerName: order.customerName, totalVnd: order.totalVnd });

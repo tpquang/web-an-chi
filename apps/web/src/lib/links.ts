@@ -2,10 +2,12 @@
 export const productsHref = "/san-pham";
 export const postsHref = "/bai-viet";
 export const cartHref = "/gio-hang";
-export const checkoutHref = "/thanh-toan";
+// Đặt hàng nằm trong bảng giỏ trượt: link này mở trang giỏ kèm bảng ở bước đặt hàng (xem CHECKOUT_PARAM)
+export const checkoutHref = "/gio-hang?dat-hang=1";
 export const orderLookupHref = "/tra-cuu-don-hang";
 export const aboutHref = "/gioi-thieu";
 export const policyHref = "/chinh-sach";
+export const privacyHref = "/chinh-sach-bao-mat";
 export const loginHref = "/dang-nhap";
 export const registerHref = "/dang-ky";
 export const accountHref = "/tai-khoan";
@@ -22,7 +24,10 @@ export const productHref = (slug: string) => `/san-pham/${slug}`;
 export const categoryHref = (slug: string) => `/danh-muc/${slug}`;
 export const postHref = (slug: string) => `/bai-viet/${slug}`;
 export const topicHref = (slug: string) => `/chu-de/${slug}`;
+// Trang tự soạn ở CMS (bảo hành, đại lý...) nằm ngay dưới gốc
+export const contentPageHref = (slug: string) => `/${slug}`;
 export const orderHref = (code: string) => `/don-hang/${code}`;
+export const productModelHref = (slug: string, updatedAt: string) => `/api/models/${slug}?v=${new Date(updatedAt).getTime()}`;
 
 // Trang 1 không có ?trang để không tạo hai URL cho cùng nội dung
 export function pagedHref(base: string, page: number) {

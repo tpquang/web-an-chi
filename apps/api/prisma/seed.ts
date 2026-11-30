@@ -83,6 +83,20 @@ type SampleData = {
     plans?: { product: string; quantity: number }[];
   }[];
   media?: { id: string; mime: string; width: number; height: number; fileName?: string; file: string }[];
+  // Trang tự soạn (bảo hành, đại lý, cộng tác viên): chỉ tạo khi chưa có, không ghi đè nội dung shop đã sửa.
+  // Mẫu chưa có status thì để nháp vì số liệu còn [ô trống]
+  pages?: ({
+    title: string;
+    slug: string;
+    position: number;
+    showInFooter: boolean;
+    status?: keyof typeof PublishStatus;
+    summary?: string;
+    ctaLabel?: string;
+    ctaHref?: string;
+    focusKeyword?: string;
+    content: string;
+  } & Seo)[];
 };
 
 const sample: SampleData = JSON.parse(readFileSync(new URL("./sample-data.json", import.meta.url), "utf8"));
@@ -183,6 +197,10 @@ async function main() {
     await prisma.post.upsert({ where: { slug: post.slug }, update: { ...data, products: { set: linked } }, create: { ...data, products: { connect: linked } } });
   }
 
+  for (const { status = "DRAFT", ...page } of sample.pages ?? []) {
+    await prisma.page.upsert({ where: { slug: page.slug }, update: {}, create: { ...seo(page), status: PublishStatus[status] } });
+  }
+
   // Mã cổng nhà cung cấp không nằm trong file seed: tạo mới ngẫu nhiên, xem trong CMS mục Nhà cung cấp
   const supplierIds = new Map<string, string>();
   for (const supplier of sample.suppliers ?? []) {
@@ -220,7 +238,8 @@ async function main() {
 
   console.log(
     `Seed xong: ${sample.products.length} sản phẩm, ${sample.posts.length} bài viết, ${sample.batches.length} đợt nhập, kèm ${sample.categories.length} danh mục, ` +
-      `${sample.materials.length} nguyên liệu, ${sample.suppliers?.length ?? 0} nhà cung cấp, ${sample.postCategories.length} chủ đề, ${sample.media?.length ?? 0} ảnh.`,
+      `${sample.materials.length} nguyên liệu, ${sample.suppliers?.length ?? 0} nhà cung cấp, ${sample.postCategories.length} chủ đề, ` +
+      `${sample.pages?.length ?? 0} trang tự soạn, ${sample.media?.length ?? 0} ảnh.`,
   );
 }
 

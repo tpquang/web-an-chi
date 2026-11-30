@@ -36,6 +36,7 @@ Ký hiệu: `?` là không bắt buộc, `|` là một trong các giá trị, `[
 | `AUTH_SECRET` | có | ít nhất 32 ký tự, khoá ký token |
 | `DEV_LOGIN` | không | `on` \| `off`. Chỉ có tác dụng khi `NODE_ENV` khác `production` |
 | `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | không | có đủ cả hai thì báo đơn web mới qua Telegram (mục 3.5) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | không | OAuth client loại Web application. Thiếu một trong hai (chuỗi rỗng tính là thiếu) thì đăng nhập Google tắt: endpoint Google trả 404 |
 | `CMS_URL` | không | gốc địa chỉ CMS, để tin báo đơn có link `<CMS_URL>/orders/<id>` |
 
 Thiếu biến bắt buộc thì tiến trình dừng ngay khi khởi động.
@@ -91,6 +92,8 @@ CMS và web đọc `issues[].path` và `issues[].message` để gắn lỗi vào
 |---|---|---|---|---|
 | Đăng nhập admin | IP | 10 | 15 phút | "Bạn đã nhập sai nhiều lần. Vui lòng thử lại sau 15 phút." |
 | Đăng nhập khách | số điện thoại | 8 | 15 phút | như trên |
+| Đổi, đặt mật khẩu khách (`POST /account/password`) sai mật khẩu hiện tại | id khách (chung bộ đếm với đăng nhập khách) | 8 | 15 phút | như trên |
+| Đăng nhập Google (`POST /account/google`) đổi code lỗi | IP | 20 | 15 phút | "Bạn thử đăng nhập Google nhiều lần quá. Đợi 15 phút rồi thử lại." |
 | Đặt đơn | IP, đếm cả đơn thành công | 5 | 10 phút | "Bạn đặt nhiều đơn quá nhanh. Đợi ít phút rồi thử lại, hoặc nhắn shop để được hỗ trợ." |
 | Khách huỷ đơn sai số điện thoại | IP | 8 | 15 phút | "Bạn nhập sai nhiều lần. Đợi 15 phút hoặc nhắn shop để huỷ đơn." |
 | Cổng nhà cung cấp | một khoá chung | 30 | 15 phút | "Nhập sai mã nhiều lần. Vui lòng thử lại sau 15 phút." |
@@ -108,7 +111,7 @@ IP khách: nếu kết nối đến từ `127.0.0.1`, `::1` hoặc `::ffff:127.0
 ### 2.1 Token (phải tương thích ngược để phiên đang dùng không bị đăng xuất)
 
 - Dạng: `<payload>.<signature>`.
-- `payload` = base64url (không padding) của JSON `{"sub":"<id>","kind":"admin"|"customer","exp":<giây unix>}`.
+- `payload` = base64url (không padding) của JSON `{"sub":"<id>","kind":"admin"|"customer","exp":<giây unix>}`, token khách có thêm `"ver":<Customer.sessionVersion lúc cấp>` (token cũ không có `ver` thì coi là 0).
 - `signature` = base64url (không padding) của HMAC-SHA256(`AUTH_SECRET`, chuỗi `payload`).
 - Gửi qua header `Authorization: Bearer <token>`.
 - Token hợp lệ khi: chữ ký đúng (so sánh thời gian hằng), `exp` là số và `exp*1000 ≥ now`, `kind` đúng loại cần.
@@ -139,7 +142,7 @@ Mỗi mục có mức `none` \| `view` \| `edit`. `OWNER` luôn `edit` tất c�
 | `inventory` | Kho, đóng gói, kiểm kho | `materials`, `recipes`, `pack`, `pack-runs`, `movements` | none |
 | `batches` | Đợt nhập hàng, nhà cung cấp | `batches`, `suppliers` | none |
 | `finance` | Chi phí, lợi nhuận | `expenses`, `reports` | none |
-| `posts` | Bài viết | `posts`, `post-categories` | edit |
+| `posts` | Bài viết, trang nội dung | `posts`, `post-categories`, `pages` | edit |
 | `home` | Trang chủ, cài đặt SEO | `home`, `site-images`, `seo-pages` | none |
 | `inbox` | Hộp thư | `inbox` | edit |
 
@@ -153,7 +156,7 @@ Trường hợp riêng:
 
 ### 2.5 Khách
 
-- `requireCustomer`: token `kind=customer`, sai thì `401 UNAUTHORIZED` "Bạn cần đăng nhập lại.".
+- `requireCustomer`: token `kind=customer` và `ver` bằng `Customer.sessionVersion` hiện tại, sai thì `401 UNAUTHORIZED` "Bạn cần đăng nhập lại.". Đổi, đặt mật khẩu hoặc nhân viên đặt lại mật khẩu tăng `sessionVersion`, mọi token cũ hết hiệu lực.
 - Một số endpoint công khai đọc token khách nếu có (`customerIdFrom`), token sai thì coi như khách vãng lai, không báo lỗi.
 
 ### 2.6 Khách chat
@@ -175,7 +178,8 @@ Sản phẩm "bán được" (`sellable`): `status=PUBLISHED`, `priceVnd > 0`, `
 | `GET /categories` | | Category[] đủ cột + `_count.products` (chỉ đếm sản phẩm bán được), sắp theo `position`, `name` | |
 | `GET /categories/:slug` | | Category đủ cột | 404 "Không tìm thấy danh mục" |
 | `GET /products` | query: `page`, `limit`, `category?` (slug), `featured?` (đúng: `true` `1` `yes` `on` `y` `enabled`; sai: `false` `0` `no` `off` `n` `disabled`; không phân biệt hoa thường), `slugs?` (slug cách nhau dấu phẩy), `exclude?` (slug) | Product[] theo `productInclude`, tồn kho thật (mục 6.3), sắp `createdAt` giảm dần + meta | |
-| `GET /products/:slug` | | Product theo `productInclude` + `posts[]` (tối đa 4 bài PUBLISHED, `publishedAt` giảm dần, `{title,slug,excerpt,publishedAt}`), tồn kho thật | 404 "Không tìm thấy sản phẩm" |
+| `GET /products/:slug` | | Product theo `productInclude` + `posts[]` (tối đa 4 bài PUBLISHED, `publishedAt` giảm dần, `{title,slug,excerpt,publishedAt}`), tồn kho thật, `modelFile: { updatedAt } | null` | 404 "Không tìm thấy sản phẩm" |
+| `GET /products/:slug/model` | | byte `.glb` của sản phẩm đang bán, `content-type: model/gltf-binary`, `cache-control: public, max-age=31536000, immutable` (web gọi kèm `?v=<updatedAt>`) | 404 "Sản phẩm chưa có file 3D" |
 
 ### 3.2 Bài viết
 
@@ -187,6 +191,13 @@ Bài "đang hiện": `status=PUBLISHED` và `publishedAt ≤ now`.
 | `GET /post-categories/:slug` | | PostCategory đủ cột | 404 "Không tìm thấy chủ đề" |
 | `GET /posts` | query: `page`, `limit`, `category?`, `featured?`, `exclude?` | `{id,title,slug,excerpt,coverUrl,authorName,publishedAt,updatedAt,noindex,category:{name,slug}}`[], sắp `publishedAt` giảm dần + meta | |
 | `GET /posts/:slug` | | Post đủ cột + `category:{name,slug}` + `products[]` (tối đa 3, PUBLISHED, theo `productInclude`) | 404 "Không tìm thấy bài viết" |
+
+### 3.2b Trang tự soạn
+
+| Method, đường dẫn | Output `data` | Lỗi |
+|---|---|---|
+| `GET /pages` | trang PUBLISHED `[{ title, slug, showInFooter, noindex, updatedAt }]`, sắp `position`, `title` | |
+| `GET /pages/:slug` | Page PUBLISHED, bỏ `id`, `status`, `showInFooter`, `position`, `focusKeyword`, `createdAt` | 404 "Không tìm thấy trang" |
 
 ### 3.3 Cài đặt, ảnh
 
@@ -269,13 +280,14 @@ Luật tính (xem thêm mục 6):
 
 Tên vòng: chuỗi 108 hạt là `"Chuỗi 108 hạt <chất liệu chữ thường> quấn 4 vòng[ có hạt chủ và tua]"`, vòng thường là `"Vòng tự thiết kế <chất liệu chữ thường> <số hạt> hạt"`. Chất liệu lấy từ hạt loại `BEAD` xuất hiện nhiều nhất.
 
-**`POST /orders`** đọc token khách nếu có. Tạo đơn mới xong (không tính lần gửi lại cùng `idempotencyKey`) thì gửi Telegram `sendMessage` tới `TELEGRAM_CHAT_ID`: dòng đầu "Đơn mới" hoặc "Đơn đặt chờ" + mã + tổng tiền + cách trả, rồi tên · số điện thoại, địa chỉ, ghi chú, link CMS. Không chờ, timeout 5 giây, lỗi chỉ ghi log, không ảnh hưởng response.
+**`POST /orders`** bắt buộc đăng nhập: không có phiên khách hợp lệ thì 401 `LOGIN_REQUIRED` "Bạn đăng nhập để đặt hàng.". Tài khoản chưa đồng ý chính sách bảo mật bản hiện hành (`privacyVersion` khác `PRIVACY_VERSION`) thì phải gửi `acceptPrivacy: true`, thiếu thì 400 `PRIVACY_REQUIRED` "Bạn đánh dấu đồng ý chính sách bảo mật để shop xử lý thông tin giao hàng."; có thì ghi đồng ý nguồn `checkout`. Tài khoản chưa có số điện thoại (tạo qua Google) thì nhận số của đơn nếu số đó chưa thuộc hồ sơ khác. Đơn luôn gắn vào tài khoản đang đăng nhập. Tạo đơn mới xong (không tính lần gửi lại cùng `idempotencyKey`) thì gửi Telegram `sendMessage` tới `TELEGRAM_CHAT_ID`: dòng đầu "Đơn mới" hoặc "Đơn đặt chờ" + mã + tổng tiền + cách trả, rồi tên · số điện thoại, địa chỉ, ghi chú, link CMS. Không chờ, timeout 5 giây, lỗi chỉ ghi log, không ảnh hưởng response.
 
 | Trường | Luật |
 |---|---|
 | `idempotencyKey` | UUID |
 | `customer.name` | trim, 2–80, lỗi "Vui lòng nhập họ tên người nhận." |
 | `customer.phone` | `phone` |
+| `acceptPrivacy?` | boolean |
 | `customer.email?` | rỗng thành `null`, nếu không phải email hợp lệ, lỗi "Email chưa đúng định dạng, ví dụ ten@gmail.com." |
 | `customer.address` | trim, 10–300, lỗi "Vui lòng nhập địa chỉ đủ số nhà, đường, phường, tỉnh." |
 | `customer.note?` | trim ≤500, rỗng thành `null` |
@@ -333,12 +345,16 @@ Việc phải làm trong một transaction:
 
 | Method, đường dẫn | Input | Output `data` | Lỗi |
 |---|---|---|---|
-| `POST /register` | `{ name: trim 2–80, phone, password: 8–100, orderCode? }` | `201` token khách | 409 `ACCOUNT_EXISTS` "Số điện thoại này đã có tài khoản. Bạn đăng nhập bằng mật khẩu đã tạo." · 409 `NEEDS_ORDER_CODE` "Số này đã từng đặt hàng tại shop. Bạn nhập mã một đơn đã đặt để xác nhận là chủ số điện thoại." |
+| `POST /register` | `{ name: trim 2–80, phone, password: 8–100, orderCode?, acceptPrivacy: true }` (thiếu: "Bạn đánh dấu đồng ý chính sách bảo mật để tạo tài khoản.") | `201` token khách, ghi đồng ý nguồn `register` | 409 `ACCOUNT_EXISTS` "Số điện thoại này đã có tài khoản. Bạn đăng nhập bằng mật khẩu đã tạo." · 409 `NEEDS_ORDER_CODE` "Số này đã từng đặt hàng tại shop. Bạn nhập mã một đơn đã đặt để xác nhận là chủ số điện thoại." |
 | `POST /login` | `{ phone, password }` | token khách | 401 `BAD_CREDENTIALS` "Số điện thoại hoặc mật khẩu chưa đúng." · 429 |
 | `POST /dev-login` | `{ phone? }` | token khách | chỉ có khi `DEV_LOGIN=on` và không phải production. 404 khi chưa có khách |
-| `GET /me` | token khách | `{ name, phone, email, address, marketingConsent, orders: [{ code, createdAt, status, paymentMethod, paymentStatus, totalVnd, items: [{productName, quantity}] }] }`, đơn mới nhất trước | 401 |
-| `PATCH /me` | `{ name: 2–80, email? (rỗng→null), address? (≤300, rỗng→null), marketingConsent: bool }` | `{ ok: true }` | 401 |
-| `POST /password` | `{ currentPassword: ≥1 ("Nhập mật khẩu đang dùng."), newPassword: 8–100 }` | `{ ok: true }` | 401. Sai mật khẩu đang dùng: 400 `BAD_PASSWORD` "Mật khẩu đang dùng chưa đúng.", đếm vào giới hạn đăng nhập khách theo số điện thoại của tài khoản |
+| `GET /me` | token khách | `{ name, phone (null khi tạo qua Google), email, address, marketingConsent, hasPassword, google, privacyConsent (đã đồng ý bản hiện hành), orders: [{ code, createdAt, status, paymentMethod, paymentStatus, totalVnd, items: [{productName, quantity}] }] }`, đơn mới nhất trước | 401 |
+| `PATCH /me` | `{ name: 2–80, email? (rỗng→null), address? (≤300, rỗng→null), marketingConsent: bool, phone? (rỗng hoặc `phone`) }` | `{ ok: true }`. `phone` chỉ nhận khi tài khoản chưa có số | 401 · 409 `PHONE_TAKEN` "Số này đã có hồ sơ ở shop. Bạn nhắn shop để gộp hai tài khoản." |
+| `POST /password` | `{ currentPassword?: ≤100 (bỏ trống khi tài khoản chưa có mật khẩu), newPassword: 8–100 }` | token khách mới (đã tăng `sessionVersion`, thiết bị khác bị đăng xuất) | 401 · 400 `BAD_CURRENT_PASSWORD` "Mật khẩu hiện tại chưa đúng." · 429 |
+| `GET /google` | | `{ clientId }` | 404 "Chưa bật đăng nhập Google." |
+| `POST /google` | `{ code: 1–2000, codeVerifier: 43–128, redirectUri: url }`, đọc token khách nếu có | token khách; `201` khi tạo khách mới (ghi đồng ý nguồn `google`, `phone=null`) | 404 khi tắt · 502 `GOOGLE_UNREACHABLE` "Không kết nối được Google. Bạn thử lại sau ít phút." · 400 `GOOGLE_BAD_CODE` "Phiên đăng nhập Google đã hết hạn. Bạn bấm đăng nhập Google lại." · 400 `GOOGLE_BAD_TOKEN` "Google trả về thông tin không hợp lệ. Bạn thử đăng nhập lại." · 409 `GOOGLE_LINKED_ELSEWHERE` "Tài khoản Google này đã gắn với một tài khoản khác ở shop. Bạn đăng xuất rồi đăng nhập bằng Google." · 429 |
+
+Google: API đổi `code` ở `https://oauth2.googleapis.com/token`, đọc `id_token`, kiểm `iss` (`accounts.google.com`), `aud` = client id, `exp`, chỉ lấy email khi `email_verified`. Đã có khách gắn `googleSub` thì đăng nhập vào khách đó; đang đăng nhập thì gắn `googleSub` vào tài khoản hiện tại (điền email nếu trống); còn lại tạo khách mới tên Google (hoặc "Khách Google"). Không gộp theo email.
 
 Đăng ký: số đã có Customer (từng đặt hàng) nhưng chưa có mật khẩu thì cần `orderCode` là mã một đơn của khách đó, đúng thì đặt mật khẩu và cập nhật tên vào hồ sơ cũ. Đăng nhập đúng thì xoá bộ đếm sai của số đó.
 
@@ -415,7 +431,7 @@ Trừ `login` và `dev-login`, mọi endpoint cần `requireAdmin` + ma trận q
 | Method, đường dẫn | Input | Output | Ghi chú |
 |---|---|---|---|
 | `GET /products` | `page`, `limit`, `q?` (tên không phân biệt hoa thường hoặc slug chứa), `status?`, `category?` (id) | Product[] + `category:{name}` + `images` (1 ảnh đầu) + `_count.packRuns`, tồn kho thật, sắp `updatedAt` giảm dần + meta | |
-| `GET /products/:id` | | Product + `images[]`, tồn kho thật | 404 |
+| `GET /products/:id` | | Product + `images[]` + `modelFile: { fileName, size, updatedAt } | null`, tồn kho thật | 404 |
 | `POST /products` | Product input | `201` Product | `featured` thì kiểm còn chỗ (mục 6.9). `type=CUSTOM` thì `stock=0`. `stock > 0` thì ghi StockMovement `ADJUST` "Sửa tồn kho ở form sản phẩm" |
 | `PUT /products/:id` | Product input | Product | Như trên. Chênh lệch tồn kho ≠ 0 thì ghi `ADJUST` với `unitCostVnd` cũ. Ảnh thay toàn bộ. Đổi slug thì ghi redirect `product` |
 | `DELETE /products/:id` | | 204 | đã có PackRun thì 409 `IN_USE` "Sản phẩm đã có N lần đóng gói trong sổ kho nên không xoá được. Chuyển trạng thái sang \"Đã ẩn\" để gỡ khỏi website." |
@@ -423,6 +439,9 @@ Trừ `login` và `dev-login`, mọi endpoint cần `requireAdmin` + ma trận q
 | `POST /products/:id/adjust` | Adjust input (mục 4.6) | Product | |
 | `GET /products/:id/components` | | ProductComponent[] theo `position` | |
 | `PUT /products/:id/components` | `{ components: [{ materialId, quantity > 0 }] }` tối đa 20, không trùng nguyên liệu ("Mỗi nguyên liệu chỉ thêm một lần.") | `{ ok: true }` | thay toàn bộ |
+| `GET /products/:id/model` | | byte `.glb`, `content-type: model/gltf-binary`, `cache-control: private, no-cache` | 404 "Sản phẩm chưa có file 3D." |
+| `PUT /products/:id/model` | byte `model/gltf-binary` hoặc `application/octet-stream` ≤ 15 MB, bắt đầu bằng `glTF`, query `name?` (mặc định `san-pham.glb`) | `{ fileName, size, updatedAt }` | 400 `BAD_MODEL` như file charm |
+| `DELETE /products/:id/model` | | 204 | |
 
 ### 4.3 Bài viết
 
@@ -445,6 +464,20 @@ Trừ `login` và `dev-login`, mọi endpoint cần `requireAdmin` + ma trận q
 | `PUT /posts/:id` | Post | thay danh sách sản phẩm. Đổi slug thì ghi redirect `post` |
 | `DELETE /posts/:id` | 204 | |
 | `PATCH /posts/:id/featured` | `{ id, featured }` | |
+
+### 4.3b Trang tự soạn (quyền `posts`)
+
+**Page input:** `title` 3–160 ("Tiêu đề cần ít nhất 3 ký tự."), `slug` (`slugField`, không nằm trong `RESERVED_PAGE_SLUGS`: "Đường dẫn này website đã dùng. Bạn chọn slug khác."), `summary`, `content` ≥1 ("Trang cần có nội dung."), `status`, `showInFooter` (mặc định false), `position` 0–999, `ctaLabel`, `ctaHref` (`/…`, `https://`, `tel:`, `mailto:` hoặc `#chat`), có cả hai hoặc không có cả hai ("Nút cần có cả chữ và link, hoặc bỏ trống cả hai."), `focusKeyword`, `metaTitle`, `metaDescription`, `noindex`, `ogTitle`, `ogDescription`, `ogImageUrl`.
+
+`RESERVED_PAGE_SLUGS`: api, bai-viet, chinh-sach, chinh-sach-bao-mat, chu-de, countdown, dang-ky, dang-nhap, danh-muc, don-hang, gio-hang, gioi-thieu, nha-cung-cap, san-pham, tai-khoan, thanh-toan, thiet-ke-vong-tay, tra-cuu-don-hang, brand, data, models.
+
+| Method, đường dẫn | Output |
+|---|---|
+| `GET /pages` | `[{ id, title, slug, status, showInFooter, position, noindex, updatedAt }]` sắp `position`, `title` |
+| `GET /pages/:id` | Page |
+| `POST /pages` | `201` Page |
+| `PUT /pages/:id` | Page. 404 "Không tìm thấy trang.". Đổi slug thì ghi redirect `page` (về `/<slug>`) |
+| `DELETE /pages/:id` | 204 |
 
 ### 4.4 Trang chủ, ảnh, SEO
 
@@ -605,8 +638,8 @@ Sản phẩm không có thì 400 `UNKNOWN_PRODUCT` "Có sản phẩm không còn
 | Method, đường dẫn | Input | Output |
 |---|---|---|
 | `GET /customers` | `page`, `limit`, `q?` (tên hoặc số điện thoại) | Customer đủ cột (không có `passwordHash`) + `_count.orders` + `spentVnd` (tổng `totalVnd` đơn COMPLETED) + `lastOrderAt`, sắp `updatedAt` giảm dần + meta |
-| `GET /customers/:id` | | Customer + `orders[]` (+ `_count.items`) mới nhất trước + `hasAccount` (đã đặt mật khẩu trên web) |
-| `POST /customers/:id/reset-password` | | `{ password }`: mật khẩu tạm 8 ký tự từ `abcdefghjkmnpqrstuvwxyz23456789`, lưu hash thay mật khẩu cũ. Khách chưa có mật khẩu thì 409 `NO_ACCOUNT` "Khách này chưa tạo tài khoản trên web." |
+| `GET /customers/:id` | | Customer (không có `passwordHash`, `googleSub`) + `orders[]` (+ `_count.items`) mới nhất trước + `hasPassword`, `google` |
+| `POST /customers/:id/password` | `{ password: 8–100 }` ("Mật khẩu tạm cần ít nhất 8 ký tự.") | `{ ok: true }`. Đặt mật khẩu tạm khi khách quên, tăng `sessionVersion` (mọi phiên cũ của khách hết hiệu lực) |
 | `PUT /customers/:id` | `{ name: 2–120, phone, email (rỗng→null, "Email chưa đúng"), address }` | Customer. Không sửa `marketingConsent` |
 | `DELETE /customers/:id` | | 204. Đơn giữ lại, bỏ liên kết |
 | `GET /dashboard` | | `{ ordersByStatus: { [status]: n }, lowStock: [{id,name,stock}] (sản phẩm PUBLISHED không phải SUPPLY, tồn thật ≤ 3, ít nhất trước, tối đa 8), lowMaterials: [{id,name,stock,unit}] (tồn ≤ 10, tối đa 8), recentOrders: [{id,code,customerName,totalVnd,status,channel,createdAt}] (8 đơn) }` |
@@ -633,15 +666,16 @@ Sản phẩm không có thì 400 `UNKNOWN_PRODUCT` "Có sản phẩm không còn
 - `grossProfitVnd = revenue − cost`.
 - `voidOrders`, `keptVnd`, `lostVnd`: đơn CANCELLED, RETURNED theo `createdAt` (lọc `channel` nếu có; lọc `categoryId` thì bằng 0) có `paidVnd`, `shippingCostVnd` hoặc `platformFeeVnd` > 0. `keptVnd = Σ max(0, paidVnd − refundVnd)` (cọc giữ lại, ship khách chịu khi hoàn), `lostVnd = Σ (shippingCostVnd + platformFeeVnd)`.
 - `netProfitVnd = revenue − cost − platformFee + shipping − shippingCost − expenses − batchOther + kept − lost`.
+- `breakEven` (`null` khi lọc `categoryId` hoặc `channel`): `fixedCostVnd = expenses + batchOther`, `contributionVnd = revenue − cost − platformFee + shipping − shippingCost` (không tính tiền giữ lại, tiền mất của đơn huỷ, hoàn), `contributionPct` (1 chữ số thập phân, `null` khi chưa có doanh thu), `breakEvenRevenueVnd` (`0` khi không có chi phí cố định; `ceil(fixed / tỉ lệ lãi góp)` khi tỉ lệ > 0; nếu không thì `null`), `revenueGapVnd = max(0, breakEven − revenue)`, `progressPct = revenue / breakEven × 100` (1 chữ số, `100` khi breakEven = 0).
 - `pct(a, b)`: `b > 0` thì làm tròn `a/b×100` tới 1 chữ số thập phân, nếu không thì `null`.
 
 Output:
 
 ```text
 { from, to, categoryId | null, channel | null, includesSharedCosts,
-  total: { ...các trường tháng, grossProfitVnd, netProfitVnd, batchOtherPct, grossMarginPct },
+  total: { ...các trường tháng, grossProfitVnd, netProfitVnd, batchOtherPct, grossMarginPct, breakEven },
   channels: [{ channel, orders, revenueVnd (Σ subtotalVnd), platformFeeVnd }],
-  months: [{ month: "YYYY-MM", ...các trường, grossProfitVnd, netProfitVnd, batchOtherPct }],
+  months: [{ month: "YYYY-MM", ...các trường, grossProfitVnd, netProfitVnd, batchOtherPct, breakEven }],
   categories: [{ id | null, name, quantity, revenueVnd, costVnd, grossProfitVnd }]   // doanh thu giảm dần
   topProducts: [{ name, quantity, revenueVnd, costVnd, grossProfitVnd }]             // 10 dòng đầu
   expenses: [{ category, amountVnd }]        // gồm "Đợt nhập: <tên khoản>", số tiền giảm dần
@@ -895,6 +929,7 @@ Mỗi dòng: ngày, phần đổi, input/output thay đổi thế nào. Mới nh
 
 | Ngày | Phần | Thay đổi |
 |---|---|---|
+| 2026-11-30 | 1.2, 1.7, 2.1, 2.4, 2.5, 3.1, 3.2b, 3.5, 3.6, 4.2, 4.3b, 4.9, 4.10 | Gộp nhánh `feat/hoan-thien-goal`: `POST /orders` bắt buộc đăng nhập (401 `LOGIN_REQUIRED`) và đồng ý chính sách bảo mật (400 `PRIVACY_REQUIRED`, `acceptPrivacy`). Token khách mang `ver` = `sessionVersion`. Đăng nhập Google (`GET/POST /account/google`, biến `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). `POST /account/password` thay bản 29/11: `currentPassword` tuỳ chọn khi chưa có mật khẩu, trả token mới, lỗi `BAD_CURRENT_PASSWORD`. `/account/me` thêm `hasPassword`, `google`, `privacyConsent`; `PATCH /me` nhận `phone` (409 `PHONE_TAKEN`). Trang tự soạn `GET /pages`, `/pages/:slug`, quản trị `/admin/pages`. File 3D sản phẩm `GET /products/:slug/model`, `GET/PUT/DELETE /admin/products/:id/model`. `/admin/customers/:id` trả `hasPassword`, `google` thay `hasAccount`; `POST /admin/customers/:id/password` thay `reset-password`. Báo cáo lợi nhuận thêm `breakEven`. Schema: `Customer.phone` thành nullable, thêm `googleSub` (unique), `privacyConsentAt`, `privacyVersion`, `privacyConsentSource`, `sessionVersion`; bảng mới `ProductModel`, `Page` |
 | 2026-11-29 | 8 Script | File seed chép sản phẩm, bài viết, đợt nhập từ production: `sample-data.json` thêm `media`, `suppliers`, đủ trường sản phẩm, bài viết, đợt nhập, bỏ `store`, `beads`; ảnh ở `sample-media/`. Thêm `prisma/export-seed.ts`, `scripts/pull-seed.sh`. Seed không còn tạo cấu hình cửa hàng, hạt |
 | 2026-11-29 | 1.2, 3.5, 4.6, 4.9, 4.10 | Thêm biến `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CMS_URL`: đơn web mới gửi tin Telegram. `POST /pack-runs/:id/undo` (409 `ALREADY_UNDONE`, `NOT_ENOUGH_STOCK`), `GET /pack-runs` thêm `undoneAt`. Giá vốn thành phẩm và dòng đơn làm tròn tới đồng. `GET /customers/:id` thêm `hasAccount`, thêm `POST /customers/:id/reset-password` (409 `NO_ACCOUNT`). Báo cáo lợi nhuận thêm `voidOrders`, `keptVnd`, `lostVnd` và trừ, cộng vào `netProfitVnd`. Thêm `GET /reports/orders.csv`. Thêm `POST /account/password` `{ currentPassword, newPassword: 8–100 }` → `{ ok: true }`, sai mật khẩu đang dùng thì 400 `BAD_PASSWORD` "Mật khẩu đang dùng chưa đúng." và đếm chung giới hạn đăng nhập khách. `POST /orders/lookup` có giới hạn 10 lần không khớp mỗi IP trong 15 phút |
 | 2026-11-28 | 3.7 Chat, 7 Việc nền | `GET /chat/conversation` trả 200 tin mới nhất trong 365 ngày (trước: 200 tin cũ nhất), thêm `conversation.unanswered`, `conversation.unansweredMax`. Gửi tin khi đã có 10 tin khách liên tiếp chưa được trả lời: `429 CHAT_WAIT_REPLY`. Việc nền mỗi ngày xoá tin, hội thoại chat quá 365 ngày |

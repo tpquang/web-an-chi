@@ -1,12 +1,12 @@
 import "dotenv/config";
-import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.js";
 
 // Xuất dữ liệu đang có trong database ra sample-data.json + sample-media/ để làm dữ liệu seed chuẩn.
 // Thường chạy qua scripts/pull-seed.sh: bản sao database production đã nạp vào database tạm rồi chạy file này.
 //
-// Chỉ xuất sản phẩm, bài viết, đợt nhập và những gì ba phần này cần để nạp được: danh mục, nguyên liệu (công thức,
+// Chỉ xuất sản phẩm, bài viết, trang tự soạn, đợt nhập và những gì ba phần này cần để nạp được: danh mục, nguyên liệu (công thức,
 // dòng đợt nhập), nhà cung cấp, chủ đề bài viết, ảnh mà sản phẩm, bài viết, danh mục đang dùng.
 // Không xuất dữ liệu phát sinh: khách, đơn, chat, nhân viên, sổ kho, đóng gói, chi phí, tồn kho, mã cổng nhà cung cấp.
 // Không xuất cấu hình (cửa hàng, trang chủ, SEO), hạt vòng, ảnh vân, file 3D: database dev tự giữ, sửa ở CMS.
@@ -28,7 +28,9 @@ async function main() {
   rmSync(mediaDir, { recursive: true, force: true });
   mkdirSync(mediaDir, { recursive: true });
 
-  const [categories, materials, products, postCategories, posts, suppliers, batches] = await Promise.all([
+  // Trang tự soạn: production chưa có trang nào thì giữ mẫu đang có trong file (bảo hành, đại lý, cộng tác viên)
+  const previous = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, "utf8")) : {};
+  const [categories, materials, products, postCategories, posts, suppliers, batches, pages] = await Promise.all([
     prisma.category.findMany({ orderBy: [{ position: "asc" }, { name: "asc" }] }),
     prisma.material.findMany({ orderBy: [{ group: "asc" }, { name: "asc" }] }),
     prisma.product.findMany({
@@ -48,6 +50,7 @@ async function main() {
         plans: { include: { product: { select: { slug: true } } } },
       },
     }),
+    prisma.page.findMany({ orderBy: [{ position: "asc" }, { title: "asc" }] }),
   ]);
 
   const usedMedia = new Set([
@@ -55,6 +58,7 @@ async function main() {
     ...products.flatMap((p) => [...p.images.flatMap((i) => mediaIds(i.url)), ...mediaIds(p.ogImageUrl), ...mediaIds(p.description), ...mediaIds(p.usage)]),
     ...postCategories.flatMap((c) => mediaIds(c.ogImageUrl)),
     ...posts.flatMap((p) => [...mediaIds(p.coverUrl), ...mediaIds(p.ogImageUrl), ...mediaIds(p.content)]),
+    ...pages.flatMap((p) => [...mediaIds(p.ogImageUrl), ...mediaIds(p.content)]),
   ]);
   const media = await prisma.mediaImage.findMany({ where: { id: { in: [...usedMedia] } }, orderBy: { createdAt: "asc" } });
 
@@ -99,6 +103,7 @@ async function main() {
       writeFileSync(new URL(file, mediaDir), m.image);
       return clean({ id: m.id, mime: m.mime, width: m.width, height: m.height, fileName: m.fileName, file });
     }),
+    pages: pages.length > 0 ? pages.map(({ id, createdAt, updatedAt, ...p }) => clean(p)) : (previous.pages ?? []),
   };
 
   writeFileSync(dataFile, JSON.stringify(data, null, 2) + "\n");

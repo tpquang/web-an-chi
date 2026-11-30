@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { confirmDelete, RowActions } from "../components/RowActions";
 import { Button } from "../components/ui/Button";
 import { Field, Input, Textarea } from "../components/ui/Field";
-import { confirmDialog, Modal } from "../components/ui/Modal";
+import { Modal } from "../components/ui/Modal";
 import { DataTable, PageHeader, Pagination, Panel, td, tdMoney, th } from "../components/ui/Page";
 import { EmptyState, ErrorState, Skeleton, TableSkeleton, Tag } from "../components/ui/States";
 import { showToast } from "../components/ui/Toast";
@@ -40,7 +40,7 @@ export function CustomersPage() {
               <tr key={customer.id} className="hover:bg-paper">
                 <td className={td}>
                   <Link to={`/customers/${customer.id}`} className="font-medium hover:text-wood">{customer.name}</Link>
-                  <span className="block text-[13px] text-ink-3">{customer.phone}</span>
+                  <span className="block text-[13px] text-ink-3">{customer.phone ?? "Chưa có số điện thoại"}</span>
                 </td>
                 <td className={tdMoney}>{customer._count.orders}</td>
                 <td className={tdMoney}>{formatVnd(customer.spentVnd)}</td>
@@ -72,7 +72,7 @@ export function CustomerDetailPage() {
   const navigate = useNavigate();
   const { state, slow, reload } = useLoad(() => api.get<Customer>(`/customers/${id}`), [id]);
   const [editing, setEditing] = useState<Editing | null>(null);
-  const [tempPassword, setTempPassword] = useState<string | null>(null);
+  const [resetting, setResetting] = useState<string | null>(null);
   const { submitting, errors, run } = useSubmit();
   if (state.status === "error") return <ErrorState title="Chưa tải được khách hàng" desc={state.error} onRetry={reload} />;
   if (state.status === "loading") return <Skeleton className={`h-64 ${slow ? "" : "invisible"}`} />;
@@ -89,19 +89,15 @@ export function CustomerDetailPage() {
     }, "Chưa lưu được thông tin khách");
   }
 
-  async function resetPassword() {
-    const ok = await confirmDialog({
-      title: "Đặt lại mật khẩu",
-      desc: `Mật khẩu cũ của ${customer.name} không dùng được nữa. Chỉ làm khi đã xác nhận đúng chủ số ${customer.phone}, ví dụ khách gọi hoặc nhắn từ chính số này.`,
-      confirmLabel: "Đặt lại",
-    });
-    if (!ok) return;
-    try {
-      const { password } = await api.post<{ password: string }>(`/customers/${id}/reset-password`, {});
-      setTempPassword(password);
-    } catch (error) {
-      showToast("Chưa đặt lại được mật khẩu", { desc: error instanceof Error ? error.message : undefined, type: "error" });
-    }
+  // Khách quên mật khẩu: nhân viên gọi xác nhận đúng chủ số rồi báo mật khẩu tạm qua điện thoại
+  function submitPassword(e: FormEvent) {
+    e.preventDefault();
+    run(async () => {
+      await api.post(`/customers/${id}/password`, { password: resetting });
+      showToast("Đã đặt mật khẩu mới.", { desc: "Khách bị đăng xuất khỏi mọi thiết bị. Nhắc khách đổi mật khẩu sau khi đăng nhập." });
+      setResetting(null);
+      reload();
+    }, "Chưa đặt được mật khẩu");
   }
 
   async function remove() {
@@ -115,8 +111,11 @@ export function CustomerDetailPage() {
         back={{ to: "/customers", label: "Danh sách khách hàng" }}
         actions={
           <>
-            <Button variant="outline" onClick={() => setEditing({ name: customer.name, phone: customer.phone, email: customer.email ?? "", address: customer.address ?? "" })}>
+            <Button variant="outline" onClick={() => setEditing({ name: customer.name, phone: customer.phone ?? "", email: customer.email ?? "", address: customer.address ?? "" })}>
               Sửa thông tin
+            </Button>
+            <Button variant="outline" onClick={() => setResetting("")}>
+              {customer.hasPassword ? "Đặt lại mật khẩu" : "Tạo mật khẩu"}
             </Button>
             <Button variant="text" className="text-err" onClick={remove}>
               Xoá khách hàng
@@ -134,36 +133,42 @@ export function CustomerDetailPage() {
         {editing && (
           <form id="customer-form" onSubmit={submit} noValidate className="flex flex-col gap-4">
             <div data-field="name"><Field label="Tên" error={errors.name}><Input value={editing.name} onChange={(e) => set("name", e.target.value)} disabled={submitting} /></Field></div>
-            <div data-field="phone"><Field label="Số điện thoại" error={errors.phone}><Input value={editing.phone} inputMode="tel" onChange={(e) => set("phone", e.target.value)} disabled={submitting} /></Field></div>
+            <div data-field="phone"><Field label="Số điện thoại" optional={!customer.phone} error={errors.phone}><Input value={editing.phone} inputMode="tel" onChange={(e) => set("phone", e.target.value)} disabled={submitting} /></Field></div>
             <div data-field="email"><Field label="Email" optional error={errors.email}><Input value={editing.email} type="email" onChange={(e) => set("email", e.target.value)} disabled={submitting} /></Field></div>
             <Field label="Địa chỉ" optional hint="Đơn cũ giữ địa chỉ lúc đặt, không đổi theo."><Textarea value={editing.address} onChange={(e) => set("address", e.target.value)} disabled={submitting} /></Field>
             <p className="text-sm text-ink-3">Mục nhận tin tiếp thị không sửa ở đây. Chỉ khách tự đồng ý hoặc huỷ.</p>
           </form>
         )}
       </Modal>
+      <Modal
+        open={resetting !== null}
+        onClose={() => setResetting(null)}
+        locked={submitting}
+        title={customer.hasPassword ? "Đặt lại mật khẩu" : "Tạo mật khẩu đăng nhập web"}
+        footer={<><Button variant="secondary" onClick={() => setResetting(null)} disabled={submitting}>Huỷ</Button><Button type="submit" form="password-form" loading={submitting}>Lưu mật khẩu</Button></>}
+      >
+        <form id="password-form" onSubmit={submitPassword} noValidate className="flex flex-col gap-4">
+          <p className="text-sm text-ink-2">
+            {customer.phone ? `Gọi đúng số ${customer.phone} để xác nhận chủ tài khoản, rồi đọc mật khẩu tạm cho khách.` : "Khách chưa có số điện thoại nên chưa đăng nhập bằng mật khẩu được. Thêm số ở Sửa thông tin trước."} Không gửi mật khẩu qua chat.
+          </p>
+          <div data-field="password">
+            <Field label="Mật khẩu tạm" hint="Ít nhất 8 ký tự. Khách bị đăng xuất khỏi mọi thiết bị." error={errors.password}>
+              <Input value={resetting ?? ""} autoComplete="off" onChange={(e) => setResetting(e.target.value)} disabled={submitting} />
+            </Field>
+          </div>
+        </form>
+      </Modal>
       <div className="grid gap-6 xl:grid-cols-12 [&>*]:min-w-0">
         <div className="xl:col-span-4">
           <Panel title="Liên hệ">
             <dl className="grid gap-y-3 text-sm">
-              <div><dt className="text-ink-3">Điện thoại</dt><dd><a href={`tel:${customer.phone}`} className="hover:text-wood">{customer.phone}</a></dd></div>
+              <div><dt className="text-ink-3">Điện thoại</dt><dd>{customer.phone ? <a href={`tel:${customer.phone}`} className="hover:text-wood">{customer.phone}</a> : "Chưa có"}</dd></div>
               {customer.email && <div><dt className="text-ink-3">Email</dt><dd>{customer.email}</dd></div>}
               {customer.address && <div><dt className="text-ink-3">Địa chỉ gần nhất</dt><dd>{customer.address}</dd></div>}
+              <div><dt className="text-ink-3">Tài khoản web</dt><dd>{[customer.hasPassword && "Đăng nhập bằng số điện thoại", customer.google && "Đăng nhập bằng Google"].filter(Boolean).join(", ") || "Chưa tạo"}</dd></div>
               <div><dt className="text-ink-3">Nhận tin tiếp thị</dt><dd>{customer.marketingConsent ? "Đã đồng ý" : "Chưa đồng ý, không gửi tin"}</dd></div>
               <div><dt className="text-ink-3">Lần đầu đặt</dt><dd>{formatDate(customer.createdAt)}</dd></div>
-              <div>
-                <dt className="text-ink-3">Tài khoản trên web</dt>
-                <dd>
-                  {customer.hasAccount ? "Đã tạo" : "Chưa tạo"}
-                  {customer.hasAccount && <Button variant="text" size="sm" className="ml-3" onClick={resetPassword}>Đặt lại mật khẩu</Button>}
-                </dd>
-              </div>
             </dl>
-            {tempPassword && (
-              <p role="status" className="mt-4 rounded-lg bg-paper-2 px-3 py-2 text-sm">
-                Mật khẩu tạm: <strong className="font-mono text-base tracking-wider select-all">{tempPassword}</strong>
-                <span className="block text-ink-3">Gửi cho khách qua Zalo hoặc điện thoại. Mật khẩu chỉ hiện lần này.</span>
-              </p>
-            )}
           </Panel>
         </div>
         <div className="xl:col-span-8">

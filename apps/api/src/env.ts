@@ -20,6 +20,9 @@ const schema = z.object({
   TELEGRAM_CHAT_ID: z.string().optional(),
   // Địa chỉ CMS để gắn link mở đơn trong tin báo, ví dụ https://mun.tramhuonganchi.vn
   CMS_URL: z.string().optional(),
+  // Đăng nhập Google cho khách (OAuth client loại Web application). Thiếu một trong hai thì tính năng tự tắt
+  GOOGLE_CLIENT_ID: z.string().trim().optional().transform((v) => v || undefined),
+  GOOGLE_CLIENT_SECRET: z.string().trim().optional().transform((v) => v || undefined),
 });
 
 export const env = schema.parse(process.env);
