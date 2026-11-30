@@ -11,18 +11,19 @@ import { IconButton } from "../ui/button";
 import { QuantityInput } from "../ui/quantity-input";
 
 function problemText(line: QuoteLine) {
-  if (line.problem === "UNAVAILABLE") return "Sản phẩm này không còn bán. Bạn xoá khỏi giỏ để đặt hàng.";
+  if (line.problem === "UNAVAILABLE") return "Món này shop không còn bán nữa. Bạn xoá khỏi giỏ để đặt hàng nhé.";
   if (line.problem === "OUT_OF_STOCK") return "Sản phẩm đã hết hàng. Bạn xoá khỏi giỏ để đặt hàng.";
   if (line.problem === "NOT_ENOUGH") return `Shop chỉ còn ${line.product?.stock} sản phẩm. Bạn giảm số lượng để đặt hàng.`;
   return null;
 }
 
-// Đơn đặt chờ không giới hạn theo tồn kho (API cho qua hết hàng, thiếu hàng), chỉ chặn ở 99 mỗi dòng
-const PREORDER_MAX = 99;
+// Số lượng không giới hạn theo tồn kho: món hết hàng làm cả đơn thành đơn chờ chuẩn bị (API cho qua),
+// chỉ chặn ở 99 mỗi dòng
+const LINE_MAX = 99;
 
-export function CartLine({ line, disabled, preorder }: { line: QuoteLine; disabled?: boolean; preorder?: boolean }) {
+export function CartLine({ line, disabled }: { line: QuoteLine; disabled?: boolean; preorder?: boolean }) {
   const { product } = line;
-  const max = product ? (preorder ? PREORDER_MAX : product.stock) : 0;
+  const max = product ? LINE_MAX : 0;
   const name = product?.name ?? "Sản phẩm không còn bán";
   const problem = problemText(line);
 

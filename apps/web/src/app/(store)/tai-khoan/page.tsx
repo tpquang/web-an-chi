@@ -77,7 +77,7 @@ export default async function AccountPage({ searchParams }: Props) {
               {googleClientId && !account.google && (
                 <>
                   <p className="text-sm text-ink-2">Liên kết để lần sau đăng nhập bằng một lần bấm, không cần nhập mật khẩu.</p>
-                  <GoogleButton next={accountHref} label="Liên kết tài khoản Google" />
+                  <GoogleButton next={accountHref} label="Liên kết tài khoản Google" consented />
                 </>
               )}
             </section>

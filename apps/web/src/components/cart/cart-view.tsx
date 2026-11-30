@@ -36,8 +36,8 @@ export function CartView() {
   if (state.status === "empty") {
     return (
       <EmptyState
-        title="Giỏ hàng đang trống."
-        desc="Xem các sản phẩm trầm hương để bắt đầu."
+        title="Giỏ hàng còn trống."
+        desc="Ghé xem vài món trầm để bắt đầu nhé."
         action={<Button href={productsHref}>Xem sản phẩm</Button>}
       />
     );
@@ -55,7 +55,8 @@ export function CartView() {
         ))}
       </ul>
       <div className="lg:col-span-5">
-        <div className="lg:sticky lg:top-24">
+        {/* Khối tổng tiền đứng yên theo trang, không dính khi cuộn (chủ shop bỏ hiệu ứng trôi 11/2026) */}
+        <div>
           <OrderSummary quote={quote} busy={refreshing}>
             <PreorderNote quote={quote} className="mb-3" />
             {quote.canCheckout ? (

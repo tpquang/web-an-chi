@@ -19,7 +19,7 @@ export const PAGE_SEO_DEFAULTS = {
   products: {
     title: "Sản phẩm trầm hương",
     description:
-      "Tất cả sản phẩm trầm hương tại An Chi: vòng tay, nhang, nụ trầm, trầm miếng và lư xông. Mỗi sản phẩm ghi rõ kích thước, xuất xứ và giá.",
+      "Nụ trầm, nhang trầm và vòng tay trầm hương tại An Chi, cho những buổi tối thư giãn và góc thờ ấm cúng. Mỗi món ghi rõ quy cách, cách dùng và giá.",
     absoluteTitle: false,
     noindex: false,
     ...noOg,
@@ -43,15 +43,15 @@ export const PAGE_SEO_DEFAULTS = {
   about: {
     title: "Giới thiệu An Chi Trầm Hương",
     description:
-      "An Chi Trầm Hương bán vòng tay, nhang, nụ trầm và trầm miếng. Mỗi sản phẩm ghi rõ kích thước, xuất xứ, cách dùng; không hứa công dụng chữa bệnh hay tâm linh.",
+      "An Chi Trầm Hương bán nụ trầm, nhang trầm và vòng tay trầm hương. Mỗi món ghi rõ quy cách, cách dùng; không hứa công dụng chữa bệnh hay tâm linh.",
     absoluteTitle: true,
     noindex: false,
     ...noOg,
   },
   policy: {
-    title: "Giao hàng, đổi trả và bảo mật",
+    title: "Chính sách mua hàng",
     description:
-      "Chính sách giao hàng toàn quốc, phí giao, đổi trả, cách thanh toán và cách An Chi Trầm Hương dùng thông tin bạn cung cấp khi đặt hàng.",
+      "Điều khoản mua hàng tại An Chi Trầm Hương: tài khoản, đặt hàng và xác nhận, giá, thanh toán, giao hàng, đổi trả, huỷ đơn, thông tin shop thu thập và cách khiếu nại.",
     absoluteTitle: false,
     noindex: false,
     ...noOg,

@@ -11,6 +11,8 @@ export const privacyHref = "/chinh-sach-bao-mat";
 export const loginHref = "/dang-nhap";
 export const registerHref = "/dang-ky";
 export const accountHref = "/tai-khoan";
+// /api/account/google?dong-y=1: khách đã tích ô đồng ý chính sách trước khi sang Google
+export const GOOGLE_CONSENT_PARAM = "dong-y";
 export const braceletHref = "/thiet-ke-vong-tay";
 // Mở trang thiết kế để sửa một vòng đã lưu trong giỏ
 export const BRACELET_EDIT_PARAM = "sua";

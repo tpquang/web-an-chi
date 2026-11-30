@@ -73,8 +73,8 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       <LaunchStrip>Bạn có thể xem trước sản phẩm và giá. Nút thêm vào giỏ sẽ mở vào ngày này.</LaunchStrip>
       {products.data.length === 0 ? (
         <EmptyState
-          title="Danh mục này chưa có sản phẩm đang bán."
-          desc="Bạn xem các danh mục khác hoặc toàn bộ sản phẩm của shop."
+          title="Danh mục này đang trống."
+          desc="Bạn ghé các danh mục khác hoặc xem toàn bộ sản phẩm của shop nhé."
           action={
             <Link href={productsHref} className="font-medium text-wood underline-offset-4 hover:underline">
               Xem tất cả sản phẩm

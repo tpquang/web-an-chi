@@ -1,14 +1,14 @@
 // Phiên bản chính sách bảo mật (ngày hiệu lực), trùng với PRIVACY_VERSION ở apps/api/src/lib/privacy.ts. Sửa một bên thì sửa cả hai:
 // API dùng số này để biết khách đã đồng ý bản hiện hành chưa, trang /chinh-sach-bao-mat hiện ngày hiệu lực
-export const PRIVACY_VERSION = "2026-11-27";
-export const PRIVACY_EFFECTIVE_LABEL = "27/11/2026";
+export const PRIVACY_VERSION = "2026-11-30";
+export const PRIVACY_EFFECTIVE_LABEL = "30/11/2026";
 
 // Bảng dữ liệu thu thập ở trang chính sách bảo mật. Thêm ô nhập, cookie, dịch vụ bên ngoài mới thì thêm dòng ở đây trước khi chạy
 export const COLLECTED_DATA = [
   {
     group: "Tài khoản",
-    when: "Khi bạn tạo tài khoản bằng số điện thoại",
-    data: "Họ tên, số điện thoại, mật khẩu. Mật khẩu được mã hoá một chiều, shop và nhân viên không xem được.",
+    when: "Khi bạn tạo tài khoản bằng số điện thoại, và mỗi lần đăng nhập",
+    data: "Họ tên, số điện thoại, mật khẩu. Mật khẩu được mã hoá một chiều, shop và nhân viên không xem được. Thời điểm và phiên bản chính sách bạn đã đồng ý.",
     purpose: "Đăng nhập, xem lại đơn đã đặt, điền sẵn thông tin khi đặt hàng.",
   },
   {
@@ -38,7 +38,7 @@ export const COLLECTED_DATA = [
   {
     group: "Kỹ thuật",
     when: "Khi bạn dùng website",
-    data: "Cookie giữ đăng nhập và mã cuộc trò chuyện; giỏ hàng, bản nháp form đặt hàng, chế độ sáng tối lưu ngay trên trình duyệt của bạn; địa chỉ IP dùng tạm để chặn đăng nhập sai nhiều lần và đặt đơn ảo.",
+    data: "Cookie giữ đăng nhập và mã cuộc trò chuyện; giỏ hàng, bản nháp form đặt hàng, chế độ sáng tối, dấu đã đồng ý chính sách (để không hỏi lại khi thêm vào giỏ) lưu ngay trên trình duyệt của bạn; địa chỉ IP dùng tạm để chặn đăng nhập sai nhiều lần và đặt đơn ảo.",
     purpose: "Giữ phiên đăng nhập, giữ giỏ hàng, chống gian lận. Địa chỉ IP không ghi vào hồ sơ khách.",
   },
   {

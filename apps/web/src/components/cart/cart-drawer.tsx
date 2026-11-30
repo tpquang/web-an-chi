@@ -227,7 +227,7 @@ function Panel({ closing, googleClientId }: { closing: boolean; googleClientId: 
           )}
           {state.status === "empty" && (
             <div className="py-5">
-              <EmptyState title="Giỏ hàng đang trống." desc="Xem các sản phẩm trầm hương để bắt đầu." action={<Button href={productsHref}>Xem sản phẩm</Button>} />
+              <EmptyState title="Giỏ hàng còn trống." desc="Ghé xem vài món trầm để bắt đầu nhé." action={<Button href={productsHref}>Xem sản phẩm</Button>} />
             </div>
           )}
           {state.status === "error" && (
@@ -260,7 +260,7 @@ function Panel({ closing, googleClientId }: { closing: boolean; googleClientId: 
                 <span className="text-ink-2">Tạm tính</span>
                 <span className="font-serif text-[28px] leading-tight font-semibold tabular-nums">{formatVnd(ready.subtotalVnd)}</span>
               </p>
-              <p className="mt-1 text-sm text-ink-3">Phí giao hàng tính ở bước thanh toán. Shop gọi xác nhận trước khi giao.</p>
+              <p className="mt-1 text-sm text-ink-3">Phí giao tính ở bước đặt hàng. Shop sẽ gọi xác nhận với bạn trước khi giao nhé.</p>
             </div>
             {ready.canCheckout ? (
               <Button type="button" size="lg" block onClick={() => showDrawerView("checkout")}>

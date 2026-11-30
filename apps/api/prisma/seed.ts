@@ -2,6 +2,7 @@ import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { receiveBatch } from "../src/lib/receive.js";
+import { recordSlugChange } from "../src/lib/redirects.js";
 import { syncCustomPrices } from "../src/lib/stock.js";
 import { newSupplierCode } from "../src/lib/supplier-code.js";
 import {
@@ -12,6 +13,7 @@ import {
   Product3DModel,
   ProductType,
   PublishStatus,
+  type Prisma,
 } from "../src/generated/prisma/client.js";
 
 // Nạp dữ liệu seed chuẩn trong sample-data.json + sample-media/ vào database: sản phẩm, bài viết, đợt nhập chép từ
@@ -51,7 +53,13 @@ type SampleData = {
     tiktokUrl?: string;
     images?: { url: string; alt?: string }[];
     components?: { material: string; quantity: number }[];
+    // Slug cũ khi đổi tên sản phẩm: có sản phẩm mang slug cũ mà chưa có slug mới thì đổi slug, ghi redirect 308
+    previousSlug?: string;
   } & Seo)[];
+  // Gắn hạt vòng (Bead, theo slug) với nguyên liệu trong kho để vòng xâu sẵn có giá và trừ kho. Hạt chưa có thì bỏ qua
+  beadLinks?: { bead: string; material: string }[];
+  // Ghi đè một số khoá trong Setting, gộp vào giá trị đang có. VD: { "store": { "launchAt": null } } tắt chờ mở bán
+  settingsPatch?: Record<string, Record<string, unknown>>;
   postCategories: ({ name: string; slug: string; description?: string; position?: number } & Seo)[];
   posts: ({
     title: string;
@@ -142,6 +150,13 @@ async function main() {
     return;
   }
 
+  for (const [key, patch] of Object.entries(sample.settingsPatch ?? {})) {
+    const row = await prisma.setting.findUnique({ where: { key } });
+    const current = row && typeof row.value === "object" && !Array.isArray(row.value) ? (row.value as Record<string, unknown>) : {};
+    const value = { ...current, ...patch } as Prisma.InputJsonObject;
+    await prisma.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
+  }
+
   // Ảnh trước: sản phẩm, bài viết trỏ tới ảnh theo id
   for (const m of sample.media ?? []) {
     const image = file(m.file);
@@ -168,8 +183,23 @@ async function main() {
     return id;
   };
 
+  // Trước sản phẩm: vòng xâu sẵn tính giá theo hạt gắn với nguyên liệu trong công thức
+  for (const link of sample.beadLinks ?? []) {
+    await prisma.bead.updateMany({ where: { slug: link.bead }, data: { materialId: materialId(link.material, `Hạt ${link.bead}`) } });
+  }
+
   const productIds = new Map<string, string>();
-  for (const { category, components = [], images = [], type, status = "PUBLISHED", model3d, ...product } of sample.products) {
+  for (const { category, components = [], images = [], type, status = "PUBLISHED", model3d, previousSlug, ...product } of sample.products) {
+    if (previousSlug && previousSlug !== product.slug) {
+      const [old, taken] = await Promise.all([
+        prisma.product.findUnique({ where: { slug: previousSlug }, select: { id: true } }),
+        prisma.product.findUnique({ where: { slug: product.slug }, select: { id: true } }),
+      ]);
+      if (old && !taken) {
+        await prisma.product.update({ where: { id: old.id }, data: { slug: product.slug } });
+        await recordSlugChange("product", previousSlug, product.slug);
+      }
+    }
     const recipe = components.map((c, position) => ({ materialId: materialId(c.material, `Sản phẩm ${product.slug}`), quantity: c.quantity, position }));
     const gallery = images.map((image, position) => ({ url: image.url, alt: image.alt ?? null, position }));
     const categoryId = categoryIds.get(category);

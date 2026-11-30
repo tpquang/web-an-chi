@@ -92,7 +92,7 @@ Hiện chỉ trang sản phẩm cuộn theo khối vừa khung hình, bằng `Sn
   - Nội dung hiện dần 24px trong 75% đoạn vào màn, phần tử sau trễ 8%.
   - Khối đang rời màn lùi 6%, thu còn 98,5%, nhạt còn 40%.
   - Không thêm xoay, phóng to mạnh, chữ bay ngang.
-- **Không dùng parallax** (11/2026, chủ shop thấy chưa hợp): ảnh và nền đứng yên trong khung, không có lớp trôi nhanh chậm khác nhau theo cuộn hay theo chuột, kể cả trong cảnh 3D.
+- **Không dùng parallax** (11/2026, chủ shop thấy chưa hợp): ảnh và nền đứng yên trong khung, không có lớp trôi nhanh chậm khác nhau theo cuộn hay theo chuột, kể cả trong cảnh 3D. Trang giỏ hàng cũng không có khối dính (`sticky`) trôi lệch với danh sách: khối tổng tiền cuộn theo trang.
 - Khối đầu trang đặt `first`: không hiện dần.
 
 ## 6. Cảnh 3D

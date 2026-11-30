@@ -21,7 +21,7 @@ Khách mua trầm hương sợ nhất là mua phải hàng giả. Lời mời n�
 
 | Bậc | Khi nào | Dạng |
 |---|---|---|
-| 1 | Đang xem danh mục | Thẻ sản phẩm, không nút mua trên thẻ |
+| 1 | Đang xem danh mục | Thẻ sản phẩm, có nút tròn "+" thêm 1 món vào giỏ ngay trên thẻ (yêu cầu chủ shop 11/2026, `components/card-add-button.tsx`), bấm phần còn lại của thẻ mở trang sản phẩm |
 | 2 | Đang xem sản phẩm | "Thêm vào giỏ" là nút primary, gần giá |
 | 3 | Vừa thêm vào giỏ | Mở bảng giỏ hàng bên phải (cả sản phẩm thường và vòng tự thiết kế, 11/2026), nút "Thanh toán" ở đáy bảng. Gợi ý dùng kèm tối đa 3 món, nếu có, đặt trong bảng dưới dòng hàng. |
 | 4 | Đã mua | Hướng dẫn dùng và bảo quản, không mời mua ngay |

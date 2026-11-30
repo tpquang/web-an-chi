@@ -5,7 +5,7 @@ import { customerIdFrom, issueToken, requireCustomer } from "../../lib/auth.js";
 import { clientIp } from "../../lib/client-ip.js";
 import { exchangeGoogleCode, googleEnabled } from "../../lib/google.js";
 import { hashPassword, verifyPassword } from "../../lib/password.js";
-import { hasCurrentConsent, privacyConsent } from "../../lib/privacy.js";
+import { type ConsentSource, hasCurrentConsent, privacyConsent } from "../../lib/privacy.js";
 import { prisma } from "../../lib/prisma.js";
 import { failureLimiter } from "../../lib/rate-limit.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -22,6 +22,15 @@ const limiter = failureLimiter({ max: 8, windowMs: 15 * 60 * 1000, message: "B�
 
 const passwordField = z.string().min(8, "Mật khẩu cần ít nhất 8 ký tự.").max(100);
 
+// Đăng ký, đăng nhập, Google đều bắt tích ô đồng ý Chính sách mua hàng và Chính sách bảo mật (không tích sẵn)
+const CONSENT_MESSAGE = "Bạn tích ô đồng ý Chính sách mua hàng và Chính sách bảo mật để tiếp tục.";
+
+// Ghi đồng ý khi tài khoản chưa đồng ý bản chính sách hiện hành (tạo trước khi có chính sách, hoặc chính sách đổi bản)
+async function recordConsent(customer: { id: string; privacyVersion: string | null }, source: ConsentSource) {
+  if (hasCurrentConsent(customer)) return;
+  await prisma.customer.update({ where: { id: customer.id }, data: privacyConsent(source) });
+}
+
 const registerInput = z.object({
   name: z.string().trim().min(2, "Vui lòng nhập họ tên.").max(80),
   phone: phoneField,
@@ -29,7 +38,7 @@ const registerInput = z.object({
   // Số đã từng đặt hàng: cần một mã đơn của số đó để chứng minh là chủ số, tránh người khác xem lịch sử mua
   orderCode: z.string().trim().optional(),
   // Ô đồng ý chính sách bảo mật, không tích sẵn (Luật 91/2025/QH15 Điều 9: im lặng không phải là đồng ý)
-  acceptPrivacy: z.literal(true, "Bạn đánh dấu đồng ý chính sách bảo mật để tạo tài khoản."),
+  acceptPrivacy: z.literal(true, CONSENT_MESSAGE),
 });
 
 accountRouter.post("/register", async (req, res) => {
@@ -60,7 +69,7 @@ accountRouter.post("/register", async (req, res) => {
 });
 
 accountRouter.post("/login", async (req, res) => {
-  const { phone, password } = z.object({ phone: phoneField, password: z.string() }).parse(req.body);
+  const { phone, password } = z.object({ phone: phoneField, password: z.string(), acceptPrivacy: z.literal(true, CONSENT_MESSAGE) }).parse(req.body);
   limiter.check(phone);
   const customer = await prisma.customer.findUnique({ where: { phone }, omit: { passwordHash: false } });
   if (!customer || !(await verifyPassword(password, customer.passwordHash))) {
@@ -68,6 +77,7 @@ accountRouter.post("/login", async (req, res) => {
     throw new HttpError(401, "Số điện thoại hoặc mật khẩu chưa đúng.", "BAD_CREDENTIALS");
   }
   limiter.reset(phone);
+  await recordConsent(customer, "login");
   res.json({ data: session(customer) });
 });
 
@@ -95,6 +105,7 @@ const googleInput = z.object({
   code: z.string().min(1).max(2000),
   codeVerifier: z.string().min(43).max(128),
   redirectUri: z.url(),
+  acceptPrivacy: z.literal(true, CONSENT_MESSAGE),
 });
 
 // Đã có khách gắn sub này: đăng nhập vào khách đó. Đang đăng nhập bằng số điện thoại: gắn Google vào chính tài khoản đó.
@@ -111,27 +122,32 @@ accountRouter.post("/google", async (req, res) => {
     throw error;
   }
 
-  const linked = await prisma.customer.findUnique({ where: { googleSub: profile.sub }, select: { id: true, sessionVersion: true } });
+  const linked = await prisma.customer.findUnique({ where: { googleSub: profile.sub }, select: { id: true, sessionVersion: true, privacyVersion: true } });
   const currentId = await customerIdFrom(req);
   if (linked) {
     if (currentId && currentId !== linked.id) {
       throw new HttpError(409, "Tài khoản Google này đã gắn với một tài khoản khác ở shop. Bạn đăng xuất rồi đăng nhập bằng Google.", "GOOGLE_LINKED_ELSEWHERE");
     }
+    await recordConsent(linked, "google");
     return res.json({ data: session(linked) });
   }
 
   if (currentId) {
-    const current = await prisma.customer.findUniqueOrThrow({ where: { id: currentId }, select: { email: true } });
+    const current = await prisma.customer.findUniqueOrThrow({ where: { id: currentId }, select: { email: true, privacyVersion: true } });
     const updated = await prisma.customer.update({
       where: { id: currentId },
-      data: { googleSub: profile.sub, ...(current.email || !profile.email ? {} : { email: profile.email }) },
+      data: {
+        googleSub: profile.sub,
+        ...(current.email || !profile.email ? {} : { email: profile.email }),
+        ...(hasCurrentConsent(current) ? {} : privacyConsent("google")),
+      },
       select: { id: true, sessionVersion: true },
     });
     return res.json({ data: session(updated) });
   }
 
   const created = await prisma.customer.create({
-    // Nút Google có câu thông báo đồng ý chính sách bảo mật ngay cạnh; bấm nút là hành động đồng ý rõ ràng
+    // Khách đã tự tích ô đồng ý trước khi bấm nút Google (web chặn khi chưa tích, API bắt acceptPrivacy)
     data: { name: profile.name ?? "Khách Google", email: profile.email, googleSub: profile.sub, ...privacyConsent("google") },
     select: { id: true, sessionVersion: true },
   });

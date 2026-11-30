@@ -13,6 +13,6 @@ export const footerNav = [
   { href: braceletHref, label: "Tự thiết kế vòng tay" },
   { href: postsHref, label: "Bài viết" },
   { href: orderLookupHref, label: "Tra cứu đơn hàng" },
-  { href: policyHref, label: "Giao hàng, đổi trả" },
+  { href: policyHref, label: "Chính sách mua hàng" },
   { href: privacyHref, label: "Chính sách bảo mật" },
 ];

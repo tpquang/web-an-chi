@@ -260,6 +260,7 @@ Output:
             lineTotalVnd,
             design: null | { ...design, beadDetails: [{slug,name,sizeMm,priceVnd}], cordName, fitName, lengthMm, beadsVnd } }],
   preorder: bool,
+  backorder: bool,
   preorderClosed: bool,
   payment: { bankTransfer: bool, deposit: null | { percent, amountVnd, reasons: string[] }, holdHours },
   subtotalVnd, shippingVnd, totalVnd,
@@ -274,7 +275,7 @@ Luật tính (xem thêm mục 6):
 2. Dòng thường: tìm sản phẩm bán được theo slug. Không có thì `UNAVAILABLE`. `stock = 0` thì `OUT_OF_STOCK`, `quantity > stock` thì `NOT_ENOUGH`.
 3. Dòng vòng tự thiết kế: hạt thiếu hoặc không active thì `UNAVAILABLE`, `product=null`. Giá = tổng giá từng hạt + giá hạt chính × 7 nếu có hạt chủ và tua + `feeVnd`. `id` sản phẩm là `"bracelet"`, `categoryName` là `"Vòng tự thiết kế"`, `image` là `null`. `stock` là số vòng làm được sau khi trừ hạt đã giữ cho các vòng phía trước trong giỏ.
 4. `lineTotalVnd` = đơn giá × số lượng, riêng `OUT_OF_STOCK` thì 0.
-5. Trước giờ mở bán mà shop bật đặt chờ (`preorder=true`): bỏ lỗi `OUT_OF_STOCK`, `NOT_ENOUGH` và tính đủ tiền dòng đó.
+5. `backorder` = sau giờ mở bán (hoặc không có ngày mở bán) và có dòng `OUT_OF_STOCK` hoặc `NOT_ENOUGH`. `preorder` = (trước giờ mở bán và shop bật đặt chờ) hoặc `backorder`. Khi `preorder=true`: bỏ lỗi `OUT_OF_STOCK`, `NOT_ENOUGH` và tính đủ tiền dòng đó. Vì vậy sau giờ mở bán, hết hàng không bao giờ chặn đặt hàng: đơn thành PREORDER (Chờ chuẩn bị), chưa trừ kho.
 6. `preorderClosed` = trước giờ mở bán và shop tắt đặt chờ.
 7. `canCheckout` = mọi dòng `problem=null` và không `preorderClosed`.
 
@@ -345,14 +346,14 @@ Việc phải làm trong một transaction:
 
 | Method, đường dẫn | Input | Output `data` | Lỗi |
 |---|---|---|---|
-| `POST /register` | `{ name: trim 2–80, phone, password: 8–100, orderCode?, acceptPrivacy: true }` (thiếu: "Bạn đánh dấu đồng ý chính sách bảo mật để tạo tài khoản.") | `201` token khách, ghi đồng ý nguồn `register` | 409 `ACCOUNT_EXISTS` "Số điện thoại này đã có tài khoản. Bạn đăng nhập bằng mật khẩu đã tạo." · 409 `NEEDS_ORDER_CODE` "Số này đã từng đặt hàng tại shop. Bạn nhập mã một đơn đã đặt để xác nhận là chủ số điện thoại." |
-| `POST /login` | `{ phone, password }` | token khách | 401 `BAD_CREDENTIALS` "Số điện thoại hoặc mật khẩu chưa đúng." · 429 |
+| `POST /register` | `{ name: trim 2–80, phone, password: 8–100, orderCode?, acceptPrivacy: true }` (thiếu: "Bạn tích ô đồng ý Chính sách mua hàng và Chính sách bảo mật để tiếp tục.") | `201` token khách, ghi đồng ý nguồn `register` | 409 `ACCOUNT_EXISTS` "Số điện thoại này đã có tài khoản. Bạn đăng nhập bằng mật khẩu đã tạo." · 409 `NEEDS_ORDER_CODE` "Số này đã từng đặt hàng tại shop. Bạn nhập mã một đơn đã đặt để xác nhận là chủ số điện thoại." |
+| `POST /login` | `{ phone, password, acceptPrivacy: true }` (thiếu: 400 `INVALID`, issue `acceptPrivacy` "Bạn tích ô đồng ý Chính sách mua hàng và Chính sách bảo mật để tiếp tục.") | token khách; tài khoản chưa đồng ý bản hiện hành thì ghi đồng ý nguồn `login` | 401 `BAD_CREDENTIALS` "Số điện thoại hoặc mật khẩu chưa đúng." · 429 |
 | `POST /dev-login` | `{ phone? }` | token khách | chỉ có khi `DEV_LOGIN=on` và không phải production. 404 khi chưa có khách |
 | `GET /me` | token khách | `{ name, phone (null khi tạo qua Google), email, address, marketingConsent, hasPassword, google, privacyConsent (đã đồng ý bản hiện hành), orders: [{ code, createdAt, status, paymentMethod, paymentStatus, totalVnd, items: [{productName, quantity}] }] }`, đơn mới nhất trước | 401 |
 | `PATCH /me` | `{ name: 2–80, email? (rỗng→null), address? (≤300, rỗng→null), marketingConsent: bool, phone? (rỗng hoặc `phone`) }` | `{ ok: true }`. `phone` chỉ nhận khi tài khoản chưa có số | 401 · 409 `PHONE_TAKEN` "Số này đã có hồ sơ ở shop. Bạn nhắn shop để gộp hai tài khoản." |
 | `POST /password` | `{ currentPassword?: ≤100 (bỏ trống khi tài khoản chưa có mật khẩu), newPassword: 8–100 }` | token khách mới (đã tăng `sessionVersion`, thiết bị khác bị đăng xuất) | 401 · 400 `BAD_CURRENT_PASSWORD` "Mật khẩu hiện tại chưa đúng." · 429 |
 | `GET /google` | | `{ clientId }` | 404 "Chưa bật đăng nhập Google." |
-| `POST /google` | `{ code: 1–2000, codeVerifier: 43–128, redirectUri: url }`, đọc token khách nếu có | token khách; `201` khi tạo khách mới (ghi đồng ý nguồn `google`, `phone=null`) | 404 khi tắt · 502 `GOOGLE_UNREACHABLE` "Không kết nối được Google. Bạn thử lại sau ít phút." · 400 `GOOGLE_BAD_CODE` "Phiên đăng nhập Google đã hết hạn. Bạn bấm đăng nhập Google lại." · 400 `GOOGLE_BAD_TOKEN` "Google trả về thông tin không hợp lệ. Bạn thử đăng nhập lại." · 409 `GOOGLE_LINKED_ELSEWHERE` "Tài khoản Google này đã gắn với một tài khoản khác ở shop. Bạn đăng xuất rồi đăng nhập bằng Google." · 429 |
+| `POST /google` | `{ code: 1–2000, codeVerifier: 43–128, redirectUri: url, acceptPrivacy: true }` (thiếu: 400 `INVALID` "Bạn tích ô đồng ý Chính sách mua hàng và Chính sách bảo mật để tiếp tục."), đọc token khách nếu có | token khách; `201` khi tạo khách mới (`phone=null`). Mọi nhánh (khách mới, khách đã gắn, gắn vào tài khoản đang đăng nhập) ghi đồng ý nguồn `google` khi tài khoản chưa đồng ý bản hiện hành | 404 khi tắt · 502 `GOOGLE_UNREACHABLE` "Không kết nối được Google. Bạn thử lại sau ít phút." · 400 `GOOGLE_BAD_CODE` "Phiên đăng nhập Google đã hết hạn. Bạn bấm đăng nhập Google lại." · 400 `GOOGLE_BAD_TOKEN` "Google trả về thông tin không hợp lệ. Bạn thử đăng nhập lại." · 409 `GOOGLE_LINKED_ELSEWHERE` "Tài khoản Google này đã gắn với một tài khoản khác ở shop. Bạn đăng xuất rồi đăng nhập bằng Google." · 429 |
 
 Google: API đổi `code` ở `https://oauth2.googleapis.com/token`, đọc `id_token`, kiểm `iss` (`accounts.google.com`), `aud` = client id, `exp`, chỉ lấy email khi `email_verified`. Đã có khách gắn `googleSub` thì đăng nhập vào khách đó; đang đăng nhập thì gắn `googleSub` vào tài khoản hiện tại (điền email nếu trống); còn lại tạo khách mới tên Google (hoặc "Khách Google"). Không gộp theo email.
 
@@ -746,7 +747,7 @@ Hiện chỉ chạy trong bộ nhớ của một tiến trình. Bản mới ch�
 - Phí giao: tạm tính 0 thì 0. `freeFromVnd` khác null và tạm tính ≥ `freeFromVnd` thì 0. Còn lại `flatFeeVnd`.
 - Tiền cọc: cần `deposit.enabled`, shop có `bank` và tạm tính > 0. Lý do theo thứ tự:
   1. `forCustom` và đơn có vòng tự thiết kế: "đơn có vòng tự thiết kế".
-  2. `forPreorder` và là đặt chờ: "đơn đặt chờ trước ngày mở bán".
+  2. `forPreorder` và là đặt chờ: "đơn đặt chờ trước ngày mở bán", hoặc "đơn có món shop đang chuẩn bị" khi `backorder`.
   3. `forMarked` và có sản phẩm `requiresDeposit`: "đơn có hàng đặt làm".
   4. `minOrderVnd` khác null và tạm tính ≥ `minOrderVnd`: "đơn có giá trị lớn" (khi > 0) hoặc "mọi đơn trả khi nhận hàng" (khi = 0).
 
@@ -756,7 +757,7 @@ Hiện chỉ chạy trong bộ nhớ của một tiến trình. Bản mới ch�
 
 - Sản phẩm `RETAIL`: trừ `Product.stock`.
 - Sản phẩm `CUSTOM` (vòng xâu sẵn): trừ nguyên liệu theo công thức (`ProductComponent`). Tồn hiển thị = `min(floor(Material.stock / quantity))` qua các thành phần, không có thành phần thì 0. Mọi output sản phẩm cho web và CMS đều dùng tồn này.
-- Vòng tự thiết kế: trừ nguyên liệu gắn với từng hạt (`Bead.materialId`), một hạt một đơn vị nhân số vòng. Hạt chưa gắn nguyên liệu thì 409 `BEAD_NO_STOCK`.
+- Vòng tự thiết kế: trừ nguyên liệu gắn với từng hạt (`Bead.materialId`), một hạt một đơn vị nhân số vòng. Hạt chưa gắn nguyên liệu thì 409 `BEAD_NO_STOCK` khi trừ kho thật (đơn thường, chuyển đơn PREORDER sang trạng thái giữ kho). Tạo đơn PREORDER và tính giá vốn thì bỏ qua hạt chưa gắn (giá vốn hạt đó 0).
 - Trừ kho có điều kiện (`stock ≥ cần`) để hai đơn cùng lúc không làm kho âm. Thiếu thì 409 `NOT_ENOUGH_STOCK`, với câu "Không đủ <tên>: cần N <đơn vị>, kho còn M." (nguyên liệu) hoặc "\"<tên>\" chỉ còn N." (sản phẩm).
 - Mỗi lần trừ hoặc trả ghi StockMovement: `SALE` (số âm) hoặc `RETURN` (số dương), kèm `orderId`, `unitCostVnd` (giá vốn bình quân nguyên liệu hoặc `Product.unitCostVnd`) và note.
 - Trả kho khi huỷ, hoàn: cộng lại đúng theo tổng các dòng sổ kho của đơn, không tính lại từ công thức.
@@ -910,7 +911,7 @@ Chạy nhiều tiến trình thì cần khoá (advisory lock) để không chạ
 
 ## 8. Script ngoài HTTP
 
-- `prisma/seed.ts` nạp `prisma/sample-data.json` (danh mục, nguyên liệu, sản phẩm, chủ đề, bài viết, nhà cung cấp, đợt nhập, ảnh) và ảnh trong `prisma/sample-media/`, chạy lại nhiều lần được. Ảnh MediaImage giữ nguyên id. Không đụng tới Setting, Bead, BeadTexture, SiteImage. Cờ `--reset` xoá sổ kho, đóng gói, đợt nhập, nhà cung cấp, đơn, chi phí, bài viết, chủ đề, sản phẩm, danh mục, MediaImage, hội thoại, khách, đưa tồn kho và giá vốn nguyên liệu về 0, rồi nạp lại (giữ nhân viên). Cờ `--initial` chỉ nạp khi chưa có nguyên liệu, sản phẩm. Đợt nhập `RECEIVED` được nhập kho bằng cùng luật mục 6.11. Mã cổng nhà cung cấp tạo mới.
+- `prisma/seed.ts` nạp `prisma/sample-data.json` (danh mục, nguyên liệu, sản phẩm, chủ đề, bài viết, nhà cung cấp, đợt nhập, ảnh) và ảnh trong `prisma/sample-media/`, chạy lại nhiều lần được. Ảnh MediaImage giữ nguyên id. Không đụng tới Bead, BeadTexture, SiteImage, trừ `beadLinks` (`[{ bead: slug, material: tên }]`, gắn `Bead.materialId`). Setting chỉ đổi qua `settingsPatch` (`{ key: { trường: giá trị } }`, gộp nông vào giá trị đang có, VD `store.launchAt = null` tắt chờ mở bán, `home` thay banner và slide). Sản phẩm có `previousSlug`: có sản phẩm mang slug cũ mà chưa có slug mới thì đổi slug và ghi redirect `product`. Sau cùng tính lại giá vòng xâu sẵn (`syncCustomPrices`). Cờ `--reset` xoá sổ kho, đóng gói, đợt nhập, nhà cung cấp, đơn, chi phí, bài viết, chủ đề, sản phẩm, danh mục, MediaImage, hội thoại, khách, đưa tồn kho và giá vốn nguyên liệu về 0, rồi nạp lại (giữ nhân viên). Cờ `--initial` chỉ nạp khi chưa có nguyên liệu, sản phẩm. Đợt nhập `RECEIVED` được nhập kho bằng cùng luật mục 6.11. Mã cổng nhà cung cấp tạo mới.
 - `prisma/export-seed.ts` làm ngược lại: đọc database (`DATABASE_URL`), ghi đè `sample-data.json` và `sample-media/`. Chỉ xuất sản phẩm, bài viết, đợt nhập và danh mục, nguyên liệu, nhà cung cấp, chủ đề, MediaImage mà chúng dùng (id ảnh lấy từ link `/api/media/<id>` trong ảnh sản phẩm, ảnh bìa, ảnh OG, nội dung). Không xuất dữ liệu phát sinh, cấu hình, hạt, mã cổng nhà cung cấp, tồn kho. `scripts/pull-seed.sh` (`npm run db:pull-seed`) chạy file này trên bản sao database production.
 - Migration: giữ thư mục `prisma/migrations`. Bản mới có thể tiếp tục chạy `prisma migrate deploy` hoặc chuyển sang công cụ khác, nhưng không được đổi schema đang có.
 
@@ -929,6 +930,8 @@ Mỗi dòng: ngày, phần đổi, input/output thay đổi thế nào. Mới nh
 
 | Ngày | Phần | Thay đổi |
 |---|---|---|
+| 2026-11-30 | 3.6 | Đồng ý Chính sách mua hàng và Chính sách bảo mật bắt buộc khi đăng nhập: `POST /account/login` và `POST /account/google` thêm `acceptPrivacy: true` bắt buộc (thiếu thì 400 `INVALID`), ghi đồng ý nguồn mới `login` hoặc `google` khi tài khoản chưa đồng ý bản hiện hành. Câu lỗi `acceptPrivacy` của `POST /register` đổi thành "Bạn tích ô đồng ý Chính sách mua hàng và Chính sách bảo mật để tiếp tục.". `PRIVACY_VERSION` lên `2026-11-30`: mọi khách được hỏi lại ở lần đăng nhập hoặc đặt hàng sau |
+| 2026-11-30 | 3.5, 6.2, 6.3, 8 | Hết hàng không chặn đặt hàng: báo giá thêm `backorder`, `preorder` cũng true khi có món hết hoặc thiếu hàng sau giờ mở bán, đơn thành PREORDER chưa trừ kho. Lý do cọc mới "đơn có món shop đang chuẩn bị". `BEAD_NO_STOCK` chỉ còn khi trừ kho thật. Seed thêm `previousSlug`, `beadLinks`, `settingsPatch`; export giữ `beadLinks`, `settingsPatch` |
 | 2026-11-30 | 1.2, 1.7, 2.1, 2.4, 2.5, 3.1, 3.2b, 3.5, 3.6, 4.2, 4.3b, 4.9, 4.10 | Gộp nhánh `feat/hoan-thien-goal`: `POST /orders` bắt buộc đăng nhập (401 `LOGIN_REQUIRED`) và đồng ý chính sách bảo mật (400 `PRIVACY_REQUIRED`, `acceptPrivacy`). Token khách mang `ver` = `sessionVersion`. Đăng nhập Google (`GET/POST /account/google`, biến `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). `POST /account/password` thay bản 29/11: `currentPassword` tuỳ chọn khi chưa có mật khẩu, trả token mới, lỗi `BAD_CURRENT_PASSWORD`. `/account/me` thêm `hasPassword`, `google`, `privacyConsent`; `PATCH /me` nhận `phone` (409 `PHONE_TAKEN`). Trang tự soạn `GET /pages`, `/pages/:slug`, quản trị `/admin/pages`. File 3D sản phẩm `GET /products/:slug/model`, `GET/PUT/DELETE /admin/products/:id/model`. `/admin/customers/:id` trả `hasPassword`, `google` thay `hasAccount`; `POST /admin/customers/:id/password` thay `reset-password`. Báo cáo lợi nhuận thêm `breakEven`. Schema: `Customer.phone` thành nullable, thêm `googleSub` (unique), `privacyConsentAt`, `privacyVersion`, `privacyConsentSource`, `sessionVersion`; bảng mới `ProductModel`, `Page` |
 | 2026-11-29 | 8 Script | File seed chép sản phẩm, bài viết, đợt nhập từ production: `sample-data.json` thêm `media`, `suppliers`, đủ trường sản phẩm, bài viết, đợt nhập, bỏ `store`, `beads`; ảnh ở `sample-media/`. Thêm `prisma/export-seed.ts`, `scripts/pull-seed.sh`. Seed không còn tạo cấu hình cửa hàng, hạt |
 | 2026-11-29 | 1.2, 3.5, 4.6, 4.9, 4.10 | Thêm biến `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`, `CMS_URL`: đơn web mới gửi tin Telegram. `POST /pack-runs/:id/undo` (409 `ALREADY_UNDONE`, `NOT_ENOUGH_STOCK`), `GET /pack-runs` thêm `undoneAt`. Giá vốn thành phẩm và dòng đơn làm tròn tới đồng. `GET /customers/:id` thêm `hasAccount`, thêm `POST /customers/:id/reset-password` (409 `NO_ACCOUNT`). Báo cáo lợi nhuận thêm `voidOrders`, `keptVnd`, `lostVnd` và trừ, cộng vào `netProfitVnd`. Thêm `GET /reports/orders.csv`. Thêm `POST /account/password` `{ currentPassword, newPassword: 8–100 }` → `{ ok: true }`, sai mật khẩu đang dùng thì 400 `BAD_PASSWORD` "Mật khẩu đang dùng chưa đúng." và đếm chung giới hạn đăng nhập khách. `POST /orders/lookup` có giới hạn 10 lần không khớp mỗi IP trong 15 phút |

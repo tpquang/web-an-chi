@@ -4,10 +4,11 @@ import Link from "next/link";
 import { showDrawerView } from "@/lib/cart-drawer";
 import type { CartItem } from "@/lib/cart";
 import type { Quote } from "@/lib/client-api";
-import { policyHref, privacyHref } from "@/lib/links";
+import { policyHref } from "@/lib/links";
 import { paymentOptions } from "@/lib/order";
 import { formatVnd } from "@/lib/site";
 import { useCheckout } from "@/lib/use-checkout";
+import { ConsentText } from "../account/consent-checkbox";
 import { PreorderNote } from "../cart/preorder-note";
 import { Button } from "../ui/button";
 import { Checkbox, Field, Input } from "../ui/field";
@@ -125,15 +126,7 @@ export function CheckoutStep({ items, quote, refreshing, reload, googleClientId 
               className="py-1"
               aria-invalid={form.privacy.error ? true : undefined}
               aria-describedby={form.privacy.error ? "loi-dong-y-dat-hang" : undefined}
-              label={
-                <>
-                  Tôi đồng ý để shop xử lý thông tin giao hàng theo{" "}
-                  <Link href={privacyHref} target="_blank" className="font-medium text-wood underline-offset-4 hover:underline">
-                    chính sách bảo mật
-                  </Link>
-                  .
-                </>
-              }
+              label={<ConsentText />}
             />
             {form.privacy.error && (
               <p id="loi-dong-y-dat-hang" role="alert" className="text-sm text-err">

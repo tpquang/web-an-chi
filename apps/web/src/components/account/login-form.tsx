@@ -7,9 +7,11 @@ import { announceSession } from "@/lib/account-client";
 import { openChatFromCart } from "@/lib/cart-drawer";
 import { normalizePhone } from "@/lib/checkout";
 import { postJson } from "@/lib/client-api";
+import { rememberConsent, requireConsent } from "@/lib/consent";
 import { registerHref } from "@/lib/links";
 import { Button } from "../ui/button";
 import { Field, Input } from "../ui/field";
+import { ConsentCheckbox } from "./consent-checkbox";
 import { DevAccountLogin } from "./dev-account-login";
 
 // onDone: dùng trong bảng giỏ (bước đặt hàng), đăng nhập xong ở lại bảng thay vì chuyển trang.
@@ -29,6 +31,7 @@ export function LoginForm({ next, onDone, onRegister }: { next: string; onDone?:
       setErrors({ form: error });
       return;
     }
+    rememberConsent();
     announceSession();
     if (onDone) return onDone();
     router.replace(next);
@@ -44,11 +47,13 @@ export function LoginForm({ next, onDone, onRegister }: { next: string; onDone?:
     setErrors(found);
     if (found.phone) return phoneRef.current?.focus();
     if (found.password) return passwordRef.current?.focus();
+    // Đồng ý chính sách mỗi lần đăng nhập trên trang (Luật 91/2025/QH15), API ghi nhận nếu tài khoản chưa đồng ý bản hiện hành
+    if (!requireConsent()) return;
 
     inFlight.current = true;
     setSubmitting(true);
     try {
-      const result = await postJson("/api/account/login", { phone, password });
+      const result = await postJson("/api/account/login", { phone, password, acceptPrivacy: true });
       finish(result.ok ? undefined : result.error);
     } finally {
       inFlight.current = false;
@@ -65,6 +70,7 @@ export function LoginForm({ next, onDone, onRegister }: { next: string; onDone?:
         <Field label="Mật khẩu" error={errors.password}>
           <Input ref={passwordRef} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" disabled={submitting} />
         </Field>
+        <ConsentCheckbox disabled={submitting} />
         {errors.form && (
           <p role="alert" className="text-sm text-err">
             {errors.form}

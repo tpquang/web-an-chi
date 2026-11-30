@@ -85,6 +85,9 @@ export function useCartCount() {
 }
 
 export const cart = {
+  items() {
+    return read();
+  },
   add(slug: string, quantity: number, max = MAX_QUANTITY) {
     const items = read();
     const current = items.find((item) => item.slug === slug)?.quantity ?? 0;

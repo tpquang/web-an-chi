@@ -11,10 +11,11 @@ export const GOOGLE_COOKIE_SECONDS = 600;
 // Khai đúng chuỗi này trong Google Cloud Console > Authorized redirect URIs
 export const googleRedirectUri = () => `${site.url}/api/account/google/callback`;
 
-export type GoogleFlow = { state: string; verifier: string; next: string };
+// consent: khách đã tích ô đồng ý chính sách trước khi bấm nút, callback gửi acceptPrivacy cho API ghi nhận
+export type GoogleFlow = { state: string; verifier: string; next: string; consent: boolean };
 
-export function newGoogleFlow(next: string): GoogleFlow {
-  return { state: randomBytes(24).toString("base64url"), verifier: randomBytes(48).toString("base64url"), next };
+export function newGoogleFlow(next: string, consent: boolean): GoogleFlow {
+  return { state: randomBytes(24).toString("base64url"), verifier: randomBytes(48).toString("base64url"), next, consent };
 }
 
 export function googleAuthUrl(clientId: string, flow: GoogleFlow) {
@@ -35,7 +36,7 @@ export function readGoogleFlow(value: string | undefined): GoogleFlow | null {
   if (!value) return null;
   try {
     const flow = JSON.parse(Buffer.from(value, "base64url").toString());
-    return typeof flow.state === "string" && typeof flow.verifier === "string" && typeof flow.next === "string" ? flow : null;
+    return typeof flow.state === "string" && typeof flow.verifier === "string" && typeof flow.next === "string" ? { ...flow, consent: flow.consent === true } : null;
   } catch {
     return null;
   }

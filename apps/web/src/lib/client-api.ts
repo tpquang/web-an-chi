@@ -37,8 +37,10 @@ export type Quote = {
   totalVnd: number;
   shipping: { flatFeeVnd: number; freeFromVnd: number | null; eta: string };
   canCheckout: boolean;
-  // Trước ngày mở bán: đơn là đơn đặt chờ, chưa trừ kho
+  // Đơn chờ, chưa trừ kho: trước ngày mở bán, hoặc có món hết hàng (backorder)
   preorder?: boolean;
+  // Có món hết hàng sau ngày mở bán: shop đóng gói thêm rồi giao
+  backorder?: boolean;
   // Trước ngày mở bán mà shop tắt đặt chờ
   preorderClosed?: boolean;
   // Cách thanh toán được: chuyển khoản (shop có tài khoản), cọc trước khi trả khi nhận hàng

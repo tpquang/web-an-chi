@@ -3,7 +3,7 @@
 import type { Quote } from "@/lib/client-api";
 import { useLaunchLabel } from "../launch/launch-clock";
 
-// Ghi chú dưới giỏ hàng trước ngày mở bán: đặt hàng như thường, đơn là đơn đặt chờ
+// Ghi chú dưới giỏ hàng khi đơn là đơn chờ: trước ngày mở bán, hoặc có món shop đang đóng gói thêm
 export function PreorderNote({ quote, className = "" }: { quote: Quote; className?: string }) {
   const launchDateLabel = useLaunchLabel();
   if (quote.preorderClosed) {
@@ -14,10 +14,18 @@ export function PreorderNote({ quote, className = "" }: { quote: Quote; classNam
     );
   }
   if (!quote.preorder) return null;
+  if (quote.backorder) {
+    return (
+      <p className={`rounded-xl bg-wood-soft px-4 py-3 text-sm ${className}`}>
+        <span className="block font-medium text-wood">Có món shop đang chuẩn bị</span>
+        Bạn cứ đặt như bình thường nhé. Shop đóng gói xong sẽ gọi báo ngày giao, rồi mới gửi hàng cho bạn.
+      </p>
+    );
+  }
   return (
     <p className={`rounded-xl bg-wood-soft px-4 py-3 text-sm ${className}`}>
       <span className="block font-medium text-wood">Đơn đặt chờ</span>
-      Shop mở bán ngày {launchDateLabel}. Bạn đặt hàng như thường, shop chuẩn bị hàng rồi gọi xác nhận trước khi giao từ ngày này. Món tạm hết hàng shop nhập thêm cho bạn.
+      Shop mở bán ngày {launchDateLabel}. Bạn cứ đặt như bình thường, shop chuẩn bị hàng rồi gọi xác nhận trước khi giao từ ngày này.
     </p>
   );
 }

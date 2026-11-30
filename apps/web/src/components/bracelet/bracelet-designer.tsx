@@ -166,7 +166,7 @@ export function BraceletDesigner({
     event: React.PointerEvent,
     onTap: () => void,
   ) {
-    if (bead.stock === 0 || event.button !== 0) return;
+    if (event.button !== 0) return;
     const start = { x: event.clientX, y: event.clientY };
     let moved = false;
     let over = false;

@@ -17,7 +17,7 @@ export function SiteFooter({ store, pages = [], minimal }: { store: Store | null
         <div className="grid gap-8 rounded-3xl border border-edge bg-surface p-6 md:grid-cols-3 md:p-10">
           <div>
             <BrandLogo className="text-3xl text-brand" />
-            <p className="mt-3 max-w-[32ch] text-ink-2">Trầm hương ghi rõ xuất xứ, kích thước và cách dùng. Giao hàng toàn quốc.</p>
+            <p className="mt-3 max-w-[32ch] text-ink-2">Nụ trầm, nhang trầm và vòng tay trầm hương cho những phút chậm lại. Giao hàng toàn quốc.</p>
             {store && (
               <address className="mt-4 flex flex-col gap-1 not-italic text-ink-2">
                 {store.address && <span>{store.address}</span>}

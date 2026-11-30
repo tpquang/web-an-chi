@@ -59,7 +59,7 @@ export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(
     setStep(next);
   }
 
-  const canNext = step !== 1 || (!!bead && bead.stock > 0);
+  const canNext = step !== 1 || !!bead;
 
   return (
     <section aria-labelledby="khoi-tao-vong" className="rounded-3xl bg-surface p-5 md:p-8 lg:w-2/3">
@@ -128,12 +128,12 @@ export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(
               <legend className="mb-1 text-sm font-medium">Loại trầm</legend>
               <div className="grid gap-2 sm:grid-cols-2">
                 {ofSize.map((b) => (
-                  <label key={b.slug} className={`${option} ${b.stock === 0 ? "cursor-not-allowed opacity-50" : ""}`}>
-                    <input type="radio" name="loai-tram" checked={slug === b.slug} disabled={b.stock === 0} onChange={() => setSlug(b.slug)} className="sr-only" />
+                  <label key={b.slug} className={option}>
+                    <input type="radio" name="loai-tram" checked={slug === b.slug} onChange={() => setSlug(b.slug)} className="sr-only" />
                     <BeadThumb bead={b} />
                     <span className="min-w-0">
                       <span className="block font-medium">{b.material}</span>
-                      <span className="block text-sm text-wood tabular-nums">{b.stock === 0 ? "Hết hàng" : `${formatVnd(b.priceVnd)} / hạt`}</span>
+                      <span className="block text-sm text-wood tabular-nums">{`${formatVnd(b.priceVnd)} / hạt`}</span>
                     </span>
                   </label>
                 ))}
@@ -271,8 +271,8 @@ export function SetupBar({ state }: { state: BraceletState }) {
         </BarGroup>
         <BarGroup label="Loại trầm">
           {ofSize.map((b) => (
-            <label key={b.slug} className={segmentOption} title={b.stock === 0 ? "Hết hàng" : `${formatVnd(b.priceVnd)} / hạt`}>
-              <input type="radio" name="bar-loai-tram" checked={slug === b.slug} disabled={b.stock === 0} onChange={() => setSlug(b.slug)} className="sr-only" />
+            <label key={b.slug} className={segmentOption} title={`${formatVnd(b.priceVnd)} / hạt`}>
+              <input type="radio" name="bar-loai-tram" checked={slug === b.slug} onChange={() => setSlug(b.slug)} className="sr-only" />
               {b.material}
             </label>
           ))}

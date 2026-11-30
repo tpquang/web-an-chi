@@ -6,6 +6,7 @@ import { cm } from "@/lib/bracelet";
 import { BRACELET_EDIT_PARAM as EDIT_PARAM } from "@/lib/links";
 import { type BraceletDesign, type BraceletGift, cart, readCart } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/cart-drawer";
+import { withConsent } from "@/lib/consent";
 import { showToast } from "../ui/toast";
 import type { SceneItem } from "./bracelet-scene";
 
@@ -137,9 +138,6 @@ export function useBracelet(rules: BraceletRules, beads: Bead[]) {
   const beadsVnd = ringBeads.reduce((sum, bead) => sum + bead.priceVnd, 0) + accentVnd;
   const totalVnd = beadsVnd + rules.feeVnd;
 
-  const stockNeed = new Map(counts);
-  if (accentCount && mainBead) stockNeed.set(mainBead.slug, (stockNeed.get(mainBead.slug) ?? 0) + accentCount);
-  const outOfStock = [...stockNeed].find(([slug, count]) => (bySlug.get(slug)?.stock ?? 0) < count);
   // Gợi ý cho vừa tay: chỉ để khách tham khảo, không chặn lưu vòng
   const malaHint = () => {
     if (beadCount !== rules.mala.beads) return `Chuỗi cần đúng ${rules.mala.beads} hạt trầm, đang có ${beadCount} hạt.`;
@@ -154,11 +152,8 @@ export function useBracelet(rules: BraceletRules, beads: Bead[]) {
     : diff < -FIT_TOLERANCE_MM ? `Còn thiếu ${cm(-diff)} cm để vừa cổ tay ${wristCm.toLocaleString("vi-VN")} cm.`
     : diff > FIT_TOLERANCE_MM ? `Vòng dư ${cm(diff)} cm so với cổ tay, vẫn đặt được nếu bạn muốn đeo rộng hoặc quấn thêm.`
     : null;
-  // Chỉ chặn lưu khi vòng trống hoặc shop thiếu hạt
-  const problem = ring.length === 0 ? "Vòng chưa có hạt nào." : outOfStockProblem();
-  function outOfStockProblem() {
-    return outOfStock ? `Shop chỉ còn ${bySlug.get(outOfStock[0])?.stock} hạt ${bySlug.get(outOfStock[0])?.name}.` : null;
-  }
+  // Chỉ chặn lưu khi vòng trống. Thiếu hạt vẫn đặt được: đơn thành đơn chờ chuẩn bị, shop nhập thêm hạt rồi xâu
+  const problem = ring.length === 0 ? "Vòng chưa có hạt nào." : null;
 
   // Hạt cùng loại trầm có cỡ quấn gần đúng số vòng nhất. Ưu tiên hạt còn hàng, rồi hạt cùng phân loại
   function malaBead(n: number, target: number, current: Bead) {
@@ -324,8 +319,14 @@ export function useBracelet(rules: BraceletRules, beads: Bead[]) {
       showToast({ type: "success", title: "Đã cập nhật vòng trong giỏ" });
       setEditing(null);
       dropEditParam();
-    } else cart.addBracelet(value);
-    openCartDrawer();
+      openCartDrawer();
+      return;
+    }
+    // Lần đầu thêm vào giỏ: hỏi đồng ý chính sách trước (lib/consent.ts)
+    withConsent(() => {
+      cart.addBracelet(value);
+      openCartDrawer();
+    });
   }
 
   // Thôi sửa: vòng trong giỏ giữ nguyên, thiết kế đang mở thành vòng mới

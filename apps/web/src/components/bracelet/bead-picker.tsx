@@ -65,7 +65,6 @@ export function BeadPicker({ state, onBeadPointer, options }: Props) {
                       onPointerDown={(e) => onBeadPointer(bead, e, onTap)}
                       onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), onTap())}
                       onContextMenu={(e) => e.preventDefault()}
-                      disabled={bead.stock === 0}
                       className="group flex h-full w-full cursor-grab touch-pan-x flex-col items-center gap-2 rounded-lg border border-line bg-surface p-2.5 text-center select-none [-webkit-touch-callout:none] active:cursor-grabbing disabled:cursor-not-allowed disabled:opacity-50 aria-pressed:border-wood aria-pressed:bg-wood-soft lg:touch-none lg:flex-row-reverse lg:gap-0 lg:border-0 lg:bg-transparent lg:p-0 lg:text-left lg:aria-pressed:bg-transparent"
                     >
                       <span className="relative flex size-11 flex-none items-center justify-center lg:size-16">
@@ -101,7 +100,7 @@ export function BeadPicker({ state, onBeadPointer, options }: Props) {
                         <span className="line-clamp-2 text-sm leading-tight font-medium">{tab === "tram" ? bead.material : beadTitle(bead)}</span>
                         {bead.note && <span className="hidden text-xs text-ink-3 lg:line-clamp-2">{bead.note}</span>}
                         <span className="text-xs text-wood tabular-nums lg:text-sm">
-                          {bead.stock === 0 ? "Hết hàng" : formatVnd(bead.priceVnd)}
+                          {formatVnd(bead.priceVnd)}
                           <span className="hidden text-ink-3 lg:inline"> / hạt</span>
                         </span>
                         {counts.get(bead.slug) ? <span className="hidden text-xs text-ink-3 lg:block">Đang dùng {counts.get(bead.slug)} hạt</span> : null}

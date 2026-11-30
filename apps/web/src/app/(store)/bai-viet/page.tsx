@@ -25,7 +25,7 @@ export default async function PostsPage({ searchParams }: Props) {
     <PageFrame>
       <PageHeader
         title="Bài viết về trầm hương"
-        desc="Kiến thức, hướng dẫn sử dụng và chuẩn bị cho các dịp lễ."
+        desc="Mẹo dùng trầm, chuyện về trầm và vài gợi ý cho những dịp lễ trong năm."
         crumbs={[
           { name: "Trang chủ", href: "/" },
           { name: "Bài viết", href: postsHref },
@@ -33,7 +33,7 @@ export default async function PostsPage({ searchParams }: Props) {
       />
       <TopicNav topics={topics} />
       {posts.data.length === 0 ? (
-        <EmptyState title="Shop đang viết những bài đầu tiên." desc="Trong lúc chờ, bạn xem thông tin chi tiết trên từng trang sản phẩm." />
+        <EmptyState title="Shop đang viết những bài đầu tiên." desc="Trong lúc chờ, bạn xem mô tả và cách dùng trên từng trang sản phẩm nhé." />
       ) : (
         <PostGrid posts={posts.data} />
       )}

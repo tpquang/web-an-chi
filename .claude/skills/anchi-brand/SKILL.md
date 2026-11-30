@@ -28,7 +28,7 @@ Dùng để quyết định khi chưa có quy tắc cụ thể, rồi ghi quyế
 
 ## 3. Giọng văn
 
-Điềm đạm, rõ ràng, như người bán am hiểu đang tư vấn cho khách lần đầu mua trầm. Xưng hô "bạn".
+Nhẹ nhàng, thư giãn, gần gũi với người trẻ (yêu cầu chủ shop 11/2026): như một người bạn hiểu trầm rủ bạn thử một khoảnh khắc chậm lại. Câu ngắn, từ đời thường, được dùng "nhé", "cứ", "thử" cho tự nhiên; vẫn rõ ràng và không sến. Xưng hô "bạn", shop tự gọi là "shop" hoặc "An Chi".
 
 | Loại | Viết thế này | Không viết |
 |---|---|---|
@@ -37,6 +37,7 @@ Dùng để quyết định khi chưa có quy tắc cụ thể, rồi ghi quyế
 | Rỗng | "Giỏ hàng đang trống. Xem các sản phẩm trầm hương để bắt đầu." | "Không có dữ liệu" |
 | Sản phẩm | "Vòng 12mm, 18 hạt, mùi ngọt nhẹ khi tiếp xúc với hơi ấm của da." | "Trầm thượng hạng đỉnh cao, số một thị trường." |
 | Toast | "Đã thêm vào giỏ. Bạn có thể đặt hàng khi đã chọn xong." | "Thành công!" |
+| Giới thiệu | "Châm một nụ, để khói lên nhẹ nhàng rồi tận hưởng hương trầm ấm và dịu." | "Trải nghiệm đẳng cấp, nâng tầm không gian sống." |
 
 - Tiếng Việt có dấu đầy đủ. Viết hoa đầu câu, không viết hoa toàn bộ. Dòng "TRẦM HƯƠNG" chỉ viết hoa trong logo.
 - Giải thích thuật ngữ ở lần đầu xuất hiện, như "trầm tốc", "kỳ nam", "trầm cấy".
@@ -50,7 +51,7 @@ Dùng để quyết định khi chưa có quy tắc cụ thể, rồi ghi quyế
 - Xuất xứ, độ tuổi và loại trầm (tự nhiên, cấy, tăm tre, có phụ gia) phải có căn cứ từ nhà cung cấp hoặc giấy tờ. Chưa xác minh thì để trống, không phỏng đoán.
 - Ảnh và mùi hương mô tả đúng hàng khách nhận được.
 - Không hứa công dụng chữa bệnh, kích tài lộc, giải hạn. Mô tả chất liệu, cách dùng và ý nghĩa văn hoá.
-- Không dọa, không tạo khan hiếm giả. Tồn kho hiển thị là số thật.
+- Không dọa, không tạo khan hiếm giả. Không hiện nhãn "Hết hàng": kho 0 vẫn đặt được, đơn thành đơn chờ chuẩn bị (11/2026). Còn hàng thì ghi "Còn hàng", không bịa số lượng.
 - Giá gạch ngang chỉ dùng khi đã thực sự bán ở giá đó.
 
 ## 5. Phần riêng của An Chi

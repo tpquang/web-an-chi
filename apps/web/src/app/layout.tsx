@@ -3,6 +3,7 @@ import { Be_Vietnam_Pro, Cormorant_SC } from "next/font/google";
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
 import { CartLayer } from "@/components/cart/cart-drawer";
+import { ConsentDialog } from "@/components/consent-dialog";
 import { ChatLauncher } from "@/components/chat/chat-launcher";
 import { LaunchProvider } from "@/components/launch/launch-clock";
 import { SiteHeader } from "@/components/site-header";
@@ -68,6 +69,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <CartLayer googleClientId={googleClientId} />
           <ChatLauncher />
         </LaunchProvider>
+        <ConsentDialog />
         <Toaster />
         <Analytics />
       </body>

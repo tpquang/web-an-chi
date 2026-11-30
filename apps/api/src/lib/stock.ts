@@ -16,8 +16,10 @@ type Needs = { materials: Map<string, number>; products: Map<string, number> };
 
 const add = (map: Map<string, number>, key: string, qty: number) => map.set(key, (map.get(key) ?? 0) + qty);
 
-// Quy mỗi dòng ra số nguyên liệu và thành phẩm cần
-export async function stockNeeds(db: Db, items: StockItem[]): Promise<Needs> {
+// Quy mỗi dòng ra số nguyên liệu và thành phẩm cần.
+// skipUnlinked: bỏ qua hạt chưa gắn nguyên liệu thay vì báo lỗi (tính giá vốn, tạo đơn chờ chưa trừ kho).
+// Lúc trừ kho thật thì không bỏ qua: shop phải gắn hạt với nguyên liệu trước khi xác nhận đơn
+export async function stockNeeds(db: Db, items: StockItem[], { skipUnlinked = false } = {}): Promise<Needs> {
   const needs: Needs = { materials: new Map(), products: new Map() };
   const slugs = [...new Set(items.flatMap((i) => i.beads ?? []))];
   const productIds = [...new Set(items.flatMap((i) => (i.productId && !i.beads ? [i.productId] : [])))];
@@ -34,6 +36,7 @@ export async function stockNeeds(db: Db, items: StockItem[]): Promise<Needs> {
     if (item.beads) {
       for (const slug of item.beads) {
         const bead = beadMaterial.get(slug);
+        if (!bead?.materialId && skipUnlinked) continue;
         if (!bead?.materialId) throw new HttpError(409, `Hạt trong "${item.label}" chưa gắn với nguyên liệu trong kho.`, "BEAD_NO_STOCK");
         add(needs.materials, bead.materialId, item.quantity);
       }
@@ -76,7 +79,8 @@ export async function applyStock(tx: Prisma.TransactionClient, needs: Needs, dir
 export async function unitCosts(db: Db, items: StockItem[]) {
   const costs: number[] = [];
   for (const item of items) {
-    const needs = await stockNeeds(db, [{ ...item, quantity: 1 }]);
+    // Hạt chưa gắn nguyên liệu tính giá vốn 0, không chặn đặt hàng
+    const needs = await stockNeeds(db, [{ ...item, quantity: 1 }], { skipUnlinked: true });
     const [materials, products] = await Promise.all([
       db.material.findMany({ where: { id: { in: [...needs.materials.keys()] } }, select: { id: true, avgCostVnd: true } }),
       db.product.findMany({ where: { id: { in: [...needs.products.keys()] } }, select: { id: true, unitCostVnd: true } }),

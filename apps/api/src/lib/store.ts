@@ -129,12 +129,13 @@ export function isPreLaunch(store: Store, now = Date.now()) {
 
 // Tiền cọc của đơn trả khi nhận hàng, làm tròn lên nghìn đồng, kèm lý do để web nói rõ với khách.
 // null khi đơn không cần cọc. Cần có tài khoản ngân hàng, vì khách phải chuyển khoản tiền cọc
-export function depositFor(store: Store, order: { subtotalVnd: number; preorder: boolean; custom: boolean; marked: boolean }) {
+// backorder: đơn chờ chuẩn bị vì có món hết hàng sau ngày mở bán, cọc theo cùng công tắc "đơn đặt chờ"
+export function depositFor(store: Store, order: { subtotalVnd: number; preorder: boolean; backorder?: boolean; custom: boolean; marked: boolean }) {
   const { deposit } = store;
   if (!deposit?.enabled || !store.bank || order.subtotalVnd === 0) return null;
   const reasons = [
     deposit.forCustom && order.custom && "đơn có vòng tự thiết kế",
-    deposit.forPreorder && order.preorder && "đơn đặt chờ trước ngày mở bán",
+    deposit.forPreorder && order.preorder && (order.backorder ? "đơn có món shop đang chuẩn bị" : "đơn đặt chờ trước ngày mở bán"),
     deposit.forMarked && order.marked && "đơn có hàng đặt làm",
     deposit.minOrderVnd !== null && order.subtotalVnd >= deposit.minOrderVnd && (deposit.minOrderVnd > 0 ? "đơn có giá trị lớn" : "mọi đơn trả khi nhận hàng"),
   ].filter((reason): reason is string => Boolean(reason));

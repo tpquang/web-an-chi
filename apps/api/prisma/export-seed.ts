@@ -30,7 +30,7 @@ async function main() {
 
   // Trang tự soạn: production chưa có trang nào thì giữ mẫu đang có trong file (bảo hành, đại lý, cộng tác viên)
   const previous = existsSync(dataFile) ? JSON.parse(readFileSync(dataFile, "utf8")) : {};
-  const [categories, materials, products, postCategories, posts, suppliers, batches, pages] = await Promise.all([
+  const [categories, materials, products, postCategories, posts, suppliers, batches, pages, linkedBeads] = await Promise.all([
     prisma.category.findMany({ orderBy: [{ position: "asc" }, { name: "asc" }] }),
     prisma.material.findMany({ orderBy: [{ group: "asc" }, { name: "asc" }] }),
     prisma.product.findMany({
@@ -51,6 +51,8 @@ async function main() {
       },
     }),
     prisma.page.findMany({ orderBy: [{ position: "asc" }, { title: "asc" }] }),
+    // Chỉ lấy liên kết hạt với nguyên liệu (cần cho giá vòng xâu sẵn), không lấy bảng hạt
+    prisma.bead.findMany({ where: { materialId: { not: null } }, orderBy: { slug: "asc" }, select: { slug: true, stockItem: { select: { name: true } } } }),
   ]);
 
   const usedMedia = new Set([
@@ -104,6 +106,9 @@ async function main() {
       return clean({ id: m.id, mime: m.mime, width: m.width, height: m.height, fileName: m.fileName, file });
     }),
     pages: pages.length > 0 ? pages.map(({ id, createdAt, updatedAt, ...p }) => clean(p)) : (previous.pages ?? []),
+    beadLinks: linkedBeads.length > 0 ? linkedBeads.map((b) => ({ bead: b.slug, material: b.stockItem!.name })) : (previous.beadLinks ?? []),
+    // Không xuất cấu hình; phần ghi đè cố ý (VD tắt chờ mở bán) giữ nguyên từ file cũ
+    ...(previous.settingsPatch ? { settingsPatch: previous.settingsPatch } : {}),
   };
 
   writeFileSync(dataFile, JSON.stringify(data, null, 2) + "\n");

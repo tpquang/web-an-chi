@@ -94,22 +94,78 @@
       "kind": "GENERAL",
       "unit": "gói",
       "unitsPerKg": 6
+    },
+    {
+      "name": "Nụ trầm cao cấp",
+      "group": "CONE",
+      "kind": "GENERAL",
+      "unit": "nụ"
+    },
+    {
+      "name": "Nhang trầm cao cấp",
+      "group": "STICK",
+      "kind": "GENERAL",
+      "unit": "nén"
+    },
+    {
+      "name": "Hộp nhang",
+      "group": "PACKAGING",
+      "kind": "GENERAL",
+      "unit": "hộp"
     }
   ],
   "products": [
     {
-      "name": "Hộp nụ trầm hương",
+      "name": "Nụ trầm hương",
       "type": "RETAIL",
-      "slug": "hop-nu-tram-huong",
-      "summary": "Hộp nụ trầm hương",
+      "slug": "nu-tram-huong",
+      "summary": "Hộp 30 nụ trầm cho những buổi tối chậm lại ở nhà.",
+      "description": "Một hộp 30 nụ trầm nhỏ xinh, mỗi tối một nụ là vừa đủ cho cả tháng.\n\nChâm một nụ, để khói lên nhẹ nhàng rồi tận hưởng hương trầm ấm và dịu. Hợp với góc bàn làm việc, phòng ngủ, hay những lúc bạn đọc sách, nghe nhạc một mình.\n\nNếu bạn mới làm quen với trầm, đây là hộp dễ bắt đầu nhất của An Chi.",
+      "usage": "Đặt nụ đứng vững trên lư hoặc đĩa chịu nhiệt. Hơ đầu nhọn của nụ trên lửa vài giây cho bén, rồi thổi nhẹ để nụ cháy âm ỉ.\n\nĐặt lư xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Mở hé cửa cho phòng thoáng, đợi tro nguội hẳn rồi mới đổ.\n\nĐậy kín nắp hộp sau khi dùng để nụ không bị ẩm.",
+      "specs": [
+        {
+          "label": "Số lượng",
+          "value": "30 nụ / hộp"
+        },
+        {
+          "label": "Kích thước nụ",
+          "value": "Cao khoảng 38 mm"
+        },
+        {
+          "label": "Đóng gói",
+          "value": "Hộp tròn"
+        }
+      ],
+      "priceVnd": 150000,
+      "featured": true,
+      "requiresDeposit": false,
+      "status": "PUBLISHED",
+      "noindex": false,
+      "category": "nu-tram-huong",
+      "components": [
+        {
+          "material": "Hộp tròn",
+          "quantity": 1
+        },
+        {
+          "material": "Nụ trầm 38x14",
+          "quantity": 30
+        }
+      ]
+    },
+    {
+      "name": "Nụ trầm hương cao cấp",
+      "type": "RETAIL",
+      "slug": "nu-tram-huong-cao-cap",
+      "summary": "Hộp 30 nụ trầm thuộc dòng cao cấp của An Chi, cho những dịp bạn muốn chăm mình kỹ hơn.",
       "priceVnd": 250000,
       "compareAtPriceVnd": 300000,
       "featured": true,
       "requiresDeposit": false,
       "status": "PUBLISHED",
       "noindex": false,
-      "ogTitle": "Trầm nụ An Chi - Trầm thiên nhiên",
-      "ogDescription": "Trầm nụ An Chi - Trầm thiên nhiên",
+      "ogTitle": "Nụ trầm hương cao cấp An Chi",
+      "ogDescription": "Hộp 30 nụ trầm thuộc dòng cao cấp của An Chi, cho những dịp bạn muốn chăm mình kỹ hơn.",
       "ogImageUrl": "/api/media/cmwae80ce000ilxg0nxjhn7po",
       "category": "nu-tram-huong",
       "images": [
@@ -117,22 +173,49 @@
           "url": "/api/media/cmwae60jz000hlxg0d0u4ibnf",
           "alt": "Nụ trầm hương An Chi"
         }
+      ],
+      "previousSlug": "hop-nu-tram-huong",
+      "description": "Dòng nụ cao cấp của An Chi, cũng 30 nụ trong một hộp tròn xinh xắn.\n\nĐốt một nụ khi bạn muốn căn phòng dịu lại sau một ngày dài, khi pha một ấm trà, hay khi cần chút yên tĩnh cho riêng mình. Hộp gọn, đẹp, cũng hợp để làm quà cho bạn bè và người thân.",
+      "usage": "Đặt nụ đứng vững trên lư hoặc đĩa chịu nhiệt. Hơ đầu nhọn của nụ trên lửa vài giây cho bén, rồi thổi nhẹ để nụ cháy âm ỉ.\n\nĐặt lư xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Mở hé cửa cho phòng thoáng, đợi tro nguội hẳn rồi mới đổ.\n\nĐậy kín nắp hộp sau khi dùng để nụ không bị ẩm.",
+      "specs": [
+        {
+          "label": "Số lượng",
+          "value": "30 nụ / hộp"
+        },
+        {
+          "label": "Đóng gói",
+          "value": "Hộp tròn"
+        }
+      ],
+      "components": [
+        {
+          "material": "Hộp tròn",
+          "quantity": 1
+        },
+        {
+          "material": "Nụ trầm cao cấp",
+          "quantity": 30
+        }
       ]
     },
     {
-      "name": "Nhang trầm An Chi",
+      "name": "Nhang trầm hương cao cấp",
       "type": "RETAIL",
-      "slug": "nhang-tram-an-chi",
-      "summary": "Hộp 100 nhang trầm An Chi",
-      "description": "Hộp 100 nhang trầm thiên nhiên, chất lượng cao. không chất phụ gia.",
-      "usage": "Bảo quản nơi khô ráo",
+      "slug": "nhang-tram-huong-cao-cap",
+      "summary": "Hộp 100 nén nhang trầm cho góc thờ gia đình và những ngày bạn cần không gian yên tĩnh.",
+      "description": "100 nén nhang trầm trong một hộp, dùng được lâu cho góc thờ gia đình hay góc thư giãn của riêng bạn.\n\nThắp một nén, để khói lên chậm, hương trầm lan nhẹ khắp phòng. Dùng cho ngày rằm, mùng một, hay đơn giản là những tối bạn muốn mọi thứ chậm lại một chút.",
+      "usage": "Cắm nhang vào lư có cát hoặc tro, đặt xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Mở hé cửa cho phòng thoáng.\n\nCất hộp nơi khô ráo, tránh nắng trực tiếp. Hộp đã mở thì đậy kín để nhang không bị ẩm.",
       "specs": [
         {
-          "label": "Nhang",
-          "value": "100"
+          "label": "Số lượng",
+          "value": "100 nén / hộp"
+        },
+        {
+          "label": "Đóng gói",
+          "value": "Hộp giấy"
         }
       ],
-      "priceVnd": 500000,
+      "priceVnd": 350000,
       "origin": "Phúc Trạch, Hương Khê, Hà Tĩnh",
       "featured": true,
       "requiresDeposit": false,
@@ -143,6 +226,51 @@
         {
           "url": "/api/media/cmwaec972000llxg00fapf27k",
           "alt": "Logo An Chi"
+        }
+      ],
+      "previousSlug": "nhang-tram-an-chi",
+      "components": [
+        {
+          "material": "Hộp nhang",
+          "quantity": 1
+        },
+        {
+          "material": "Nhang trầm cao cấp",
+          "quantity": 100
+        }
+      ]
+    },
+    {
+      "name": "Vòng tay trầm hương 108 hạt",
+      "type": "CUSTOM",
+      "slug": "vong-tay-tram-huong-108-hat",
+      "summary": "Chuỗi 108 hạt trầm tốc 6 mm xâu sẵn, quấn nhiều vòng trên cổ tay.",
+      "description": "108 hạt trầm tốc 6 mm xâu sẵn thành một chuỗi, đeo quấn nhiều vòng trên cổ tay hoặc dùng làm chuỗi tràng. Trầm tốc ở đây là loại hạt có vân dầu nâu vàng, theo cách gọi trong bảng hạt của shop.\n\nKhi đeo, hơi ấm của da làm hương trầm toả ra nhè nhẹ, gần lắm mới ngửi thấy.\n\nMuốn đổi loại hạt, thêm charm hay chỉnh cho vừa cổ tay, bạn vào mục Thiết kế vòng tay để tự phối một chiếc của riêng mình nhé.",
+      "usage": "Tháo vòng khi tắm, đi bơi hay rửa bát. Tránh xịt nước hoa, thoa kem dưỡng trực tiếp lên hạt. Khi không đeo, cất vòng trong túi vải hoặc hộp nhỏ, lau bằng khăn mềm khô sau những ngày đeo nhiều.",
+      "specs": [
+        {
+          "label": "Số hạt",
+          "value": "108 hạt"
+        },
+        {
+          "label": "Cỡ hạt",
+          "value": "6 mm"
+        },
+        {
+          "label": "Loại hạt",
+          "value": "Trầm tốc"
+        }
+      ],
+      "priceVnd": 0,
+      "featured": true,
+      "requiresDeposit": false,
+      "status": "PUBLISHED",
+      "noindex": false,
+      "category": "vong-tay-tram-huong",
+      "components": [
+        {
+          "material": "Hạt trầm 6li10k",
+          "quantity": 108
         }
       ]
     }
@@ -174,11 +302,11 @@
     {
       "title": "Cách phân biệt trầm hương thật",
       "slug": "cach-phan-biet-tram-huong-that",
-      "excerpt": "Năm dấu hiệu bạn có thể tự kiểm tra ở nhà: vân gỗ, mùi khi chưa đốt, mùi khi đốt, khói và tro.",
-      "content": "Trầm hương là phần gỗ của cây dó bầu đã tích tụ tinh dầu. Vì giá trị cao, trên thị trường có nhiều sản phẩm pha tạp hoặc tẩm hương liệu. Bài này nêu những dấu hiệu bạn có thể tự quan sát ở nhà.\n\n## Nhìn vân gỗ\n\nGỗ trầm tự nhiên có vân dầu sẫm màu xen lẫn phần gỗ sáng, không đều nhau. Hạt vòng đều màu tuyệt đối, bóng như sơn, thường đã qua xử lý bề mặt.\n\n## Ngửi khi chưa đốt\n\nTrầm thật có mùi nhẹ, phải đưa sát mũi mới rõ. Mùi quá nồng ngay khi mở hộp có thể đến từ hương liệu tẩm thêm.\n\n## Ngửi khi đốt\n\nKhói trầm thật có mùi ngọt và dịu, không gây cay mắt. Mùi hắc hoặc cay mũi là dấu hiệu nên cân nhắc.\n\n## Quan sát khói và tro\n\n- Khói trầm thật thường mỏng, màu trắng xanh.\n- Tro của nhang không tăm tốt có màu xám nhạt, giữ được hình dạng một lúc rồi mới rơi.\n- Khói đen, đặc hoặc tro vụn ngay thường do nhiều phụ gia.\n\n## Những điều nên hỏi người bán\n\n- Trầm tự nhiên hay trầm cấy, có tỉ lệ phụ gia không.\n- Xuất xứ và căn cứ cho xuất xứ đó.\n- Chính sách đổi trả nếu sản phẩm không đúng mô tả.\n\nKhông có dấu hiệu nào chắc chắn tuyệt đối khi đứng riêng. Bạn nên kết hợp nhiều dấu hiệu và mua ở nơi ghi rõ thông tin sản phẩm.",
+      "excerpt": "Vài mẹo nhỏ để bạn tự nhìn, tự ngửi trầm ngay tại nhà, kèm những câu nên hỏi người bán trước khi mua.",
+      "content": "Mới bắt đầu chơi trầm, ai cũng sợ mua nhầm hàng tẩm hương liệu. Tin vui là có vài điều bạn tự quan sát được ở nhà, không cần dụng cụ gì đặc biệt. Có điều, mỗi dấu hiệu chỉ là một gợi ý, bạn nên xem cùng lúc nhiều dấu hiệu thay vì tin hẳn vào một cái.\n\n## Nhìn vân gỗ\n\nTrầm là phần gỗ đã tích tinh dầu, nên vân thường có chỗ sẫm chỗ sáng xen nhau, không đều tăm tắp. Hạt vòng đều màu hoàn toàn và bóng như phủ sơn thì nhiều khả năng đã qua xử lý bề mặt.\n\n## Ngửi khi chưa đốt\n\nTrầm thường có mùi gỗ nhẹ, phải đưa sát mũi mới thấy rõ. Vừa mở hộp đã thơm nồng cả phòng thì mùi đó dễ đến từ hương liệu thêm vào.\n\n## Ngửi khi đốt\n\nQuan trọng nhất là bạn thấy dễ chịu. Nếu khói làm bạn hắc, cay mắt hay nhức đầu, hãy dừng lại, mở cửa cho thoáng, rồi hỏi lại người bán về thành phần.\n\n## Hỏi người bán\n\n- Đây là trầm tự nhiên hay trầm cấy, có trộn thêm gì không.\n- Hàng có nguồn gốc từ đâu, có giấy tờ gì đi kèm.\n- Nếu không đúng mô tả thì đổi trả thế nào.\n\nNgười bán đàng hoàng sẽ trả lời rõ ràng, hoặc nói thật là chưa có thông tin. Bạn cứ hỏi, đừng ngại.\n\n## Ở An Chi\n\nMỗi sản phẩm của shop chỉ ghi những gì shop biết chắc: số lượng, quy cách, và xuất xứ khi có căn cứ. Thông tin nào chưa xác minh được, shop để trống chứ không đoán. Có gì thắc mắc, bạn nhắn shop ở khung chat nhé.",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "Năm dấu hiệu tự kiểm tra trầm hương thật ở nhà: vân gỗ, mùi khi chưa đốt và khi đốt, màu khói, tro. Kèm những điều nên hỏi người bán trước khi mua.",
+      "metaDescription": "Mẹo tự nhận biết trầm hương ở nhà: nhìn vân gỗ, ngửi khi chưa đốt và khi đốt, cùng những câu nên hỏi người bán về loại trầm, nguồn gốc và đổi trả.",
       "noindex": false,
       "featured": false,
       "category": "kien-thuc-tram-huong",
@@ -187,11 +315,11 @@
     {
       "title": "Trầm tự nhiên và trầm cấy khác nhau thế nào",
       "slug": "tram-tu-nhien-va-tram-cay",
-      "excerpt": "Hai cách tạo trầm, khác biệt về mùi, giá và cách người bán nên ghi trên sản phẩm.",
-      "content": "Trầm hương hình thành khi cây dó bầu bị tổn thương và tiết ra tinh dầu để tự bảo vệ. Tuỳ cách tổn thương xảy ra, người ta chia thành trầm tự nhiên và trầm cấy.\n\n## Trầm tự nhiên\n\nTrầm tự nhiên hình thành trong rừng, do cây bị gãy, sét đánh hoặc côn trùng. Quá trình tích dầu kéo dài nhiều năm, nên trầm tự nhiên hiếm và giá cao.\n\n## Trầm cấy\n\nTrầm cấy được tạo bằng cách khoan và đưa chế phẩm vào thân cây trồng để kích thích tiết dầu. Thời gian thu hoạch ngắn hơn, nguồn cung ổn định hơn và giá dễ tiếp cận hơn.\n\n## Khác biệt khi dùng\n\n- Mùi trầm tự nhiên thường sâu và nhiều tầng hơn.\n- Trầm cấy có mùi nhẹ và đơn giản hơn, vẫn phù hợp để xông và làm nhang hằng ngày.\n\n## Người bán nên ghi gì\n\nMỗi sản phẩm nên ghi rõ loại trầm, xuất xứ và có phụ gia hay không. Khi người bán không có căn cứ, thông tin đó nên để trống thay vì phỏng đoán.",
+      "excerpt": "Hai chữ hay gặp khi đọc mô tả trầm hương. Hiểu sơ qua để chọn đúng món hợp với mình.",
+      "content": "Đọc mô tả trầm hương, bạn sẽ hay gặp hai chữ \"tự nhiên\" và \"cấy\". Hiểu sơ qua hai loại này giúp bạn đọc thông tin sản phẩm dễ hơn và chọn đúng món mình cần.\n\n## Trầm hình thành thế nào\n\nTrầm là phần gỗ của cây dó bầu đã tích tinh dầu. Khi bị tổn thương, cây tiết dầu để tự bảo vệ, và phần gỗ quanh vết thương dần sẫm màu, có mùi thơm.\n\n## Trầm tự nhiên\n\nCây bị tổn thương do tự nhiên, như gãy cành, sét đánh hay côn trùng. Quá trình tích dầu kéo dài và khó đoán, nên trầm tự nhiên hiếm và giá cao.\n\n## Trầm cấy\n\nNgười trồng chủ động tạo vết thương trên thân cây dó để cây tiết dầu. Thời gian ngắn hơn, nguồn hàng đều hơn, giá cũng dễ chịu hơn. Trầm cấy vẫn là trầm thật, dùng để xông phòng hay làm nhang hằng ngày đều ổn.\n\n## Vậy nên chọn loại nào\n\nNếu bạn dùng trầm cho những buổi tối thư giãn, góc làm việc hay thắp hằng ngày, trầm cấy là lựa chọn vừa túi tiền. Trầm tự nhiên hợp với người đã quen mùi trầm và muốn sưu tầm.\n\nDù chọn loại nào, điều quan trọng là người bán ghi rõ đó là loại gì. An Chi chỉ ghi loại trầm khi có căn cứ từ nhà cung cấp, chưa chắc thì để trống.",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "So sánh trầm tự nhiên và trầm cấy: cách hình thành, khác biệt về mùi, giá và thời gian tích dầu. Cách đọc thông tin loại trầm ghi trên sản phẩm.",
+      "metaDescription": "Trầm tự nhiên và trầm cấy khác nhau thế nào: cách trầm hình thành, vì sao giá chênh nhau, nên chọn loại nào cho xông phòng, thắp hằng ngày hay sưu tầm.",
       "noindex": false,
       "featured": false,
       "category": "kien-thuc-tram-huong",
@@ -200,11 +328,11 @@
     {
       "title": "Cách đốt nụ trầm đúng cách",
       "slug": "cach-dot-nu-tram",
-      "excerpt": "Chuẩn bị lư, châm lửa, thổi tắt và những lưu ý để nụ cháy đều, ít khói.",
-      "content": "Nụ trầm dễ dùng nhưng đốt sai cách sẽ khiến nụ tắt giữa chừng hoặc khói nhiều. Dưới đây là các bước cơ bản.\n\n## Chuẩn bị\n\n- Lư xông gốm hoặc đĩa chịu nhiệt.\n- Một lớp cát hoặc tro mỏng lót đáy lư.\n- Bật lửa hoặc nến.\n\n## Các bước\n\n### Châm lửa\n\nCầm phần đáy nụ, hơ đỉnh nụ trên lửa khoảng 5 giây đến khi bắt lửa.\n\n### Thổi tắt\n\nĐể lửa cháy vài giây rồi thổi tắt. Đầu nụ đỏ âm ỉ và bắt đầu toả khói là được.\n\n### Đặt vào lư\n\nĐặt nụ đứng trên lớp cát, đậy nắp nếu lư có nắp đục lỗ.\n\n## Dùng với thác khói\n\nChỉ nụ có lỗ ở đáy mới tạo được dòng khói chảy xuống. Đặt thác khói nơi kín gió để khói chảy đều.\n\n## Lưu ý an toàn\n\nKhông đặt lư gần rèm, giấy hoặc nơi trẻ nhỏ với tới. Đợi tro nguội hẳn rồi mới đổ.",
+      "excerpt": "Chỉ cần một chiếc lư nhỏ và vài phút: châm lửa, thổi tắt, đặt vào lư là xong.",
+      "content": "Đốt nụ trầm dễ hơn bạn nghĩ, chỉ cần vài phút và một chiếc lư nhỏ. Làm đúng mấy bước dưới đây là nụ cháy đều, khói lên nhẹ nhàng.\n\n## Bạn cần gì\n\n- Một chiếc lư gốm hoặc đĩa chịu nhiệt.\n- Một lớp cát mỏng lót đáy lư, nếu có.\n- Bật lửa hoặc nến.\n\n## Ba bước\n\n### Châm lửa\n\nCầm phần đáy nụ, hơ đầu nhọn trên lửa vài giây đến khi bén.\n\n### Thổi tắt\n\nĐể lửa cháy một chút rồi thổi nhẹ. Đầu nụ đỏ âm ỉ và có làn khói mỏng bay lên là được.\n\n### Đặt vào lư\n\nĐặt nụ đứng vững trên lư. Lư có nắp đục lỗ thì đậy lại để khói toả đều.\n\n## Nếu nụ tắt giữa chừng\n\nThường là do lần đầu lửa chưa bén đủ. Bạn châm lại, đợi lửa bén lâu hơn một chút rồi mới thổi. Cất nụ trong hộp kín cũng giúp nụ không bị ẩm, dễ cháy hơn.\n\n## Cho an toàn\n\nĐặt lư xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Mở hé cửa cho phòng thoáng. Đợi tro nguội hẳn rồi mới đổ.\n\nMuốn thử thì hộp nụ trầm hương 30 nụ của An Chi là điểm bắt đầu dễ nhất.",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "Hướng dẫn đốt nụ trầm từng bước: chuẩn bị lư có lót cát, châm lửa ở đỉnh, thổi tắt để nụ cháy âm ỉ, cách dùng với thác khói và lưu ý an toàn.",
+      "metaDescription": "Hướng dẫn đốt nụ trầm cho người mới: chuẩn bị lư, châm lửa, thổi tắt để nụ cháy âm ỉ, xử lý khi nụ tắt giữa chừng và vài lưu ý an toàn.",
       "noindex": false,
       "featured": false,
       "category": "huong-dan-su-dung",
@@ -213,11 +341,11 @@
     {
       "title": "Bảo quản vòng tay trầm hương để giữ mùi lâu",
       "slug": "bao-quan-vong-tay-tram-huong",
-      "excerpt": "Những việc nên và không nên làm để vòng trầm giữ mùi và độ bền.",
-      "content": "Vòng trầm là gỗ tự nhiên nên cần bảo quản đúng để giữ mùi và tránh nứt hạt.\n\n## Nên làm\n\n- Lau vòng bằng khăn mềm khô sau khi đeo cả ngày.\n- Cất vòng trong túi vải hoặc hộp gỗ khi không đeo.\n- Thay dây chun sau khoảng 6–12 tháng, sớm hơn nếu thấy dây giãn.\n\n## Không nên làm\n\n- Đeo vòng khi tắm, bơi hoặc rửa bát.\n- Xịt nước hoa, kem dưỡng trực tiếp lên vòng.\n- Phơi vòng dưới nắng gắt hoặc để gần nguồn nhiệt.\n\n## Khi vòng nhạt mùi\n\nMùi nhạt dần theo thời gian là đặc tính của gỗ. Bạn có thể cất vòng trong hộp kín vài ngày, mùi sẽ đậm hơn khi lấy ra.",
+      "excerpt": "Chăm một chút thôi là vòng trầm đeo được lâu mà mùi vẫn dễ chịu.",
+      "content": "Vòng trầm là gỗ tự nhiên, nên chỉ cần chăm một chút là vòng đeo được lâu mà mùi vẫn dễ chịu.\n\n## Nên làm\n\n- Lau vòng bằng khăn mềm, khô sau những ngày đeo nhiều.\n- Cất vòng trong túi vải hoặc hộp nhỏ khi không đeo.\n- Để ý dây: thấy dây giãn hay sờn thì thay dây mới, đừng đợi tới lúc đứt.\n\n## Nên tránh\n\n- Đeo vòng khi tắm, đi bơi hay rửa bát.\n- Xịt nước hoa, thoa kem dưỡng trực tiếp lên hạt.\n- Để vòng dưới nắng gắt hoặc gần chỗ nóng.\n\n## Khi vòng nhạt mùi\n\nMùi trầm nhạt dần theo thời gian là chuyện bình thường của gỗ. Bạn thử cất vòng trong hộp kín vài ngày, lúc lấy ra sẽ thấy mùi rõ hơn. Đeo thường xuyên, hơi ấm của da cũng làm hương trầm toả nhẹ.",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "Cách bảo quản vòng tay trầm hương: tránh nước, nước hoa và hoá chất, lau bằng khăn khô, cất trong túi vải, thay dây chun định kỳ để vòng bền lâu.",
+      "metaDescription": "Cách bảo quản vòng tay trầm hương: lau bằng khăn khô, cất trong túi vải, tránh nước, nước hoa và nắng gắt, thay dây khi thấy giãn, giữ mùi khi vòng nhạt hương.",
       "noindex": false,
       "featured": false,
       "category": "huong-dan-su-dung",
@@ -226,11 +354,11 @@
     {
       "title": "Chuẩn bị nhang trầm cho rằm tháng Giêng",
       "slug": "chuan-bi-nhang-tram-ram-thang-gieng",
-      "excerpt": "Gợi ý chọn loại nhang, lượng cần dùng và thời điểm nên mua trước dịp rằm.",
-      "content": "Rằm tháng Giêng là dịp nhiều gia đình thắp hương nhiều nhất trong năm. Chuẩn bị sớm giúp bạn chọn được loại nhang phù hợp và tránh giao hàng trễ.\n\n## Chọn loại nhang\n\n- Nhang có tăm dài 30cm hợp bàn thờ gia tiên và lư hương lớn.\n- Nhang không tăm ít khói, hợp nhà chung cư hoặc phòng kín.\n- Nhang vòng hợp khi cần giữ hương nhiều giờ, luôn đặt đế chống cháy.\n\n## Ước lượng số lượng\n\nMột bó 500g có khoảng 350 cây. Gia đình thắp 3 cây mỗi lần, ngày hai lần, dùng một bó được khoảng hai tháng.\n\n## Nên mua trước bao lâu\n\nThời gian giao thường 2–4 ngày làm việc, dịp lễ có thể lâu hơn. Bạn nên đặt trước ít nhất một tuần.",
+      "excerpt": "Chọn loại nhang, ước lượng số lượng và đặt sớm một chút để không phải vội vào phút chót.",
+      "content": "Rằm tháng Giêng là dịp nhiều nhà thắp hương nhất năm. Chuẩn bị sớm một chút để không phải chạy đi mua vào phút chót.\n\n## Chọn loại nhang\n\n- Nhang có tăm: dễ cắm, hợp lư hương lớn trên bàn thờ.\n- Nhang không tăm: cháy hết, ít tàn, hợp căn hộ hay phòng kín.\n\nDù chọn loại nào, hãy xem thành phần trên hộp. Nhang trầm nên ghi rõ làm từ bột trầm và có thêm gì khác hay không.\n\n## Cần bao nhiêu\n\nBạn đếm thử nhà mình thắp mấy nén mỗi lần, mấy lần mỗi ngày rồi nhân lên là ra. Ví dụ thắp 3 nén mỗi tối thì một hộp 100 nén dùng được khoảng một tháng.\n\n## Đặt trước bao lâu\n\nDịp lễ đơn vị vận chuyển thường đông đơn, hàng có thể về chậm hơn ngày thường. Bạn nên đặt trước ít nhất một tuần cho chắc.\n\nNhang trầm hương cao cấp của An Chi đóng hộp 100 nén, bạn xem ở mục Nhang trầm hương nhé.",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "Gợi ý chuẩn bị nhang trầm cho rằm tháng Giêng: chọn nhang có tăm hay không tăm, ước lượng số lượng cần dùng và nên mua trước bao lâu để kịp giao.",
+      "metaDescription": "Chuẩn bị nhang trầm cho rằm tháng Giêng: chọn nhang có tăm hay không tăm, đọc thành phần, cách ước lượng số nén cần dùng và nên đặt trước bao lâu.",
       "noindex": false,
       "featured": false,
       "category": "van-hoa-va-dip-le",
@@ -239,11 +367,11 @@
     {
       "title": "Xông trầm ở góc làm việc cho người mới bắt đầu",
       "slug": "xong-tram-o-goc-lam-viec",
-      "excerpt": "Chọn nụ hay nhang không tăm, đặt lư ở đâu và xông bao lâu để phòng thơm mà không ngột.",
-      "content": "## Chọn loại trầm\n\nNụ trầm cho khói rõ và mùi lan nhanh, mỗi nụ cháy 15–20 phút. Nhang không tăm khói mỏng hơn, hợp phòng nhỏ và người nhạy với khói.\n\nNếu chưa biết mình hợp mùi nào, hãy bắt đầu bằng hộp nhỏ rồi mới mua hộp lớn.\n\n## Đặt lư ở đâu\n\nĐặt lư trên mặt phẳng không bắt lửa, cách xa giấy tờ, rèm và quạt thổi thẳng. Lư 7cm là đủ cho bàn làm việc.\n\n## Xông bao lâu\n\nPhòng 10–15m² chỉ cần một nụ hoặc một que nhang. Mở hé cửa để không khí lưu thông, tránh xông liên tục nhiều giờ trong phòng kín.\n\n## Sau khi xông\n\nĐể tro nguội hẳn rồi mới đổ. Cất nụ và nhang trong hộp kín, tránh ẩm để giữ mùi.",
+      "excerpt": "Một nụ trầm nhỏ trên bàn làm việc đủ làm buổi chiều dịu đi. Vài mẹo để bắt đầu mà không thấy ngột.",
+      "content": "Một nụ trầm nhỏ trên bàn làm việc đủ làm buổi chiều dịu đi. Đây là vài điều để bạn bắt đầu mà không thấy ngột.\n\n## Chọn nụ hay nhang\n\nNụ trầm cho khói rõ và hương lan nhanh, hợp khi bạn muốn cả góc phòng thơm. Nhang thì khói mảnh hơn, hợp phòng nhỏ hoặc người nhạy với khói. Chưa biết mình hợp loại nào, bạn cứ bắt đầu với một hộp nụ rồi thử dần.\n\n## Đặt lư ở đâu\n\nĐặt lư trên mặt phẳng không bắt lửa, xa giấy tờ, rèm và quạt thổi thẳng. Một chiếc lư nhỏ vừa lòng bàn tay là đủ cho bàn làm việc.\n\n## Xông bao lâu\n\nPhòng nhỏ chỉ cần một nụ hoặc một nén. Mở hé cửa cho không khí lưu thông, đừng xông liên tục nhiều giờ trong phòng kín.\n\n## Vài thói quen nhỏ\n\n- Đốt một nụ trước khi bắt đầu việc cần tập trung.\n- Thắp một nén lúc dọn bàn cuối ngày, như một cách khép lại giờ làm.\n- Cất nụ, nhang trong hộp kín để giữ mùi.\n\nĐể tro nguội hẳn rồi mới đổ nhé.",
       "authorName": "An Chi Trầm Hương",
       "status": "PUBLISHED",
-      "metaDescription": "Hướng dẫn xông trầm ở bàn làm việc và phòng ngủ cho người mới: chọn nụ trầm hay nhang không tăm, cỡ lư, thời gian xông và cách giữ phòng thoáng.",
+      "metaDescription": "Xông trầm ở bàn làm việc và phòng ngủ cho người mới: chọn nụ trầm hay nhang, đặt lư ở đâu, xông bao lâu để phòng thơm mà vẫn thoáng.",
       "noindex": false,
       "featured": false,
       "category": "huong-dan-su-dung",
@@ -252,11 +380,11 @@
     {
       "title": "Chọn nhang trầm cho bàn thờ gia đình",
       "slug": "chon-nhang-tram-cho-ban-tho",
-      "excerpt": "Đọc thành phần trên bao bì, chọn độ dài nhang theo lư và nhận biết nhang có phụ gia.",
-      "content": "## Đọc thành phần\n\nBao bì nên ghi rõ nhang làm từ bột trầm, có keo kết dính gì và có thêm hương liệu hay không. Nhang không ghi thành phần thì bạn nên hỏi người bán trước khi mua.\n\n## Có tăm hay không tăm\n\nNhang có tăm 30cm dễ cắm, hợp lư hương lớn trên bàn thờ. Nhang không tăm cháy hết, ít tàn, hợp bàn thờ trong phòng kín hoặc căn hộ.\n\n## Nhận biết nhang có hương liệu\n\nNhang có hương liệu thường thơm gắt ngay khi chưa đốt và mùi giống nhau giữa các lần mua. Nhang từ bột trầm có mùi gỗ nhẹ khi chưa đốt, mùi thay đổi theo từng mẻ gỗ.\n\n## Bảo quản\n\nĐể nhang nơi khô ráo, tránh ánh nắng trực tiếp. Bó nhang đã mở nên cho vào túi kín.",
+      "excerpt": "Nhang trên bàn thờ được thắp mỗi ngày, chọn kỹ một lần là yên tâm lâu dài.",
+      "content": "Nhang trên bàn thờ được thắp mỗi ngày, nên chọn kỹ một lần là yên tâm lâu dài.\n\n## Đọc thành phần\n\nHộp nhang nên ghi rõ làm từ bột trầm, dùng keo kết dính gì và có thêm hương liệu hay không. Không thấy ghi thì bạn hỏi người bán trước khi mua.\n\n## Có tăm hay không tăm\n\nNhang có tăm dễ cắm, hợp lư lớn. Nhang không tăm cháy hết, ít tàn, hợp bàn thờ trong căn hộ, phòng kín.\n\n## Nhận ra nhang có hương liệu\n\nNhang tẩm hương liệu thường thơm nồng ngay cả khi chưa đốt, và lần nào mua mùi cũng y hệt nhau. Nhang từ bột trầm có mùi gỗ nhẹ khi chưa đốt, mỗi mẻ có thể khác nhau một chút vì gỗ mỗi đợt mỗi khác.\n\n## Bảo quản\n\nĐể nhang nơi khô ráo, tránh nắng trực tiếp. Hộp đã mở thì đậy kín hoặc cho vào túi zip để nhang không bị ẩm.",
       "authorName": "An Chi Trầm Hương",
       "status": "PUBLISHED",
-      "metaDescription": "Cách chọn nhang trầm cho bàn thờ gia đình: đọc thành phần, chọn nhang có tăm hay không tăm theo cỡ lư, nhận biết nhang có hương liệu và cách bảo quản.",
+      "metaDescription": "Cách chọn nhang trầm cho bàn thờ gia đình: đọc thành phần, chọn nhang có tăm hay không tăm, nhận ra nhang tẩm hương liệu và bảo quản để nhang không ẩm.",
       "noindex": false,
       "featured": false,
       "category": "van-hoa-va-dip-le",
@@ -397,5 +525,76 @@
       "metaDescription": "Cách làm cộng tác viên trầm hương An Chi: hoa hồng, cách ghi nhận đơn và thời gian thanh toán.",
       "content": "## Cách làm\n\n- Đăng ký với shop để nhận mã giới thiệu.\n- Khách đặt hàng ghi mã của bạn ở phần ghi chú, hoặc bạn gửi thông tin khách cho shop đặt hộ.\n\n## Hoa hồng\n\n- [phần trăm] trên tiền hàng của đơn đã giao thành công, không tính phí giao.\n- Đơn bị huỷ hoặc trả hàng không tính hoa hồng.\n\n## Thanh toán hoa hồng\n\n- Shop đối soát và chuyển khoản vào ngày [ngày] hằng tháng.\n\n## Lưu ý khi giới thiệu\n\n- Dùng ảnh và thông tin trên website, không nói quá công dụng của trầm hương."
     }
-  ]
+  ],
+  "beadLinks": [
+    {
+      "bead": "tram-toc-10mm",
+      "material": "Hạt trầm 10li35k"
+    },
+    {
+      "bead": "tram-toc-6mm",
+      "material": "Hạt trầm 6li10k"
+    },
+    {
+      "bead": "tram-toc-8mm",
+      "material": "Hạt trầm 8li23k"
+    }
+  ],
+  "settingsPatch": {
+    "store": {
+      "launchAt": null
+    },
+    "home": {
+      "banner": {
+        "eyebrow": "Trầm hương An Chi",
+        "title": "Chậm lại một chút, thơm dịu cả căn phòng",
+        "text": "Nụ trầm, nhang trầm và vòng tay trầm hương cho những buổi tối ở nhà, góc làm việc và bàn thờ ấm cúng.",
+        "imageId": "cmw9i7b7y0000lxg00aq79qbi",
+        "imageAlt": "",
+        "primary": {
+          "href": "/san-pham",
+          "label": "Xem sản phẩm"
+        },
+        "secondary": {
+          "href": "/gioi-thieu",
+          "label": "Về An Chi"
+        }
+      },
+      "slides": [
+        {
+          "eyebrow": "Mới chơi trầm?",
+          "title": "Bắt đầu với một hộp nụ",
+          "text": "Mỗi tối một nụ, khói lên nhẹ nhàng, hương trầm ấm và dịu. Hộp 30 nụ là đủ để bạn làm quen cả tháng.",
+          "imageId": null,
+          "imageAlt": "",
+          "cta": {
+            "href": "/bai-viet/cach-dot-nu-tram",
+            "label": "Cách đốt nụ trầm"
+          }
+        },
+        {
+          "eyebrow": "Chọn theo cách dùng",
+          "title": "Nụ, nhang hay vòng tay",
+          "text": "Nụ trầm cho góc thư giãn, nhang trầm cho bàn thờ và những ngày rằm, vòng tay để mang hương trầm theo bên mình.",
+          "imageId": null,
+          "imageAlt": "",
+          "cta": {
+            "href": "/san-pham",
+            "label": "Xem sản phẩm"
+          }
+        },
+        {
+          "eyebrow": "Của riêng bạn",
+          "title": "Tự phối một chiếc vòng",
+          "text": "Chọn hạt, thêm charm, chỉnh cho vừa cổ tay rồi xem giá ngay trên màn hình.",
+          "imageId": null,
+          "imageAlt": "",
+          "cta": {
+            "href": "/thiet-ke-vong-tay",
+            "label": "Thiết kế vòng tay"
+          }
+        }
+      ]
+    }
+  }
 }

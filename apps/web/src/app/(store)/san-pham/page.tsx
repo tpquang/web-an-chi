@@ -26,7 +26,7 @@ export default async function ProductsPage({ searchParams }: Props) {
     <PageFrame>
       <PageHeader
         title="Sản phẩm trầm hương"
-        desc="Vòng tay, nhang, nụ trầm, trầm miếng và phụ kiện xông trầm."
+        desc="Nụ trầm, nhang trầm và vòng tay trầm hương, chọn món hợp với khoảnh khắc của bạn."
         crumbs={[
           { name: "Trang chủ", href: "/" },
           { name: "Sản phẩm", href: productsHref },
@@ -48,7 +48,7 @@ export default async function ProductsPage({ searchParams }: Props) {
       </nav>
       <LaunchStrip>Bạn có thể xem trước sản phẩm và giá. Nút thêm vào giỏ sẽ mở vào ngày này.</LaunchStrip>
       {products.data.length === 0 ? (
-        <EmptyState title="Shop đang cập nhật sản phẩm." desc="Bạn quay lại sau ít ngày, hoặc đọc các bài hướng dẫn chọn trầm trong lúc chờ." />
+        <EmptyState title="Shop đang lên kệ sản phẩm mới." desc="Bạn ghé lại sau ít hôm nhé, trong lúc chờ có thể đọc vài bài về trầm cho vui." />
       ) : (
         <ProductGrid products={products.data} priorityCount={4} />
       )}

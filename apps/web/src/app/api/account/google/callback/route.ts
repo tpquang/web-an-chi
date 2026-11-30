@@ -18,11 +18,12 @@ export async function GET(request: Request) {
   // Khách bấm huỷ ở màn Google: quay lại trang đăng nhập, không báo lỗi
   if (url.searchParams.get("error") === "access_denied") return seeOther(loginHref);
   if (!flow || !code || url.searchParams.get("state") !== flow.state) return back("google-het-han");
+  if (!flow.consent) return back("google-dong-y");
 
   let res: Response;
   try {
     res = await forward("/account/google", {
-      body: { code, codeVerifier: flow.verifier, redirectUri: googleRedirectUri() },
+      body: { code, codeVerifier: flow.verifier, redirectUri: googleRedirectUri(), acceptPrivacy: flow.consent },
       token: await sessionToken(),
       clientIp: clientIpOf(request),
     });

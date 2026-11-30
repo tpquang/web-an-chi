@@ -71,7 +71,7 @@ export default async function HomePage() {
 
         {/* Tạm ẩn tới ngày mở bán: trang sản phẩm đang chuyển về /countdown */}
         {!isPreLaunch(launchAtOf(store)) && featured.data.length > 0 && (
-          <Section eyebrow="Sản phẩm nổi bật" title="Gợi ý từ An Chi" id="noi-bat" action={seeAll(productsHref, "Xem tất cả sản phẩm")}>
+          <Section eyebrow="Sản phẩm nổi bật" title="Shop gợi ý cho bạn" id="noi-bat" action={seeAll(productsHref, "Xem tất cả sản phẩm")}>
             <ProductGrid products={featured.data} />
           </Section>
         )}
@@ -79,7 +79,7 @@ export default async function HomePage() {
         {home.slides.length > 0 && <IntroSlider slides={home.slides} label="Giới thiệu trầm hương" />}
 
         {posts.data.length > 0 && (
-          <Section eyebrow="Bài viết nổi bật" title="Hiểu về trầm hương" id="bai-viet" action={seeAll(postsHref, "Xem tất cả bài viết")}>
+          <Section eyebrow="Bài viết nổi bật" title="Chuyện nhỏ về trầm" id="bai-viet" action={seeAll(postsHref, "Xem tất cả bài viết")}>
             <PostGrid posts={posts.data} />
           </Section>
         )}

@@ -94,12 +94,12 @@ export default async function ProductPage({ params }: Props) {
           url,
           price: product.priceVnd,
           priceCurrency: "VND",
-          // Trước ngày mở bán chưa nhận đơn nên không khai InStock
+          // Trước ngày mở bán chưa nhận đơn nên không khai InStock. Hết hàng vẫn đặt được (shop đóng gói theo đơn) nên là BackOrder
           availability: preLaunch
             ? "https://schema.org/PreOrder"
             : product.stock > 0
               ? "https://schema.org/InStock"
-              : "https://schema.org/OutOfStock",
+              : "https://schema.org/BackOrder",
           ...(preLaunch ? { availabilityStarts: launchIso(launchAt) } : {}),
           seller: { "@type": "Organization", name: site.name },
           shippingDetails: {
@@ -176,17 +176,24 @@ export default async function ProductPage({ params }: Props) {
             </div>
             <div className="flex flex-wrap items-center gap-3">
               <Price value={product.priceVnd} compareAt={product.compareAtPriceVnd} size="page" />
-              <SalesGate waiting={<LaunchTag />}>
-                {product.stock > 0 ? <Tag tone="ok">Còn {product.stock} sản phẩm</Tag> : <Tag>Hết hàng</Tag>}
-              </SalesGate>
+              {/* Không có nhãn hết hàng: kho 0 vẫn đặt được, đơn thành đơn chờ chuẩn bị */}
+              <SalesGate waiting={<LaunchTag />}>{product.stock > 0 && <Tag tone="ok">Còn hàng</Tag>}</SalesGate>
             </div>
-            <SalesGate waiting={<ProductLaunchPanel>{store.preorderEnabled !== false && <AddToCart slug={product.slug} stock={product.stock} preorder />}</ProductLaunchPanel>}>
-              <AddToCart slug={product.slug} stock={product.stock} />
+            <SalesGate waiting={<ProductLaunchPanel>{store.preorderEnabled !== false && <AddToCart slug={product.slug} />}</ProductLaunchPanel>}>
+              <AddToCart slug={product.slug} />
             </SalesGate>
-            <p className="text-sm text-ink-2">
-              Phí giao {formatVnd(flatFeeVnd)}
-              {freeFromVnd ? `, miễn phí cho đơn từ ${formatVnd(freeFromVnd)}` : ""}. Giao trong {eta}.
-            </p>
+            {/* Phí giao 0 thường là shop chưa điền ở CMS, không ghi là miễn phí */}
+            {(flatFeeVnd > 0 || eta) && (
+              <p className="text-sm text-ink-2">
+                {[
+                  flatFeeVnd > 0 && `Phí giao ${formatVnd(flatFeeVnd)}${freeFromVnd ? `, miễn phí cho đơn từ ${formatVnd(freeFromVnd)}` : ""}`,
+                  eta && `Giao trong ${eta}`,
+                ]
+                  .filter(Boolean)
+                  .join(". ")}
+                .
+              </p>
+            )}
             <div className="border-t border-line pt-5">
               <p className="mb-2 text-sm text-ink-2">Bạn quen mua trên sàn? Sản phẩm này cũng có tại:</p>
               <MarketplaceLinks shopeeUrl={product.shopeeUrl} tiktokUrl={product.tiktokUrl} medium="san-pham" content={product.slug} />

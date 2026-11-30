@@ -73,8 +73,12 @@ export default async function PrivacyPage() {
         <Section title="Đồng ý và rút lại đồng ý" id="dong-y">
           <Bullets>
             <li>
-              Bạn đồng ý bằng cách tự đánh dấu ô đồng ý khi tạo tài khoản hoặc khi đặt hàng, hoặc bấm Tiếp tục với Google ngay cạnh câu thông báo. Shop không đánh
-              dấu sẵn. Shop lưu thời điểm đồng ý, cách đồng ý và phiên bản chính sách bạn đã đồng ý để làm bằng chứng.
+              Bạn đồng ý bằng cách tự tích ô &quot;Tôi đã đọc và đồng ý với Chính sách mua hàng và Chính sách bảo mật&quot; ở lần đầu trong các bước: đăng nhập,
+              tạo tài khoản, tiếp tục với Google (phải tích ô trước khi bấm nút), thêm sản phẩm vào giỏ, đặt hàng. Shop không tích sẵn thay bạn.
+            </li>
+            <li>
+              Với tài khoản, shop lưu thời điểm đồng ý, bước bạn đồng ý (tạo tài khoản, đăng nhập, Google, đặt hàng) và phiên bản chính sách để làm bằng chứng.
+              Đồng ý ở bước thêm vào giỏ khi chưa đăng nhập chỉ ghi trên trình duyệt của bạn, vì lúc đó shop chưa nhận thông tin nào của bạn.
             </li>
             <li>Shop chỉ dùng thông tin cho mục đích đã nói ở trên. Muốn dùng cho mục đích khác, shop sẽ hỏi bạn riêng.</li>
             <li>
@@ -162,7 +166,7 @@ export default async function PrivacyPage() {
         <Section title="Thay đổi chính sách" id="thay-doi">
           <p>
             Khi sửa chính sách này, shop đăng bản mới tại đây kèm ngày hiệu lực. Thay đổi về loại dữ liệu thu hoặc mục đích sử dụng thì shop hỏi lại sự đồng ý
-            của bạn ở lần đặt hàng tiếp theo.
+            của bạn ở lần đăng nhập hoặc đặt hàng tiếp theo.
           </p>
         </Section>
 
@@ -174,7 +178,7 @@ export default async function PrivacyPage() {
           <p className="mt-3">
             Xem thêm{" "}
             <Link href={policyHref} className={link}>
-              chính sách giao hàng, đổi trả và thanh toán
+              Chính sách mua hàng
             </Link>
             .
           </p>

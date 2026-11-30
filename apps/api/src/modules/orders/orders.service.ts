@@ -153,9 +153,12 @@ export async function quoteCart(items: CartItems) {
     };
   });
 
-  // Trước giờ mở bán (CMS > Thông tin cửa hàng) đơn là đơn đặt chờ, nếu shop bật nhận đặt chờ
+  // Trước giờ mở bán (CMS > Thông tin cửa hàng) đơn là đơn đặt chờ, nếu shop bật nhận đặt chờ.
+  // Sau giờ mở bán, giỏ có món hết hoặc thiếu hàng vẫn đặt được: cả đơn thành đơn chờ chuẩn bị (PREORDER),
+  // chưa trừ kho, shop đóng gói xong rồi chuyển trạng thái thì mới trừ (yêu cầu chủ shop 11/2026)
   const preLaunch = isPreLaunch(store);
-  const preorder = preLaunch && preorderOn(store);
+  const backorder = !preLaunch && lines.some((line) => line.problem !== null && STOCK_PROBLEMS.has(line.problem));
+  const preorder = (preLaunch && preorderOn(store)) || backorder;
   const priced = preorder
     ? lines.map((line) =>
         line.problem && STOCK_PROBLEMS.has(line.problem) && line.product
@@ -168,12 +171,15 @@ export async function quoteCart(items: CartItems) {
   const deposit = depositFor(store, {
     subtotalVnd,
     preorder,
+    backorder,
     custom: priced.some((line) => line.design),
     marked: wanted.some((item) => !item.design && bySlug.get(item.slug)?.requiresDeposit),
   });
   return {
     lines: priced,
     preorder,
+    // Đơn chờ chuẩn bị vì có món hết hàng (sau ngày mở bán). preorder cũng là true
+    backorder,
     // Trước ngày mở bán mà shop tắt đặt chờ thì không nhận đơn
     preorderClosed: preLaunch && !preorder,
     // Cách thanh toán khách chọn được. Có deposit thì trả khi nhận hàng phải chuyển khoản cọc trước số này
@@ -241,7 +247,8 @@ export async function placeOrder(input: z.infer<typeof checkoutInput>, accountId
   try {
     const order = await prisma.$transaction(async (tx) => {
       const stockItems = orderStockItems(quote.lines);
-      const [needs, costs] = await Promise.all([stockNeeds(tx, stockItems), unitCosts(tx, stockItems)]);
+      // Đơn chờ chưa trừ kho nên không bắt hạt phải gắn nguyên liệu
+      const [needs, costs] = await Promise.all([stockNeeds(tx, stockItems, { skipUnlinked: quote.preorder }), unitCosts(tx, stockItems)]);
 
       // Đã đăng nhập: gắn đơn vào tài khoản, người nhận có thể là người khác nên không dò theo số điện thoại
       const account = accountId ? await tx.customer.findUnique({ where: { id: accountId } }) : null;
