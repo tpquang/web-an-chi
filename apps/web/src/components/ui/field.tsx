@@ -1,4 +1,4 @@
-import { cloneElement, forwardRef, useId, type InputHTMLAttributes, type ReactElement, type ReactNode, type TextareaHTMLAttributes } from "react";
+import { cloneElement, forwardRef, useId, type ComponentPropsWithRef, type InputHTMLAttributes, type ReactElement, type ReactNode, type TextareaHTMLAttributes } from "react";
 
 type FieldProps = {
   label: string;
@@ -60,7 +60,8 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaHTMLAttributes<H
   return <textarea ref={ref} className={`${control} min-h-24 py-2.5 ${className}`} {...props} />;
 });
 
-type CheckboxProps = InputHTMLAttributes<HTMLInputElement> & { label: ReactNode };
+// React 19: ref là prop thường nên đi theo {...props} xuống ô checkbox
+type CheckboxProps = ComponentPropsWithRef<"input"> & { label: ReactNode };
 
 export function Checkbox({ label, className = "", ...props }: CheckboxProps) {
   return (

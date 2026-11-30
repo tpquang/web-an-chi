@@ -5,6 +5,7 @@ import { customerIdFrom, issueToken, requireCustomer } from "../../lib/auth.js";
 import { clientIp } from "../../lib/client-ip.js";
 import { exchangeGoogleCode, googleEnabled } from "../../lib/google.js";
 import { hashPassword, verifyPassword } from "../../lib/password.js";
+import { hasCurrentConsent, privacyConsent } from "../../lib/privacy.js";
 import { prisma } from "../../lib/prisma.js";
 import { failureLimiter } from "../../lib/rate-limit.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -27,6 +28,8 @@ const registerInput = z.object({
   password: passwordField,
   // Số đã từng đặt hàng: cần một mã đơn của số đó để chứng minh là chủ số, tránh người khác xem lịch sử mua
   orderCode: z.string().trim().optional(),
+  // Ô đồng ý chính sách bảo mật, không tích sẵn (Luật 91/2025/QH15 Điều 9: im lặng không phải là đồng ý)
+  acceptPrivacy: z.literal(true, "Bạn đánh dấu đồng ý chính sách bảo mật để tạo tài khoản."),
 });
 
 accountRouter.post("/register", async (req, res) => {
@@ -51,8 +54,8 @@ accountRouter.post("/register", async (req, res) => {
 
   const passwordHash = await hashPassword(input.password);
   const customer = existing
-    ? await prisma.customer.update({ where: { id: existing.id }, data: { passwordHash, name: input.name } })
-    : await prisma.customer.create({ data: { name: input.name, phone: input.phone, passwordHash } });
+    ? await prisma.customer.update({ where: { id: existing.id }, data: { passwordHash, name: input.name, ...privacyConsent("register") } })
+    : await prisma.customer.create({ data: { name: input.name, phone: input.phone, passwordHash, ...privacyConsent("register") } });
   res.status(201).json({ data: session(customer) });
 });
 
@@ -128,7 +131,8 @@ accountRouter.post("/google", async (req, res) => {
   }
 
   const created = await prisma.customer.create({
-    data: { name: profile.name ?? "Khách Google", email: profile.email, googleSub: profile.sub },
+    // Nút Google có câu thông báo đồng ý chính sách bảo mật ngay cạnh; bấm nút là hành động đồng ý rõ ràng
+    data: { name: profile.name ?? "Khách Google", email: profile.email, googleSub: profile.sub, ...privacyConsent("google") },
     select: { id: true, sessionVersion: true },
   });
   res.status(201).json({ data: session(created) });
@@ -147,6 +151,7 @@ accountRouter.get("/me", async (_req, res) => {
       email: true,
       address: true,
       marketingConsent: true,
+      privacyVersion: true,
       orders: {
         orderBy: { createdAt: "desc" },
         select: {
@@ -162,9 +167,10 @@ accountRouter.get("/me", async (_req, res) => {
     },
   });
   if (!customer) throw new HttpError(401, "Bạn cần đăng nhập lại.", "UNAUTHORIZED");
-  const { passwordHash, googleSub, ...rest } = customer;
-  // Tài khoản chưa có mật khẩu (tạo qua Google) thì trang tài khoản hiện "Đặt mật khẩu" thay vì "Đổi"
-  res.json({ data: { ...rest, hasPassword: Boolean(passwordHash), google: Boolean(googleSub) } });
+  const { passwordHash, googleSub, privacyVersion, ...rest } = customer;
+  // Tài khoản chưa có mật khẩu (tạo qua Google) thì trang tài khoản hiện "Đặt mật khẩu" thay vì "Đổi".
+  // privacyConsent false: bước đặt hàng hiện ô đồng ý chính sách bảo mật
+  res.json({ data: { ...rest, hasPassword: Boolean(passwordHash), google: Boolean(googleSub), privacyConsent: hasCurrentConsent({ privacyVersion }) } });
 });
 
 const profileInput = z.object({

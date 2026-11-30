@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageFrame, PageHeader, Section } from "@/components/ui/layout";
 import { getStore } from "@/lib/api";
-import { aboutHref, orderLookupHref, policyHref } from "@/lib/links";
+import { aboutHref, orderLookupHref, policyHref, privacyHref } from "@/lib/links";
 import { staticPageMeta } from "@/lib/page-seo";
 import { formatVnd, site } from "@/lib/site";
 
@@ -98,18 +98,19 @@ export default async function PolicyPage() {
         </Section>
 
         <Section title="Bảo mật thông tin" id="bao-mat">
+          {/* Bản tóm tắt; nội dung đầy đủ theo Luật Bảo vệ dữ liệu cá nhân ở /chinh-sach-bao-mat */}
           <ul className="list-disc space-y-2 pl-5">
-            <li>
-              Khi đặt hàng, shop lưu họ tên, số điện thoại, địa chỉ nhận hàng, email (nếu bạn nhập) và ghi chú, chỉ để giao đơn và
-              liên hệ về đơn đó.
-            </li>
-            <li>Shop chỉ gửi tin nhắc theo dịp lễ khi bạn đánh dấu đồng ý ở bước thanh toán, và bạn huỷ được bất cứ lúc nào.</li>
-            <li>
-              Website đo lượt xem và lượt mua để cải thiện trang. Dữ liệu đo chỉ gồm mã sản phẩm, số lượng và giá, không gồm tên,
-              số điện thoại hay địa chỉ của bạn.
-            </li>
-            <li>Muốn xem, sửa hoặc xoá thông tin của mình, bạn liên hệ shop theo thông tin bên dưới.</li>
+            <li>Khi đặt hàng, shop lưu tên, số điện thoại, địa chỉ người nhận, email và ghi chú nếu bạn nhập, để giao đơn và liên hệ về đơn đó.</li>
+            <li>Shop không bán dữ liệu của bạn và không gửi quảng cáo khi bạn chưa đồng ý riêng.</li>
+            <li>Bạn có quyền xem, sửa, yêu cầu xoá thông tin của mình bằng cách liên hệ shop theo thông tin bên dưới.</li>
           </ul>
+          <p className="mt-3">
+            Chi tiết từng loại thông tin, thời gian lưu và quyền của bạn ở{" "}
+            <Link href={privacyHref} className="underline underline-offset-4 hover:text-wood">
+              chính sách bảo mật dữ liệu cá nhân
+            </Link>
+            .
+          </p>
         </Section>
 
         <Section title="Liên hệ" id="lien-he">

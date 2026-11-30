@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { privacyHref } from "@/lib/links";
 import { GoogleButton } from "./google-button";
 
 // Lỗi từ luồng Google, web chuyển về trang đăng nhập kèm ?loi=
@@ -22,6 +24,14 @@ export function GoogleSection({ clientId, next, error }: { clientId: string | nu
         <>
           <p className="flex items-center gap-3 text-sm text-ink-3 before:h-px before:flex-1 before:bg-edge after:h-px after:flex-1 after:bg-edge">hoặc</p>
           <GoogleButton next={next} />
+          {/* Tài khoản mới tạo qua Google ghi nhận đồng ý (nguồn "google") nên câu này phải nằm sát nút, trước khi bấm */}
+          <p className="text-sm text-ink-3">
+            Bấm Tiếp tục với Google là bạn đồng ý để shop xử lý họ tên, email Google của bạn theo{" "}
+            <Link href={privacyHref} target="_blank" className="text-wood underline-offset-4 hover:underline">
+              chính sách bảo mật
+            </Link>
+            .
+          </p>
         </>
       )}
     </div>

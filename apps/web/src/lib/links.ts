@@ -7,6 +7,7 @@ export const checkoutHref = "/gio-hang?dat-hang=1";
 export const orderLookupHref = "/tra-cuu-don-hang";
 export const aboutHref = "/gioi-thieu";
 export const policyHref = "/chinh-sach";
+export const privacyHref = "/chinh-sach-bao-mat";
 export const loginHref = "/dang-nhap";
 export const registerHref = "/dang-ky";
 export const accountHref = "/tai-khoan";

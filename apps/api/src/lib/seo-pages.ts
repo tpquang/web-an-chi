@@ -71,6 +71,15 @@ export const SEO_PAGES = [
     description:
       "Chính sách giao hàng toàn quốc, phí giao, đổi trả, cách thanh toán và cách An Chi Trầm Hương dùng thông tin bạn cung cấp khi đặt hàng.",
   },
+  {
+    key: "privacy",
+    path: "/chinh-sach-bao-mat",
+    label: "Chính sách bảo mật",
+    absoluteTitle: false,
+    title: "Chính sách bảo mật dữ liệu cá nhân",
+    description:
+      "An Chi Trầm Hương thu thông tin nào khi bạn tạo tài khoản, đặt hàng, nhắn tin; dùng để làm gì, chia sẻ với ai, lưu bao lâu và cách bạn xem, sửa, xoá dữ liệu.",
+  },
 ] as const satisfies readonly PageDef[];
 
 export type SeoPageKey = (typeof SEO_PAGES)[number]["key"];

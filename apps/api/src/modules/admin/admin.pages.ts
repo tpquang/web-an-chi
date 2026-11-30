@@ -11,7 +11,8 @@ export const adminPagesRouter = Router();
 // Trang tự soạn nằm ở /<slug> nên slug không được trùng đoạn đầu của route tĩnh trên web (apps/web/src/app)
 // và thư mục trong apps/web/public. Thêm route tĩnh mới ở web thì thêm vào đây
 export const RESERVED_PAGE_SLUGS = new Set([
-  "api", "bai-viet", "chinh-sach", "chu-de", "countdown", "dang-ky", "dang-nhap", "danh-muc", "don-hang", "gio-hang",
+  "api", "bai-viet", "chinh-sach",
+  "chinh-sach-bao-mat", "chu-de", "countdown", "dang-ky", "dang-nhap", "danh-muc", "don-hang", "gio-hang",
   "gioi-thieu", "nha-cung-cap", "san-pham", "tai-khoan", "thanh-toan", "thiet-ke-vong-tay", "tra-cuu-don-hang",
   "brand", "data", "models",
 ]);

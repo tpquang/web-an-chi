@@ -1,9 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
+import Link from "next/link";
 import { createPortal } from "react-dom";
 import { hasConversation, loadChat, markChatRead, mergeMessage, sendChat, startChat, subscribeChat, type ChatMessage } from "@/lib/chat-client";
 import { normalizePhone } from "@/lib/checkout";
+import { privacyHref } from "@/lib/links";
 import { BrandMark } from "../brand-mark";
 import { CloseIcon, SendIcon } from "../icons";
 import { Button } from "../ui/button";
@@ -38,7 +40,7 @@ export function ChatPanel({ onClose, onRead }: { onClose: () => void; onRead: ()
       setStatus("new");
       // Khách đã đăng nhập thì điền sẵn tên, số điện thoại
       if (document.cookie.includes("anchi-signed-in=1")) {
-        fetch("/api/account/me").then((r) => (r.ok ? r.json() : null)).then((b) => b && setForm((f) => ({ ...f, name: b.data.name, phone: b.data.phone }))).catch(() => {});
+        fetch("/api/account/me").then((r) => (r.ok ? r.json() : null)).then((b) => b && setForm((f) => ({ ...f, name: b.data.name, phone: b.data.phone ?? "" }))).catch(() => {});
       }
       return;
     }
@@ -136,6 +138,7 @@ export function ChatPanel({ onClose, onRead }: { onClose: () => void; onRead: ()
           <Field label="Bạn cần shop hỗ trợ gì?"><Textarea value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} rows={3} placeholder="VD: Nụ trầm hộp 50 viên đốt được bao lâu?" disabled={sending} /></Field>
           {error && <p role="alert" className="text-sm text-err">{error}</p>}
           <Button type="submit" loading={sending}>Gửi tin nhắn</Button>
+          <p className="text-sm text-ink-3">Shop dùng tên, số điện thoại và tin nhắn chỉ để trả lời bạn, theo <Link href={privacyHref} target="_blank" className="text-wood underline-offset-4 hover:underline">chính sách bảo mật</Link>.</p>
         </form>
       )}
 

@@ -4,13 +4,13 @@ import Link from "next/link";
 import { showDrawerView } from "@/lib/cart-drawer";
 import type { CartItem } from "@/lib/cart";
 import type { Quote } from "@/lib/client-api";
-import { policyHref } from "@/lib/links";
+import { policyHref, privacyHref } from "@/lib/links";
 import { paymentOptions } from "@/lib/order";
 import { formatVnd } from "@/lib/site";
 import { useCheckout } from "@/lib/use-checkout";
 import { PreorderNote } from "../cart/preorder-note";
 import { Button } from "../ui/button";
-import { Field, Input } from "../ui/field";
+import { Checkbox, Field, Input } from "../ui/field";
 import { RadioGroup } from "../ui/radio-group";
 import { Spinner } from "../ui/spinner";
 import { AddressFields } from "./address-fields";
@@ -115,6 +115,33 @@ export function CheckoutStep({ items, quote, refreshing, reload, googleClientId 
           <span className="text-ink-2">Tổng cộng</span>
           <span className="font-serif text-[28px] leading-tight font-semibold tabular-nums">{formatVnd(quote.totalVnd)}</span>
         </p>
+        {form.privacy.needed && (
+          <div>
+            <Checkbox
+              ref={form.privacy.ref}
+              checked={form.privacy.accepted}
+              onChange={(e) => form.privacy.set(e.target.checked)}
+              disabled={submitting}
+              className="py-1"
+              aria-invalid={form.privacy.error ? true : undefined}
+              aria-describedby={form.privacy.error ? "loi-dong-y-dat-hang" : undefined}
+              label={
+                <>
+                  Tôi đồng ý để shop xử lý thông tin giao hàng theo{" "}
+                  <Link href={privacyHref} target="_blank" className="font-medium text-wood underline-offset-4 hover:underline">
+                    chính sách bảo mật
+                  </Link>
+                  .
+                </>
+              }
+            />
+            {form.privacy.error && (
+              <p id="loi-dong-y-dat-hang" role="alert" className="text-sm text-err">
+                {form.privacy.error}
+              </p>
+            )}
+          </div>
+        )}
         {!quote.canCheckout && !quote.preorderClosed && (
           <p role="alert" className="text-sm text-err">
             Giỏ có sản phẩm cần sửa. Bạn bấm Sửa giỏ hàng để xem.

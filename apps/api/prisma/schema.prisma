@@ -224,6 +224,11 @@ model Customer {
   address          String?
   // Chỉ true khi khách tự đánh dấu đồng ý nhận tin
   marketingConsent Boolean        @default(false)
+  // Bằng chứng đồng ý xử lý dữ liệu cá nhân (Luật 91/2025/QH15 Điều 9, NĐ 356/2025): lúc đồng ý, bản chính sách đã đồng ý
+  // và cách đồng ý ("register" tích ô khi tạo tài khoản, "google" bấm nút Google cạnh câu thông báo, "checkout" tích ô khi đặt hàng)
+  privacyConsentAt      DateTime?
+  privacyVersion        String?
+  privacyConsentSource  String?
   conversations    Conversation[]
   // null: khách chỉ đặt hàng, chưa tạo tài khoản. Dạng "scrypt$<salt>$<hash>"
   passwordHash     String?

@@ -75,7 +75,9 @@ An Chi là site bán hàng, nên **không đặt quảng cáo bên thứ ba** nh
 ## 6. Dữ liệu cá nhân
 
 - Chỉ thu thứ cần để giao hàng: tên, điện thoại, địa chỉ. Email và ghi chú là tuỳ chọn.
-- Có trang chính sách bảo mật; làm đúng quy định bảo vệ dữ liệu cá nhân hiện hành.
+- Chính sách bảo mật ở `/chinh-sach-bao-mat`, theo Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15 (hiệu lực 01/01/2026) và Nghị định 356/2025/NĐ-CP. Nội dung phải khớp việc hệ thống làm thật: thêm ô nhập, cookie, dịch vụ bên ngoài (pixel, Zalo, sàn), nơi lưu mới thì sửa bảng `COLLECTED_DATA` ở `apps/web/src/lib/privacy.ts` trong cùng commit; đổi mục đích hoặc loại dữ liệu thì đổi `PRIVACY_VERSION` ở cả web và API để khách được hỏi lại.
+- Đồng ý phải là hành động rõ ràng của khách: ô không tích sẵn, hoặc bấm nút Google có câu thông báo ngay cạnh. Im lặng, ô tích sẵn không phải là đồng ý. Đồng ý chính sách không bao gồm đồng ý nhận quảng cáo (`marketingConsent` riêng).
+- Trước khi gắn Facebook Pixel, TikTok Pixel, quảng cáo theo hành vi hay chuyển dữ liệu cho bên thứ ba mới: hỏi chủ shop, vì Luật 91/2025 Điều 28 cần đồng ý riêng và Điều 20 có thể cần hồ sơ chuyển dữ liệu ra nước ngoài.
 - Không truyền tên, điện thoại, địa chỉ qua URL hay vào công cụ phân tích.
 - Nhắc qua email, Zalo chỉ gửi người đã đồng ý riêng, tối đa 2 tin mỗi tháng, theo dịp có thật, có cách huỷ.
 - Không chọn sẵn ô đồng ý nhận tiếp thị. Từ 11/2026 trang thanh toán không có ô này (cho gọn); muốn nhắc theo dịp thì xin đồng ý ở chỗ khác, như trang đơn hàng sau khi đặt hoặc tài khoản, không đặt lại vào form thanh toán.

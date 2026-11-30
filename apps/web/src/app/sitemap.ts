@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getCategories, getContentPages, getPostCategories, getPosts, getProducts, getSeoPages, type Paged } from "@/lib/api";
-import { aboutHref, braceletHref, categoryHref, contentPageHref, policyHref, postHref, postsHref, productHref, productsHref, topicHref } from "@/lib/links";
+import { aboutHref, braceletHref, categoryHref, contentPageHref, policyHref, privacyHref, postHref, postsHref, productHref, productsHref, topicHref } from "@/lib/links";
 import { absoluteUrl } from "@/lib/seo";
 
 export const revalidate = 3600;
@@ -30,6 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { key: "about", path: aboutHref },
     { key: "posts", path: postsHref },
     { key: "policy", path: policyHref },
+    { key: "privacy", path: privacyHref },
   ].filter((page) => !pages[page.key]?.noindex);
 
   return [

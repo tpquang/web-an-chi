@@ -45,6 +45,8 @@ export const phoneField = z
 
 export const checkoutInput = z.object({
   idempotencyKey: z.uuid(),
+  // Khách tích ô đồng ý chính sách bảo mật ở bước đặt hàng (chỉ hiện khi tài khoản chưa đồng ý bản hiện hành)
+  acceptPrivacy: z.boolean().optional(),
   customer: z.object({
     name: z.string().trim().min(2, "Vui lòng nhập họ tên người nhận.").max(80),
     phone: phoneField,

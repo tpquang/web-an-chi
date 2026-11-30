@@ -32,6 +32,11 @@ export function useCheckout({ items, quote, reload }: { items: CartItem[]; quote
   const [errors, setErrors] = useState<CheckoutErrors>({});
   const [submitting, setSubmitting] = useState(false);
   const [done, setDone] = useState(false);
+  // Tài khoản chưa đồng ý chính sách bảo mật bản hiện hành (tạo trước khi có chính sách, hoặc chính sách đổi bản): hiện ô đồng ý
+  const [needsPrivacy, setNeedsPrivacy] = useState(false);
+  const [acceptPrivacy, setAcceptPrivacy] = useState(false);
+  const [privacyError, setPrivacyError] = useState<string>();
+  const privacyRef = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
   // Một khoá cho cả phiên đặt hàng: gửi lại sau lỗi mạng không tạo đơn thứ hai
   const idempotencyKey = useRef("");
@@ -86,9 +91,10 @@ export function useCheckout({ items, quote, reload }: { items: CartItem[]; quote
         if (res.status === 401) announceSession();
         return res.ok ? res.json() : null;
       })
-      .then((body: { data: { name: string; phone: string | null; email: string | null; address: string | null } } | null) => {
+      .then((body: { data: { name: string; phone: string | null; email: string | null; address: string | null; privacyConsent: boolean } } | null) => {
         if (!body) return;
-        const { name, phone, email, address } = body.data;
+        const { name, phone, email, address, privacyConsent } = body.data;
+        setNeedsPrivacy(!privacyConsent);
         setValues((prev) => ({ ...prev, name: prev.name || name, phone: prev.phone || (phone ?? ""), email: prev.email || (email ?? "") }));
         if (address) fillAddress(address);
       })
@@ -133,6 +139,11 @@ export function useCheckout({ items, quote, reload }: { items: CartItem[]; quote
       focusFirst(found);
       return;
     }
+    if (needsPrivacy && !acceptPrivacy) {
+      setPrivacyError("Bạn đánh dấu đồng ý chính sách bảo mật để shop xử lý thông tin giao hàng.");
+      privacyRef.current?.focus();
+      return;
+    }
     const province = divisions.data?.find((p) => p.code === values.provinceCode);
     const ward = province?.wards.find((w) => w.code === values.wardCode);
 
@@ -142,6 +153,7 @@ export function useCheckout({ items, quote, reload }: { items: CartItem[]; quote
     try {
       const result = await postJson<{ code: string }>("/api/orders", {
         idempotencyKey: idempotencyKey.current,
+        acceptPrivacy: needsPrivacy ? acceptPrivacy : undefined,
         customer: { name: values.name, phone: values.phone, email: values.email, address: composeAddress(values.street, ward, province), note: values.note },
         paymentMethod,
         items,
@@ -167,6 +179,13 @@ export function useCheckout({ items, quote, reload }: { items: CartItem[]; quote
       if (result.code === "LOGIN_REQUIRED" || result.code === "UNAUTHORIZED") {
         showToast({ type: "error", title: "Bạn cần đăng nhập lại", desc: "Đăng nhập xong bấm Đặt hàng lần nữa, thông tin đã điền vẫn còn." });
         announceSession();
+        return;
+      }
+      // /me chưa kịp trả hoặc chính sách vừa đổi bản: hiện ô đồng ý rồi để khách bấm lại
+      if (result.code === "PRIVACY_REQUIRED") {
+        setNeedsPrivacy(true);
+        setPrivacyError(result.error);
+        setTimeout(() => privacyRef.current?.focus());
         return;
       }
       if (result.code === "PRICE_CHANGED") {
@@ -195,7 +214,18 @@ export function useCheckout({ items, quote, reload }: { items: CartItem[]; quote
     }
   }
 
-  return { values, errors, submitting, done, signedIn, divisions, paymentMethod, update, quickFill, bindRef, submit };
+  const privacy = {
+    needed: needsPrivacy,
+    accepted: acceptPrivacy,
+    error: privacyError,
+    ref: privacyRef,
+    set: (checked: boolean) => {
+      setAcceptPrivacy(checked);
+      if (checked) setPrivacyError(undefined);
+    },
+  };
+
+  return { values, errors, submitting, done, signedIn, divisions, paymentMethod, privacy, update, quickFill, bindRef, submit };
 }
 
 export type CheckoutState = ReturnType<typeof useCheckout>;

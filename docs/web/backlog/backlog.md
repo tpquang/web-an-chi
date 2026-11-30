@@ -29,6 +29,18 @@ Kế hoạch đang làm: [2026-11-hoan-thien-goal.md](../plans/2026-11-hoan-thie
 - [x] Đăng nhập Google (cần shop tạo OAuth client, xem `docs/setup.md`)
 - [x] Xem mô hình 3D `.glb` của sản phẩm
 
+## Pháp lý dữ liệu cá nhân (11/2026)
+
+Chính sách `/chinh-sach-bao-mat` và ghi nhận đồng ý đã có. Các việc dưới đây cần chủ shop quyết định hoặc tự làm, nên hỏi luật sư:
+
+- [ ] Xác định shop là hộ kinh doanh, doanh nghiệp siêu nhỏ hay doanh nghiệp nhỏ: quyết định có được miễn hồ sơ đánh giá tác động xử lý dữ liệu (Luật 91/2025 Điều 21, 22) và nhân sự bảo vệ dữ liệu (Điều 33 khoản 2) hay không (Điều 38)
+- [ ] Hồ sơ đánh giá tác động chuyển dữ liệu ra nước ngoài (Điều 20) khi dùng Google (đăng nhập, Analytics) hoặc máy chủ đặt ngoài Việt Nam: hộ kinh doanh cũng không được miễn
+- [ ] Số tài khoản ngân hàng khi hoàn tiền là dữ liệu nhạy cảm theo NĐ 356/2025: hạn chế hỏi qua chat, xoá sau khi hoàn; nếu lưu lâu dài thì mất miễn trừ
+- [ ] Banner cho phép từ chối cookie đo lường trước khi bật Google Analytics, Facebook Pixel
+- [ ] Thời hạn lưu cụ thể cho đơn hàng (theo luật kế toán, thuế) và hội thoại chat; có xoá tự động hay không
+- [ ] Quy trình nội bộ: ai nhận yêu cầu xem, sửa, xoá dữ liệu; xác nhận trong 2 ngày làm việc; xử lý sự cố lộ dữ liệu và báo A05 trong 72 giờ
+- [ ] Thông tin pháp lý của chủ shop trên chính sách (tên hộ kinh doanh hoặc công ty, mã số thuế), cần thêm trường ở CMS > Thông tin cửa hàng
+
 ## P1
 
 - [ ] Nối Facebook Page, Zalo OA vào Hộp thư (cần duyệt ứng dụng Meta, OA đã xác minh, tên miền HTTPS)

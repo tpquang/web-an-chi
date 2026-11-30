@@ -56,6 +56,14 @@ export const PAGE_SEO_DEFAULTS = {
     noindex: false,
     ...noOg,
   },
+  privacy: {
+    title: "Chính sách bảo mật dữ liệu cá nhân",
+    description:
+      "An Chi Trầm Hương thu thông tin nào khi bạn tạo tài khoản, đặt hàng, nhắn tin; dùng để làm gì, chia sẻ với ai, lưu bao lâu và cách bạn xem, sửa, xoá dữ liệu.",
+    absoluteTitle: false,
+    noindex: false,
+    ...noOg,
+  },
 } satisfies Record<string, SeoPage>;
 
 export type PageSeoKey = keyof typeof PAGE_SEO_DEFAULTS;

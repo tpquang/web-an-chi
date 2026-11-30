@@ -8,6 +8,7 @@ description: Quy tắc tài khoản và đăng nhập An Chi gồm tài khoản 
 ## 1. Nguyên tắc
 
 - **Phải đăng nhập mới đặt hàng** (yêu cầu chủ shop 11/2026). API `POST /orders` trả 401 `LOGIN_REQUIRED` khi không có phiên khách hợp lệ. Bước đặt hàng trong bảng giỏ cho đăng nhập, tạo tài khoản, Google ngay trong bảng (`components/checkout/checkout-sign-in.tsx`), giỏ giữ nguyên. Tra cứu đơn cũ bằng mã đơn và số điện thoại vẫn không cần đăng nhập. Đơn nhập tay ở CMS không cần tài khoản khách.
+- **Đồng ý xử lý dữ liệu cá nhân** (Luật 91/2025/QH15): tạo tài khoản bằng số điện thoại phải tích ô đồng ý (API bắt `acceptPrivacy: true`); nút Google luôn có câu thông báo chính sách bảo mật ngay dưới, tài khoản mới tạo qua Google ghi nguồn `google`. Ghi bằng `privacyConsent(source)` ở `apps/api/src/lib/privacy.ts`, không tự ghi tay các trường `privacy*`.
 - **Số điện thoại là định danh chính** của khách (đơn hàng, giao hàng, gộp hội thoại). Không bắt khách dùng email. Đăng nhập Google là cách đăng nhập thêm, không thay số điện thoại.
 - Không lộ một số điện thoại hay email đã có tài khoản hay chưa ở form đăng nhập: báo chung "chưa đúng". Riêng form đăng ký được báo trùng vì khách cần biết để chuyển sang đăng nhập.
 
