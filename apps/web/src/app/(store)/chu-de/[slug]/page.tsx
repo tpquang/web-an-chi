@@ -20,12 +20,13 @@ const loadTopic = cache(async (slug: string) => {
 
 export async function generateMetadata({ params, searchParams }: Props) {
   const [topic, page] = await Promise.all([loadTopic((await params).slug), searchParams.then((s) => parsePage(s.trang))]);
+  const posts = await getPosts({ category: topic.slug, page });
   const title = topic.metaTitle ?? topic.name;
   return pageMeta({
     title: page > 1 ? `${title}, trang ${page}` : title,
     description: topic.metaDescription ?? topic.description,
     path: pagedHref(topicHref(topic.slug), page),
-    noindex: topic.noindex,
+    noindex: topic.noindex || posts.meta.total === 0,
     image: topic.ogImageUrl,
     ogTitle: topic.ogTitle,
     ogDescription: topic.ogDescription,

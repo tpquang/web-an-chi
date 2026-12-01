@@ -42,8 +42,10 @@ Một khung cho mọi trang: rộng tối đa 1180px, lề 16px (24px từ 960px
 |---|---|---|
 | Shop | Sản phẩm | Ảnh và khối mua → thông số, mô tả → liên quan |
 | List | Danh mục, tìm kiếm | Lọc → lưới sản phẩm → phân trang |
-| Read | Bài viết, chính sách | Cột chính 8, phụ 4 |
+| Read | Bài viết, chính sách, trang tự soạn | Cột chính 8, phụ 4 |
 | App | Giỏ hàng, đặt hàng, toàn bộ CMS | Điều hướng phụ, không cần SEO |
+
+Mẫu Read (12/2026, chủ shop chốt): đoạn văn căn đều hai bên (`text-justify`, ô bảng vẫn căn trái). Mục lục "Trong bài này" (`components/post-menu.tsx`) trình bày nhẹ: không khung, không nền, không đánh số, chữ nhỏ màu `ink-3`; mục đang đọc có gạch dọc 1px màu gỗ ở đầu và chữ `ink`. Máy tính đặt ở cột phải, dính khi cuộn; điện thoại đặt đầu nội dung, trên 8 mục thì thu gọn.
 
 Mọi khối trong trang chung mép trái với tiêu đề trang. Không căn giữa một khối hẹp bằng `mx-auto`. Ngoại lệ phải ghi tên trong [docs/web/design/ui.md](../../../docs/web/design/ui.md).
 

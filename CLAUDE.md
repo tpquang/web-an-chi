@@ -35,7 +35,7 @@ Next.js 16 có thay đổi phá vỡ so với kiến thức cũ: trước khi vi
 | `npm run dev` | Chạy cả 3 app khi database đã bật. Một app: `npm run dev -w @an-chi/web` |
 | `npm run db:migrate` | `prisma migrate dev`, mọi thay đổi `schema.prisma` đi qua đây |
 | `npm run db:up` / `db:down` | Bật / tắt PostgreSQL trong Docker |
-| `npm run db:seed` | Nạp `apps/api/prisma/sample-data.json` + `sample-media/` (sản phẩm, bài viết, trang tự soạn, đợt nhập chép từ production), chạy lại nhiều lần được. `-w @an-chi/api db:seed:reset` xoá sản phẩm, bài viết, đợt nhập, đơn, kho rồi nạp lại; `db:seed:initial` (deploy lần đầu) chỉ nạp khi database chưa có nguyên liệu, sản phẩm |
+| `npm run db:seed` | Nạp `apps/api/prisma/sample-data.json` + `sample-media/` (sản phẩm, bài viết, trang tự soạn, đợt nhập chép từ production), chạy lại nhiều lần được. `-w @an-chi/api db:seed:reset` xoá sản phẩm, bài viết, đợt nhập, đơn, kho rồi nạp lại; `db:seed:initial` (deploy lần đầu) chỉ nạp khi database chưa có nguyên liệu, sản phẩm. `-w @an-chi/api db:seed:pages` chỉ tạo các trang văn bản HTML (quy định, hợp đồng CTV ở `prisma/seed-pages/`) còn thiếu, `update.sh` tự chạy |
 | `npm run db:pull-seed` | Chép sản phẩm, bài viết, đợt nhập từ production về làm file seed (`scripts/pull-seed.sh`, cần `.pull-seed.env` có `PROD_SSH`). File seed không sửa tay |
 
 Không có test tự động và lint. Kiểm tra trước khi commit: `npm run typecheck`, `npm run build`, và `node .claude/skills/anchi-ui-ux/scripts/find-hardcoded-colors.mjs`.

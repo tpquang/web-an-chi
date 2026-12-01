@@ -1,18 +1,21 @@
-import Link from "next/link";
 import { cache } from "react";
-import { PostBody, TableOfContents } from "@/components/post-body";
+import { PostBody } from "@/components/post-body";
 import { PostGrid } from "@/components/post-card";
-import { ProductGrid } from "@/components/product-card";
+import { PostMenu } from "@/components/post-menu";
+import { PostProducts } from "@/components/post-products";
 import { PageBreadcrumb } from "@/components/ui/page-breadcrumb";
 import { PageFrame, Section } from "@/components/ui/layout";
-import { getPost, getPostCategories, getPosts } from "@/lib/api";
-import { parseContent, wordCount } from "@/lib/content";
+import { getPost, getPosts } from "@/lib/api";
+import { type Heading, parseContent } from "@/lib/content";
 import { postHref, postsHref, topicHref } from "@/lib/links";
 import { notFoundOrRedirect } from "@/lib/redirect";
 import { absoluteImage, absoluteUrl, defaultOgImage, pageMeta, publisherLd, safeJsonLd } from "@/lib/seo";
 import { formatDate } from "@/lib/site";
 
 type Props = { params: Promise<{ slug: string }> };
+
+// Số bài liên quan cuối trang
+const RELATED = 3;
 
 // Không dựng sẵn lúc build; mỗi slug dựng ở lần xem đầu rồi cache theo revalidate của fetch
 export function generateStaticParams() {
@@ -49,12 +52,14 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function PostPage({ params }: Props) {
   const post = await loadPost((await params).slug);
-  const [related, topics] = await Promise.all([
-    getPosts({ category: post.category.slug, exclude: post.slug, limit: 6 }),
-    getPostCategories(),
+  const [sameTopic, latest] = await Promise.all([
+    getPosts({ category: post.category.slug, exclude: post.slug, limit: RELATED }),
+    getPosts({ exclude: post.slug, limit: RELATED * 2 }),
   ]);
+  // 3 bài liên quan: ưu tiên cùng chủ đề, thiếu thì bù bài mới nhất
+  const related = [...sameTopic.data, ...latest.data.filter((item) => !sameTopic.data.some((same) => same.id === item.id))].slice(0, RELATED);
   const blocks = parseContent(post.content);
-  const showToc = wordCount(post.content) > 1200;
+  const headings = blocks.filter((block): block is Heading => block.type === "h2" || block.type === "h3");
   const crumbs = [
     { name: "Trang chủ", href: "/" },
     { name: "Bài viết", href: postsHref },
@@ -95,50 +100,24 @@ export default async function PostPage({ params }: Props) {
               )}
             </p>
           </header>
-          {showToc && (
-            <div className="mb-8 lg:hidden">
-              <TableOfContents blocks={blocks} />
-            </div>
-          )}
+          {/* Điện thoại: mục lục đầu bài. Máy tính: mục lục ở cột phải */}
+          <div className="lg:hidden">
+            <PostMenu headings={headings} />
+          </div>
           <PostBody blocks={blocks} />
         </article>
 
         <aside className="flex flex-col gap-6 lg:col-span-4 lg:min-w-55">
-          {showToc && (
-            <div className="hidden lg:block">
-              <TableOfContents blocks={blocks} />
-            </div>
-          )}
-          <nav aria-labelledby="chu-de" className="rounded-3xl border border-edge bg-surface p-5">
-            <p id="chu-de" className="font-serif text-xl">
-              Chủ đề
-            </p>
-            <ul className="mt-2 text-sm">
-              {topics.map((topic) => (
-                <li key={topic.id}>
-                  <Link
-                    href={topicHref(topic.slug)}
-                    aria-current={topic.slug === post.category.slug ? "true" : undefined}
-                    className={`inline-flex min-h-11 items-center hover:text-wood ${topic.slug === post.category.slug ? "font-medium text-wood" : ""}`}
-                  >
-                    {topic.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          <PostProducts products={post.products} />
+          <div className="hidden lg:block lg:flex-1">
+            <PostMenu headings={headings} variant="side" />
+          </div>
         </aside>
       </div>
 
-      {post.products.length > 0 && (
-        <Section title="Sản phẩm nhắc đến trong bài" id="san-pham-trong-bai">
-          <ProductGrid products={post.products} />
-        </Section>
-      )}
-
-      {related.data.length > 0 && (
-        <Section title="Bài cùng chủ đề" id="bai-cung-chu-de">
-          <PostGrid posts={related.data} />
+      {related.length > 0 && (
+        <Section title="Bài viết liên quan" id="bai-lien-quan">
+          <PostGrid posts={related} />
         </Section>
       )}
     </PageFrame>

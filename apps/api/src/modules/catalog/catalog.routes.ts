@@ -9,8 +9,6 @@ import { HttpError } from "../../middleware/errors.js";
 
 export const catalogRouter = Router();
 
-const published = { status: PublishStatus.PUBLISHED };
-
 export const productInclude = {
   category: { select: { id: true, name: true, slug: true } },
   images: { orderBy: { position: "asc" } },
@@ -72,7 +70,7 @@ catalogRouter.get("/products/:slug", async (req, res) => {
     include: {
       ...productInclude,
       posts: {
-        where: published,
+        where: { status: PublishStatus.PUBLISHED, publishedAt: { lte: new Date() } },
         orderBy: { publishedAt: "desc" },
         take: 4,
         select: { title: true, slug: true, excerpt: true, publishedAt: true },

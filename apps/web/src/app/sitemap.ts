@@ -42,7 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter((product) => !product.noindex && product.images.length > 0 && product.description)
       .map((product) => ({ url: absoluteUrl(productHref(product.slug)), lastModified: product.updatedAt })),
     ...contentPages.filter((p) => !p.noindex).map((page) => ({ url: absoluteUrl(contentPageHref(page.slug)), lastModified: page.updatedAt })),
-    ...topics.filter((t) => !t.noindex).map((topic) => ({ url: absoluteUrl(topicHref(topic.slug)), lastModified: topic.updatedAt })),
+    ...topics.filter((t) => !t.noindex && (t._count?.posts ?? 0) > 0).map((topic) => ({ url: absoluteUrl(topicHref(topic.slug)), lastModified: topic.updatedAt })),
     ...posts.filter((p) => !p.noindex).map((post) => ({ url: absoluteUrl(postHref(post.slug)), lastModified: post.updatedAt })),
   ];
 }

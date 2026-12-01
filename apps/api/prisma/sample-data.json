@@ -1,5 +1,5 @@
 {
-  "_note": "Dữ liệu seed chuẩn: sản phẩm, bài viết, đợt nhập chép từ production bằng npm run db:pull-seed (scripts/pull-seed.sh). Không sửa tay: sửa trên CMS production rồi chạy lại lệnh. Không chứa dữ liệu phát sinh (khách, đơn, chat, nhân viên, sổ kho, chi phí, tồn kho) và cấu hình cửa hàng, trang chủ, SEO, hạt vòng. Ảnh nằm ở sample-media/, giữ nguyên id.",
+  "_note": "Dữ liệu seed chuẩn: sản phẩm, bài viết, đợt nhập chép từ production bằng npm run db:pull-seed (scripts/pull-seed.sh). Không sửa tay: sửa trên CMS production rồi chạy lại lệnh. Không chứa dữ liệu phát sinh (khách, đơn, chat, nhân viên, sổ kho, chi phí, tồn kho) và cấu hình cửa hàng, trang chủ, SEO, hạt vòng. Ảnh nằm ở sample-media/, giữ nguyên id. Đợt biên tập 12/2026 bổ sung nội dung và lịch đăng trực tiếp theo yêu cầu chủ shop.",
   "exportedAt": "2026-11-30T11:34:45.046Z",
   "categories": [
     {
@@ -119,9 +119,9 @@
       "name": "Nụ trầm hương",
       "type": "RETAIL",
       "slug": "nu-tram-huong",
-      "summary": "Hộp 30 nụ trầm cho những buổi tối chậm lại ở nhà.",
-      "description": "Một hộp 30 nụ trầm nhỏ xinh, mỗi tối một nụ là vừa đủ cho cả tháng.\n\nChâm một nụ, để khói lên nhẹ nhàng rồi tận hưởng hương trầm ấm và dịu. Hợp với góc bàn làm việc, phòng ngủ, hay những lúc bạn đọc sách, nghe nhạc một mình.\n\nNếu bạn mới làm quen với trầm, đây là hộp dễ bắt đầu nhất của An Chi.",
-      "usage": "Đặt nụ đứng vững trên lư hoặc đĩa chịu nhiệt. Hơ đầu nhọn của nụ trên lửa vài giây cho bén, rồi thổi nhẹ để nụ cháy âm ỉ.\n\nĐặt lư xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Mở hé cửa cho phòng thoáng, đợi tro nguội hẳn rồi mới đổ.\n\nĐậy kín nắp hộp sau khi dùng để nụ không bị ẩm.",
+      "summary": "Hộp 30 nụ, mỗi nụ cao khoảng 38 mm.",
+      "description": "Hộp tròn có 30 nụ, mỗi nụ cao khoảng 38 mm. Nếu đây là lần đầu dùng, bạn có thể lấy một nụ đặt thử lên đĩa hoặc lư chịu nhiệt khi chưa châm. Kiểm tra nụ đứng vững và mặt đỡ đủ rộng để giữ tàn.\n\nChọn một buổi có thể mở cửa cho thoáng và ngồi lại trông lư. Giữ phần nụ còn lại trong hộp khô, đậy nắp sau khi lấy. Nếu nhà đã có đế và bạn chưa chắc vừa, dùng chiều cao nụ để hình dung khoảng trống, rồi hỏi An Chi về kích thước đáy trước khi chọn.",
+      "usage": "Đặt nụ vững trên mặt đỡ chịu nhiệt theo chỉ dẫn của sản phẩm. Dùng ở nơi thông thoáng, xa giấy, rèm và ngoài tầm với của trẻ nhỏ, thú cưng. Ở lại trông trong lúc nụ cháy. Dập theo hướng dẫn khi cần và chờ đế, tro nguội hẳn rồi mới dọn. Đậy kín hộp, cất ở nơi khô.",
       "specs": [
         {
           "label": "Số lượng",
@@ -151,21 +151,22 @@
           "material": "Nụ trầm 38x14",
           "quantity": 30
         }
-      ]
+      ],
+      "metaTitle": "Nụ trầm hương hộp 30 nụ",
+      "metaDescription": "Hộp 30 nụ, mỗi nụ cao khoảng 38 mm. Xem quy cách hộp và cách chuẩn bị đế chịu nhiệt nếu bạn đang chọn nụ trầm cho lần dùng đầu tiên."
     },
     {
       "name": "Nụ trầm hương cao cấp",
       "type": "RETAIL",
       "slug": "nu-tram-huong-cao-cap",
-      "summary": "Hộp 30 nụ trầm thuộc dòng cao cấp của An Chi, cho những dịp bạn muốn chăm mình kỹ hơn.",
+      "summary": "Hộp tròn 30 nụ thuộc dòng cao cấp của An Chi.",
       "priceVnd": 250000,
-      "compareAtPriceVnd": 300000,
       "featured": true,
       "requiresDeposit": false,
       "status": "PUBLISHED",
       "noindex": false,
       "ogTitle": "Nụ trầm hương cao cấp An Chi",
-      "ogDescription": "Hộp 30 nụ trầm thuộc dòng cao cấp của An Chi, cho những dịp bạn muốn chăm mình kỹ hơn.",
+      "ogDescription": "Hộp tròn 30 nụ thuộc dòng cao cấp của An Chi. Xem quy cách, cách chuẩn bị đế và những điều nên hỏi nếu bạn đang chọn hộp để tặng.",
       "ogImageUrl": "/api/media/cmwae80ce000ilxg0nxjhn7po",
       "category": "nu-tram-huong",
       "images": [
@@ -175,8 +176,8 @@
         }
       ],
       "previousSlug": "hop-nu-tram-huong",
-      "description": "Dòng nụ cao cấp của An Chi, cũng 30 nụ trong một hộp tròn xinh xắn.\n\nĐốt một nụ khi bạn muốn căn phòng dịu lại sau một ngày dài, khi pha một ấm trà, hay khi cần chút yên tĩnh cho riêng mình. Hộp gọn, đẹp, cũng hợp để làm quà cho bạn bè và người thân.",
-      "usage": "Đặt nụ đứng vững trên lư hoặc đĩa chịu nhiệt. Hơ đầu nhọn của nụ trên lửa vài giây cho bén, rồi thổi nhẹ để nụ cháy âm ỉ.\n\nĐặt lư xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Mở hé cửa cho phòng thoáng, đợi tro nguội hẳn rồi mới đổ.\n\nĐậy kín nắp hộp sau khi dùng để nụ không bị ẩm.",
+      "description": "Hộp tròn có 30 nụ thuộc dòng cao cấp của An Chi. Khi chọn làm quà, bạn có thể hỏi người nhận đã có lư hay đĩa chịu nhiệt chưa, hoặc để lời nhắn nhỏ hướng dẫn họ mở hộp vào một buổi có thời gian ở nhà.\n\nNếu đang cân nhắc giữa hai hộp 30 nụ của An Chi, hãy xem hình và thông số của từng mẫu. Bạn có thể hỏi shop về kích thước thực tế, hướng dẫn dùng và những thông tin có thể xác nhận theo lô. Khi nhận, giữ nhãn cùng hộp để tiện đối chiếu nếu mua lại.",
+      "usage": "Đặt nụ vững trên mặt đỡ chịu nhiệt theo chỉ dẫn của sản phẩm. Dùng ở nơi thông thoáng, xa giấy, rèm và ngoài tầm với của trẻ nhỏ, thú cưng. Ở lại trông trong lúc nụ cháy. Dập theo hướng dẫn khi cần và chờ đế, tro nguội hẳn rồi mới dọn. Đậy kín hộp, cất ở nơi khô.",
       "specs": [
         {
           "label": "Số lượng",
@@ -196,15 +197,18 @@
           "material": "Nụ trầm cao cấp",
           "quantity": 30
         }
-      ]
+      ],
+      "metaTitle": "Nụ trầm hương cao cấp hộp 30 nụ",
+      "metaDescription": "Hộp tròn 30 nụ thuộc dòng cao cấp của An Chi. Xem quy cách, cách chuẩn bị đế và những điều nên hỏi nếu bạn đang chọn hộp để tặng.",
+      "compareAtPriceVnd": 300000
     },
     {
       "name": "Nhang trầm hương cao cấp",
       "type": "RETAIL",
       "slug": "nhang-tram-huong-cao-cap",
-      "summary": "Hộp 100 nén nhang trầm cho góc thờ gia đình và những ngày bạn cần không gian yên tĩnh.",
-      "description": "100 nén nhang trầm trong một hộp, dùng được lâu cho góc thờ gia đình hay góc thư giãn của riêng bạn.\n\nThắp một nén, để khói lên chậm, hương trầm lan nhẹ khắp phòng. Dùng cho ngày rằm, mùng một, hay đơn giản là những tối bạn muốn mọi thứ chậm lại một chút.",
-      "usage": "Cắm nhang vào lư có cát hoặc tro, đặt xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Mở hé cửa cho phòng thoáng.\n\nCất hộp nơi khô ráo, tránh nắng trực tiếp. Hộp đã mở thì đậy kín để nhang không bị ẩm.",
+      "summary": "Hộp giấy 100 nén dành cho góc thờ gia đình.",
+      "description": "Hộp giấy có 100 nén, phù hợp để chuẩn bị theo nếp thắp hương của gia đình. Trước khi chọn, xem chiều dài nén bạn đang dùng và khoảng trống quanh lư. Nếu cần xác nhận kích thước, loại tăm hoặc thành phần, bạn có thể hỏi An Chi theo đúng hộp đang xem.\n\nKhi thắp, dùng lư giữ nén chắc và có chỗ hứng tro. Đặt xa giấy trang trí, rèm và đồ dễ cháy. Chọn nơi thông thoáng và ở lại trông đến khi tàn tắt hẳn. Hộp mở rồi có thể đậy lại và cất trong ngăn tủ khô.",
+      "usage": "Dùng lư giữ nén chắc và có chỗ hứng tro. Đặt nơi thông thoáng, xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Ở lại trông đến khi tàn tắt hẳn và chỉ dọn sau khi nguội. Đậy hộp và cất nơi khô ráo.",
       "specs": [
         {
           "label": "Số lượng",
@@ -222,12 +226,7 @@
       "status": "PUBLISHED",
       "noindex": false,
       "category": "nhang-tram-huong",
-      "images": [
-        {
-          "url": "/api/media/cmwaec972000llxg00fapf27k",
-          "alt": "Logo An Chi"
-        }
-      ],
+      "images": [],
       "previousSlug": "nhang-tram-an-chi",
       "components": [
         {
@@ -238,14 +237,16 @@
           "material": "Nhang trầm cao cấp",
           "quantity": 100
         }
-      ]
+      ],
+      "metaTitle": "Nhang trầm hương hộp 100 nén",
+      "metaDescription": "Hộp giấy 100 nén dành cho góc thờ gia đình. Xem cách đối chiếu nhang với lư đang dùng, đọc thông tin trên nhãn và cất hộp ở nơi khô ráo."
     },
     {
       "name": "Vòng tay trầm hương 108 hạt",
       "type": "CUSTOM",
       "slug": "vong-tay-tram-huong-108-hat",
-      "summary": "Chuỗi 108 hạt trầm tốc 6 mm xâu sẵn, quấn nhiều vòng trên cổ tay.",
-      "description": "108 hạt trầm tốc 6 mm xâu sẵn thành một chuỗi, đeo quấn nhiều vòng trên cổ tay hoặc dùng làm chuỗi tràng. Trầm tốc ở đây là loại hạt có vân dầu nâu vàng, theo cách gọi trong bảng hạt của shop.\n\nKhi đeo, hơi ấm của da làm hương trầm toả ra nhè nhẹ, gần lắm mới ngửi thấy.\n\nMuốn đổi loại hạt, thêm charm hay chỉnh cho vừa cổ tay, bạn vào mục Thiết kế vòng tay để tự phối một chiếc của riêng mình nhé.",
+      "summary": "Chuỗi xâu sẵn gồm 108 hạt cỡ 6 mm.",
+      "description": "Chuỗi xâu sẵn có 108 hạt cỡ 6 mm. Khi chọn để đeo quấn, gửi cho An Chi số đo cổ tay và nói bạn thích đeo ôm hay có độ xê dịch. Hỏi chiều dài chuỗi và số lượt quấn trên tay tham chiếu để hình dung dáng vòng.\n\nNếu thường đeo đồng hồ, chừa khoảng để hai món không cọ nhau khi gập cổ tay. Cuối ngày, lau vòng bằng khăn mềm khô nếu có bụi, rồi cất trong túi sạch. Bạn cũng có thể dùng mục Thiết kế vòng tay nếu muốn chọn cỡ hạt và cách phối khác.",
       "usage": "Tháo vòng khi tắm, đi bơi hay rửa bát. Tránh xịt nước hoa, thoa kem dưỡng trực tiếp lên hạt. Khi không đeo, cất vòng trong túi vải hoặc hộp nhỏ, lau bằng khăn mềm khô sau những ngày đeo nhiều.",
       "specs": [
         {
@@ -255,10 +256,6 @@
         {
           "label": "Cỡ hạt",
           "value": "6 mm"
-        },
-        {
-          "label": "Loại hạt",
-          "value": "Trầm tốc"
         }
       ],
       "priceVnd": 0,
@@ -272,7 +269,9 @@
           "material": "Hạt trầm 6li10k",
           "quantity": 108
         }
-      ]
+      ],
+      "metaTitle": "Vòng tay trầm hương 108 hạt 6 mm",
+      "metaDescription": "Chuỗi xâu sẵn gồm 108 hạt cỡ 6 mm. Xem cách đo cổ tay, hỏi chiều dài chuỗi và chọn độ ôm nếu bạn muốn đeo quấn thành nhiều vòng."
     }
   ],
   "postCategories": [
@@ -296,99 +295,663 @@
       "description": "Trầm hương trong đời sống, chuẩn bị cho các dịp lễ trong năm.",
       "position": 3,
       "noindex": false
+    },
+    {
+      "slug": "dung-tram-o-nha",
+      "name": "Dùng trầm ở nhà",
+      "description": "Cách bắt đầu với hương trầm, chuẩn bị góc dùng, để ý thông gió và chọn thời điểm phù hợp với không gian sống của bạn.",
+      "position": 10,
+      "metaTitle": "Dùng trầm ở nhà",
+      "metaDescription": "Cách bắt đầu với hương trầm, chuẩn bị góc dùng, để ý thông gió và chọn thời điểm phù hợp với không gian sống của bạn.",
+      "noindex": false
+    },
+    {
+      "slug": "nu-tram-va-lu-xong",
+      "name": "Nụ trầm và lư xông",
+      "description": "Cách chọn nụ trầm và lư xông, kiểm tra đế phù hợp, xử lý khi nụ tắt giữa chừng và dọn tro sau khi sử dụng.",
+      "position": 11,
+      "metaTitle": "Nụ trầm và lư xông",
+      "metaDescription": "Cách chọn nụ trầm và lư xông, kiểm tra đế phù hợp, xử lý khi nụ tắt giữa chừng và dọn tro sau khi sử dụng.",
+      "noindex": false
+    },
+    {
+      "slug": "nhang-tram-va-nguon-goc",
+      "name": "Nhang trầm và nguồn gốc",
+      "description": "Tìm hiểu thành phần, quy cách và giá nhang trầm, cách đọc xuất xứ và những câu nên hỏi người bán trước khi đặt.",
+      "position": 12,
+      "metaTitle": "Nhang trầm và nguồn gốc",
+      "metaDescription": "Tìm hiểu thành phần, quy cách và giá nhang trầm, cách đọc xuất xứ và những câu nên hỏi người bán trước khi đặt.",
+      "noindex": false
+    },
+    {
+      "slug": "chon-va-cham-vong-tram",
+      "name": "Chọn và chăm vòng trầm",
+      "description": "Hướng dẫn đo cổ tay, chọn cỡ hạt, đeo chuỗi 108 hạt và kiểm tra dây để chọn vòng trầm hợp cách bạn dùng mỗi ngày.",
+      "position": 13,
+      "metaTitle": "Chọn và chăm vòng trầm",
+      "metaDescription": "Hướng dẫn đo cổ tay, chọn cỡ hạt, đeo chuỗi 108 hạt và kiểm tra dây để chọn vòng trầm hợp cách bạn dùng mỗi ngày.",
+      "noindex": false
+    },
+    {
+      "slug": "qua-tang-va-nep-nha",
+      "name": "Quà tặng và nếp nhà",
+      "description": "Gợi ý chọn quà trầm cho sinh nhật, tân gia và ngày Tết, từ cách cân nhắc người nhận đến lời nhắn gửi kèm món quà.",
+      "position": 14,
+      "metaTitle": "Quà tặng và nếp nhà",
+      "metaDescription": "Gợi ý chọn quà trầm cho sinh nhật, tân gia và ngày Tết, từ cách cân nhắc người nhận đến lời nhắn gửi kèm món quà.",
+      "noindex": false
     }
   ],
   "posts": [
     {
       "title": "Cách phân biệt trầm hương thật",
       "slug": "cach-phan-biet-tram-huong-that",
-      "excerpt": "Vài mẹo nhỏ để bạn tự nhìn, tự ngửi trầm ngay tại nhà, kèm những câu nên hỏi người bán trước khi mua.",
-      "content": "Mới bắt đầu chơi trầm, ai cũng sợ mua nhầm hàng tẩm hương liệu. Tin vui là có vài điều bạn tự quan sát được ở nhà, không cần dụng cụ gì đặc biệt. Có điều, mỗi dấu hiệu chỉ là một gợi ý, bạn nên xem cùng lúc nhiều dấu hiệu thay vì tin hẳn vào một cái.\n\n## Nhìn vân gỗ\n\nTrầm là phần gỗ đã tích tinh dầu, nên vân thường có chỗ sẫm chỗ sáng xen nhau, không đều tăm tắp. Hạt vòng đều màu hoàn toàn và bóng như phủ sơn thì nhiều khả năng đã qua xử lý bề mặt.\n\n## Ngửi khi chưa đốt\n\nTrầm thường có mùi gỗ nhẹ, phải đưa sát mũi mới thấy rõ. Vừa mở hộp đã thơm nồng cả phòng thì mùi đó dễ đến từ hương liệu thêm vào.\n\n## Ngửi khi đốt\n\nQuan trọng nhất là bạn thấy dễ chịu. Nếu khói làm bạn hắc, cay mắt hay nhức đầu, hãy dừng lại, mở cửa cho thoáng, rồi hỏi lại người bán về thành phần.\n\n## Hỏi người bán\n\n- Đây là trầm tự nhiên hay trầm cấy, có trộn thêm gì không.\n- Hàng có nguồn gốc từ đâu, có giấy tờ gì đi kèm.\n- Nếu không đúng mô tả thì đổi trả thế nào.\n\nNgười bán đàng hoàng sẽ trả lời rõ ràng, hoặc nói thật là chưa có thông tin. Bạn cứ hỏi, đừng ngại.\n\n## Ở An Chi\n\nMỗi sản phẩm của shop chỉ ghi những gì shop biết chắc: số lượng, quy cách, và xuất xứ khi có căn cứ. Thông tin nào chưa xác minh được, shop để trống chứ không đoán. Có gì thắc mắc, bạn nhắn shop ở khung chat nhé.",
+      "excerpt": "Một buổi chọn vòng cùng Mai, từ nhìn vân gỗ đến hỏi nguồn phôi và đối chiếu mô tả. Bạn sẽ biết dấu hiệu nào hữu ích và khi nào cần thêm bằng chứng.",
+      "content": "Mai muốn tặng chị gái một chiếc vòng gỗ vào dịp sinh nhật. Tối thứ Sáu, cô mở hai trang bán hàng. Một chiếc có vân nâu đậm, một chiếc nhạt màu hơn. Cả hai đều được gọi là vòng trầm thật. Mai định chọn chiếc sẫm hơn, rồi chợt nhận ra mình chưa biết vì sao màu gỗ lại đáng tin hơn dòng mô tả bên dưới.\n\nMai là nhân vật trong tình huống minh họa.\n\n## Một bức ảnh đủ để nhìn thấy gì?\n\nMai xin ảnh của đúng chiếc vòng đang bán, chụp dưới ánh sáng thường. Cô nhờ người bán chụp cả một hạt ở gần nút dây. Lúc nhìn kỹ, cô thấy màu và vân rõ hơn, đồng thời nhận ra chiếc vòng lên ảnh dưới đèn vàng trông đậm hơn hẳn. Hai bức ảnh giúp cô hình dung món sẽ nhận. Chúng chưa cho biết phôi gỗ đến từ đâu hay bề mặt đã được xử lý thế nào.\n\nNếu đang xem vòng qua mạng, bạn có thể hỏi một câu giống Mai. “Shop gửi giúp mình ảnh đúng chiếc vòng này dưới ánh sáng thường, và cho mình biết hạt có được phủ gì trên bề mặt không nhé?” Hãy giữ ảnh cùng tên mẫu. Khi mở gói, bạn có điểm để đối chiếu, kể cả khi màu trên màn hình và màu thực tế nhìn hơi khác.\n\n## Mùi và thử chìm có trả lời được câu hỏi không?\n\nHôm sau, Mai có dịp ngửi thử hai mẫu. Một chiếc có mùi rõ ngay khi mở hộp, chiếc kia phải đưa gần mới nhận ra. Cô ghi vào điện thoại chiếc nào mình thích hơn. Cường độ mùi chưa đủ để xác định có thêm hương liệu hay không. Muốn làm rõ, cô cần hỏi về thành phần hoặc cách xử lý của từng mẫu.\n\nMột người bạn gửi Mai video thử gỗ bằng nước. Cô xem rồi đóng lại. Chuyện một miếng gỗ nổi hay chìm còn liên quan đến khối lượng riêng và đặc điểm của mẫu. Một lần thả vòng xuống nước không cho cô biết nguồn phôi hay cách trầm hình thành, trong khi món quà lại có cả dây và hạt cần giữ khô. Cô cũng bỏ qua ý định đốt hay cạo thử hạt trên chiếc vòng định tặng.\n\n## Câu hỏi giúp Mai chọn được món quà\n\nMai quay lại đoạn chat và hỏi người bán đang gọi tên loại phôi nào, dựa vào thông tin nào, và thông tin đó có liên quan tới chiếc vòng cô chọn hay không. Nếu người bán gửi tài liệu, cô xem tài liệu ghi về vùng nguyên liệu, lô hàng hay chỉ giới thiệu chung về cửa hàng. Cô hỏi thêm cách xử lý nếu món nhận được khác ảnh hoặc mô tả.\n\nCuối cùng, Mai chọn chiếc vòng vừa ngân sách, có ảnh rõ và lời giải thích đủ cụ thể để đối chiếu. Tối ấy, cô viết vào thiệp rằng mình chọn màu gỗ này vì nhớ chiếc áo chị hay mặc. Sau mấy lần đọc mô tả và hỏi lại, cô thấy phần đáng giữ cho những lần mua sau là thói quen tách điều mình thích khỏi điều mình có bằng chứng để tin.\n\nĐọc tiếp [Trầm tự nhiên và trầm cấy](/bai-viet/tram-tu-nhien-va-tram-cay).",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "Mẹo tự nhận biết trầm hương ở nhà: nhìn vân gỗ, ngửi khi chưa đốt và khi đốt, cùng những câu nên hỏi người bán về loại trầm, nguồn gốc và đổi trả.",
+      "metaDescription": "Một buổi chọn vòng cùng Mai, từ nhìn vân gỗ đến hỏi nguồn phôi và đối chiếu mô tả. Bạn sẽ biết dấu hiệu nào hữu ích và khi nào cần thêm bằng chứng.",
       "noindex": false,
       "featured": false,
       "category": "kien-thuc-tram-huong",
-      "publishedAt": "2026-10-05T01:00:00.000Z"
+      "publishedAt": "2026-10-05T01:00:00.000Z",
+      "metaTitle": "Cách phân biệt trầm hương thật",
+      "focusKeyword": "cách phân biệt trầm hương thật"
     },
     {
       "title": "Trầm tự nhiên và trầm cấy khác nhau thế nào",
       "slug": "tram-tu-nhien-va-tram-cay",
-      "excerpt": "Hai chữ hay gặp khi đọc mô tả trầm hương. Hiểu sơ qua để chọn đúng món hợp với mình.",
-      "content": "Đọc mô tả trầm hương, bạn sẽ hay gặp hai chữ \"tự nhiên\" và \"cấy\". Hiểu sơ qua hai loại này giúp bạn đọc thông tin sản phẩm dễ hơn và chọn đúng món mình cần.\n\n## Trầm hình thành thế nào\n\nTrầm là phần gỗ của cây dó bầu đã tích tinh dầu. Khi bị tổn thương, cây tiết dầu để tự bảo vệ, và phần gỗ quanh vết thương dần sẫm màu, có mùi thơm.\n\n## Trầm tự nhiên\n\nCây bị tổn thương do tự nhiên, như gãy cành, sét đánh hay côn trùng. Quá trình tích dầu kéo dài và khó đoán, nên trầm tự nhiên hiếm và giá cao.\n\n## Trầm cấy\n\nNgười trồng chủ động tạo vết thương trên thân cây dó để cây tiết dầu. Thời gian ngắn hơn, nguồn hàng đều hơn, giá cũng dễ chịu hơn. Trầm cấy vẫn là trầm thật, dùng để xông phòng hay làm nhang hằng ngày đều ổn.\n\n## Vậy nên chọn loại nào\n\nNếu bạn dùng trầm cho những buổi tối thư giãn, góc làm việc hay thắp hằng ngày, trầm cấy là lựa chọn vừa túi tiền. Trầm tự nhiên hợp với người đã quen mùi trầm và muốn sưu tầm.\n\nDù chọn loại nào, điều quan trọng là người bán ghi rõ đó là loại gì. An Chi chỉ ghi loại trầm khi có căn cứ từ nhà cung cấp, chưa chắc thì để trống.",
+      "excerpt": "Cùng Mai tìm hiểu trầm tự nhiên và trầm cấy qua hai câu hỏi về cây dó, cách hình thành trầm và thông tin cần hỏi khi mua vòng, nhang hoặc nụ.",
+      "content": "Sau lần chọn vòng tặng chị, Mai vẫn nhớ một câu trong phần mô tả sản phẩm. “Trầm cấy từ cây dó trồng.” Cô đọc đi đọc lại, cố hiểu chữ “cấy” đang nói về việc trồng cây hay cách phần gỗ có trầm hình thành. Cuối tuần, khi có thời gian đọc kỹ hơn, cô mở sổ và chia trang giấy thành hai cột.\n\nMai là nhân vật trong tình huống minh họa.\n\n## Cây mọc ở đâu và trầm hình thành thế nào?\n\nỞ cột đầu, Mai viết “Nguồn của cây”. Cây có thể mọc ngoài tự nhiên hoặc được trồng. Ở cột thứ hai, cô viết “Cách hình thành trầm”. Trầm là phần gỗ tích nhựa thơm. Nghiên cứu trên cây dó thuộc chi Aquilaria phân biệt sự hình thành trầm do tác động xảy ra trong tự nhiên và sự hình thành trầm do con người chủ động gây tạo. Vì vậy, khi nghe một người bán gọi “trầm tự nhiên”, Mai hỏi họ đang nói về nguồn cây, cách tạo trầm hay cả hai.\n\nĐọc thêm [Nghiên cứu so sánh sự hình thành trầm tự nhiên và gây tạo ở Aquilaria malaccensis](https://pmc.ncbi.nlm.nih.gov/articles/PMC7992328/).\n\nVới “trầm cấy”, Mai hiểu người bán đang nói về phần gỗ tạo trầm có sự can thiệp chủ động. Điều này có thể giải thích một phần câu chuyện về nguồn nguyên liệu. Muốn biết chiếc vòng hoặc hộp nhang cụ thể dùng thứ gì, cô vẫn cần thông tin đi cùng món hàng.\n\n## Hai tin nhắn cho hai món khác nhau\n\nVới chiếc vòng, Mai hỏi “Loại phôi này được mô tả thế nào và shop có thông tin nào về đúng lô phôi đang dùng không?” Cô muốn biết cái tên trên trang bán gắn với chiếc vòng nào, nhất là khi cùng một mẫu có nhiều đợt làm.\n\nCô cũng đang chọn một hộp nhang cho nhà. Lần này, câu hỏi đổi thành “Phần bột trong hộp là loại gì, và còn thành phần nào khác được ghi trên nhãn không?” Tên gỗ mô tả phần nguyên liệu người bán nhắc đến. Hộp nhang là thành phẩm, nên cô xem thêm quy cách và hướng dẫn sử dụng. Với một hộp nụ, cô sẽ hỏi tương tự và xem chiếc đế ở nhà có phù hợp hay không.\n\n## Khi người bán mới xác nhận được một phần\n\nMột câu trả lời có thể nói rõ nơi làm vòng mà chưa cho biết nguồn cây. Mai ghi nhận đúng phần đã được giải thích. Nếu nguồn phôi là lý do chính khiến cô định trả thêm tiền, cô sẽ hỏi tiếp hoặc để món đó lại. Nếu chỉ cần một chiếc vòng vừa tay, cô vẫn xem ảnh, số đo và chính sách đổi size như ở lần mua đầu.\n\nGấp sổ lại, Mai nhìn hai cột mình đã viết. Cô có thể chưa nhớ hết các cách gọi trên thị trường, nhưng giờ đã biết cách hỏi cho rõ. Nơi cây sinh trưởng, cách gỗ tạo trầm và thành phần của món hoàn thiện là ba điều nên đọc riêng khi mua.\n\nĐọc tiếp [Cách phân biệt trầm hương thật](/bai-viet/cach-phan-biet-tram-huong-that).",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "Trầm tự nhiên và trầm cấy khác nhau thế nào: cách trầm hình thành, vì sao giá chênh nhau, nên chọn loại nào cho xông phòng, thắp hằng ngày hay sưu tầm.",
+      "metaDescription": "Cùng Mai tìm hiểu trầm tự nhiên và trầm cấy qua hai câu hỏi về cây dó, cách hình thành trầm và thông tin cần hỏi khi mua vòng, nhang hoặc nụ.",
       "noindex": false,
       "featured": false,
       "category": "kien-thuc-tram-huong",
-      "publishedAt": "2026-10-12T01:00:00.000Z"
+      "publishedAt": "2026-10-12T01:00:00.000Z",
+      "metaTitle": "Trầm tự nhiên và trầm cấy",
+      "focusKeyword": "trầm tự nhiên và trầm cấy"
     },
     {
       "title": "Cách đốt nụ trầm đúng cách",
       "slug": "cach-dot-nu-tram",
-      "excerpt": "Chỉ cần một chiếc lư nhỏ và vài phút: châm lửa, thổi tắt, đặt vào lư là xong.",
-      "content": "Đốt nụ trầm dễ hơn bạn nghĩ, chỉ cần vài phút và một chiếc lư nhỏ. Làm đúng mấy bước dưới đây là nụ cháy đều, khói lên nhẹ nhàng.\n\n## Bạn cần gì\n\n- Một chiếc lư gốm hoặc đĩa chịu nhiệt.\n- Một lớp cát mỏng lót đáy lư, nếu có.\n- Bật lửa hoặc nến.\n\n## Ba bước\n\n### Châm lửa\n\nCầm phần đáy nụ, hơ đầu nhọn trên lửa vài giây đến khi bén.\n\n### Thổi tắt\n\nĐể lửa cháy một chút rồi thổi nhẹ. Đầu nụ đỏ âm ỉ và có làn khói mỏng bay lên là được.\n\n### Đặt vào lư\n\nĐặt nụ đứng vững trên lư. Lư có nắp đục lỗ thì đậy lại để khói toả đều.\n\n## Nếu nụ tắt giữa chừng\n\nThường là do lần đầu lửa chưa bén đủ. Bạn châm lại, đợi lửa bén lâu hơn một chút rồi mới thổi. Cất nụ trong hộp kín cũng giúp nụ không bị ẩm, dễ cháy hơn.\n\n## Cho an toàn\n\nĐặt lư xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Mở hé cửa cho phòng thoáng. Đợi tro nguội hẳn rồi mới đổ.\n\nMuốn thử thì hộp nụ trầm hương 30 nụ của An Chi là điểm bắt đầu dễ nhất.",
+      "excerpt": "Hướng dẫn chuẩn bị đế chịu nhiệt, châm nụ đúng chỉ dẫn, theo dõi trong lúc cháy và dọn tro sau khi nguội cho người lần đầu dùng nụ trầm.",
+      "content": "## Chuẩn bị chỗ đặt\n\nĐặt nụ đứng vững trên mặt đỡ chịu nhiệt, xa giấy, rèm, trẻ nhỏ và thú cưng. Chọn nơi thông thoáng và tránh gió mạnh tạt vào đế.\n\n## Châm theo chỉ dẫn trên hộp\n\nChâm đầu nụ khi nụ đã đứng vững và làm theo hướng dẫn của mẫu đang dùng để tắt ngọn lửa, giữ phần đầu cháy âm ỉ. Ở lại theo dõi. Nếu cần kết thúc sớm, dập theo cách được hướng dẫn và kiểm tra nụ đã tắt hẳn.\n\n## Chờ nguội rồi dọn\n\nChờ đế và tro nguội hẳn trước khi di chuyển hoặc đổ tro. Cất phần nụ chưa dùng vào hộp kín và để ở nơi khô.",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "Hướng dẫn đốt nụ trầm cho người mới: chuẩn bị lư, châm lửa, thổi tắt để nụ cháy âm ỉ, xử lý khi nụ tắt giữa chừng và vài lưu ý an toàn.",
+      "metaDescription": "Hướng dẫn chuẩn bị đế chịu nhiệt, châm nụ đúng chỉ dẫn, theo dõi trong lúc cháy và dọn tro sau khi nguội cho người lần đầu dùng nụ trầm.",
       "noindex": false,
       "featured": false,
       "category": "huong-dan-su-dung",
-      "publishedAt": "2026-10-18T01:00:00.000Z"
+      "publishedAt": "2026-10-18T01:00:00.000Z",
+      "metaTitle": "Cách đốt nụ trầm",
+      "focusKeyword": "cách đốt nụ trầm",
+      "products": [
+        "nu-tram-huong"
+      ]
     },
     {
       "title": "Bảo quản vòng tay trầm hương để giữ mùi lâu",
       "slug": "bao-quan-vong-tay-tram-huong",
-      "excerpt": "Chăm một chút thôi là vòng trầm đeo được lâu mà mùi vẫn dễ chịu.",
-      "content": "Vòng trầm là gỗ tự nhiên, nên chỉ cần chăm một chút là vòng đeo được lâu mà mùi vẫn dễ chịu.\n\n## Nên làm\n\n- Lau vòng bằng khăn mềm, khô sau những ngày đeo nhiều.\n- Cất vòng trong túi vải hoặc hộp nhỏ khi không đeo.\n- Để ý dây: thấy dây giãn hay sờn thì thay dây mới, đừng đợi tới lúc đứt.\n\n## Nên tránh\n\n- Đeo vòng khi tắm, đi bơi hay rửa bát.\n- Xịt nước hoa, thoa kem dưỡng trực tiếp lên hạt.\n- Để vòng dưới nắng gắt hoặc gần chỗ nóng.\n\n## Khi vòng nhạt mùi\n\nMùi trầm nhạt dần theo thời gian là chuyện bình thường của gỗ. Bạn thử cất vòng trong hộp kín vài ngày, lúc lấy ra sẽ thấy mùi rõ hơn. Đeo thường xuyên, hơi ấm của da cũng làm hương trầm toả nhẹ.",
+      "excerpt": "Cách lau và cất vòng trầm sau khi đeo, những lúc nên tháo vòng và cách kiểm tra dây để bạn chủ động thay khi thấy sờn hoặc giãn.",
+      "content": "## Lau và cất sau khi dùng\n\nLau nhẹ bằng khăn mềm khô nếu vòng bám bụi. Để vòng trong túi sạch hoặc hộp riêng, tránh chỗ nóng và nắng trực tiếp. Tháo vòng khi tắm, đi bơi hoặc làm việc với nước. Tránh xịt nước hoa hoặc thoa kem trực tiếp lên hạt.\n\n## Kiểm tra dây và nút xâu\n\nĐặt vòng trên khăn sáng để nhìn đoạn dây giữa hạt. Nếu dây sờn, giãn hoặc nút lỏng, cất vòng rồi sắp xếp thay dây. Bạn có thể chụp lại thứ tự hạt nếu muốn giữ cách phối. Khi thấy mùi khác đi, xem lại cách cất và hỏi shop về chất liệu của đúng mẫu trước khi xử lý.",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "Cách bảo quản vòng tay trầm hương: lau bằng khăn khô, cất trong túi vải, tránh nước, nước hoa và nắng gắt, thay dây khi thấy giãn, giữ mùi khi vòng nhạt hương.",
+      "metaDescription": "Cách lau và cất vòng trầm sau khi đeo, những lúc nên tháo vòng và cách kiểm tra dây để bạn chủ động thay khi thấy sờn hoặc giãn.",
       "noindex": false,
       "featured": false,
       "category": "huong-dan-su-dung",
-      "publishedAt": "2026-10-22T01:00:00.000Z"
+      "publishedAt": "2026-10-22T01:00:00.000Z",
+      "metaTitle": "Cách bảo quản vòng tay trầm hương",
+      "focusKeyword": "cách bảo quản vòng tay trầm hương",
+      "products": [
+        "vong-tay-tram-huong-108-hat"
+      ]
     },
     {
       "title": "Chuẩn bị nhang trầm cho rằm tháng Giêng",
       "slug": "chuan-bi-nhang-tram-ram-thang-gieng",
-      "excerpt": "Chọn loại nhang, ước lượng số lượng và đặt sớm một chút để không phải vội vào phút chót.",
-      "content": "Rằm tháng Giêng là dịp nhiều nhà thắp hương nhất năm. Chuẩn bị sớm một chút để không phải chạy đi mua vào phút chót.\n\n## Chọn loại nhang\n\n- Nhang có tăm: dễ cắm, hợp lư hương lớn trên bàn thờ.\n- Nhang không tăm: cháy hết, ít tàn, hợp căn hộ hay phòng kín.\n\nDù chọn loại nào, hãy xem thành phần trên hộp. Nhang trầm nên ghi rõ làm từ bột trầm và có thêm gì khác hay không.\n\n## Cần bao nhiêu\n\nBạn đếm thử nhà mình thắp mấy nén mỗi lần, mấy lần mỗi ngày rồi nhân lên là ra. Ví dụ thắp 3 nén mỗi tối thì một hộp 100 nén dùng được khoảng một tháng.\n\n## Đặt trước bao lâu\n\nDịp lễ đơn vị vận chuyển thường đông đơn, hàng có thể về chậm hơn ngày thường. Bạn nên đặt trước ít nhất một tuần cho chắc.\n\nNhang trầm hương cao cấp của An Chi đóng hộp 100 nén, bạn xem ở mục Nhang trầm hương nhé.",
+      "excerpt": "Gợi ý xem lại nhang còn trong nhà, chọn nén vừa lư, tính lượng theo nếp thắp hương và đối chiếu ngày nhận hàng trước rằm tháng Giêng.",
+      "content": "## Xem hộp nhang và lư đang dùng\n\nHỏi gia đình thường dùng loại nhang nào, xem nhãn và kiểm tra chiều dài có vừa lư. Tính số nén theo số lần và số nén nhà bạn thực sự dùng trong dịp này. Kiểm tra hộp còn lại trước khi đặt thêm.\n\n## Thu xếp từ ngày cần dùng\n\nNếu phải mua, hỏi thời gian chuẩn bị và ngày nhận hàng thực tế. Khi thắp, giữ lư ở nơi thông thoáng, xa đồ giấy hoặc rèm. Ở lại trông cho đến khi tàn tắt hẳn. Sau dịp rằm, đậy kín hộp và cất nơi khô.",
       "authorName": "Ban biên tập An Chi",
       "status": "PUBLISHED",
-      "metaDescription": "Chuẩn bị nhang trầm cho rằm tháng Giêng: chọn nhang có tăm hay không tăm, đọc thành phần, cách ước lượng số nén cần dùng và nên đặt trước bao lâu.",
+      "metaDescription": "Gợi ý xem lại nhang còn trong nhà, chọn nén vừa lư, tính lượng theo nếp thắp hương và đối chiếu ngày nhận hàng trước rằm tháng Giêng.",
       "noindex": false,
       "featured": false,
       "category": "van-hoa-va-dip-le",
-      "publishedAt": "2026-10-28T01:00:00.000Z"
+      "publishedAt": "2026-10-28T01:00:00.000Z",
+      "metaTitle": "Chuẩn bị nhang trầm rằm tháng Giêng",
+      "focusKeyword": "chuẩn bị nhang trầm rằm tháng giêng",
+      "products": [
+        "nhang-tram-huong-cao-cap"
+      ]
     },
     {
       "title": "Xông trầm ở góc làm việc cho người mới bắt đầu",
       "slug": "xong-tram-o-goc-lam-viec",
-      "excerpt": "Một nụ trầm nhỏ trên bàn làm việc đủ làm buổi chiều dịu đi. Vài mẹo để bắt đầu mà không thấy ngột.",
-      "content": "Một nụ trầm nhỏ trên bàn làm việc đủ làm buổi chiều dịu đi. Đây là vài điều để bạn bắt đầu mà không thấy ngột.\n\n## Chọn nụ hay nhang\n\nNụ trầm cho khói rõ và hương lan nhanh, hợp khi bạn muốn cả góc phòng thơm. Nhang thì khói mảnh hơn, hợp phòng nhỏ hoặc người nhạy với khói. Chưa biết mình hợp loại nào, bạn cứ bắt đầu với một hộp nụ rồi thử dần.\n\n## Đặt lư ở đâu\n\nĐặt lư trên mặt phẳng không bắt lửa, xa giấy tờ, rèm và quạt thổi thẳng. Một chiếc lư nhỏ vừa lòng bàn tay là đủ cho bàn làm việc.\n\n## Xông bao lâu\n\nPhòng nhỏ chỉ cần một nụ hoặc một nén. Mở hé cửa cho không khí lưu thông, đừng xông liên tục nhiều giờ trong phòng kín.\n\n## Vài thói quen nhỏ\n\n- Đốt một nụ trước khi bắt đầu việc cần tập trung.\n- Thắp một nén lúc dọn bàn cuối ngày, như một cách khép lại giờ làm.\n- Cất nụ, nhang trong hộp kín để giữ mùi.\n\nĐể tro nguội hẳn rồi mới đổ nhé.",
+      "excerpt": "Cách sắp một chỗ đặt lư vững, giữ khoảng cách với giấy tờ và luồng gió, đồng thời chọn lúc có thể ở lại trông trong khi đốt trầm.",
+      "content": "## Tách lư khỏi khu để giấy tờ\n\nChọn mặt chịu nhiệt, chắc, cách xa sổ sách, dây điện và rèm. Để đế nằm ngoài đường đặt tay và tránh sát mép bàn. Chọn nơi có thể thông gió và tránh gió tạt thẳng vào tàn.\n\n## Chọn lúc ít phải rời bàn\n\nNếu sắp họp, ra ngoài hoặc chuyển phòng, hãy để dành trầm cho lúc khác. Khi châm, trông lư trong suốt thời gian dùng. Nếu thấy khó chịu, dập theo hướng dẫn và thông gió. Đợi tro nguội hẳn rồi mới dọn bàn.",
       "authorName": "An Chi Trầm Hương",
       "status": "PUBLISHED",
-      "metaDescription": "Xông trầm ở bàn làm việc và phòng ngủ cho người mới: chọn nụ trầm hay nhang, đặt lư ở đâu, xông bao lâu để phòng thơm mà vẫn thoáng.",
+      "metaDescription": "Cách sắp một chỗ đặt lư vững, giữ khoảng cách với giấy tờ và luồng gió, đồng thời chọn lúc có thể ở lại trông trong khi đốt trầm.",
       "noindex": false,
       "featured": false,
       "category": "huong-dan-su-dung",
-      "publishedAt": "2026-10-20T01:00:00.000Z"
+      "publishedAt": "2026-10-20T01:00:00.000Z",
+      "metaTitle": "Xông trầm ở góc làm việc",
+      "focusKeyword": "xông trầm ở góc làm việc",
+      "products": [
+        "nu-tram-huong"
+      ]
     },
     {
       "title": "Chọn nhang trầm cho bàn thờ gia đình",
       "slug": "chon-nhang-tram-cho-ban-tho",
-      "excerpt": "Nhang trên bàn thờ được thắp mỗi ngày, chọn kỹ một lần là yên tâm lâu dài.",
-      "content": "Nhang trên bàn thờ được thắp mỗi ngày, nên chọn kỹ một lần là yên tâm lâu dài.\n\n## Đọc thành phần\n\nHộp nhang nên ghi rõ làm từ bột trầm, dùng keo kết dính gì và có thêm hương liệu hay không. Không thấy ghi thì bạn hỏi người bán trước khi mua.\n\n## Có tăm hay không tăm\n\nNhang có tăm dễ cắm, hợp lư lớn. Nhang không tăm cháy hết, ít tàn, hợp bàn thờ trong căn hộ, phòng kín.\n\n## Nhận ra nhang có hương liệu\n\nNhang tẩm hương liệu thường thơm nồng ngay cả khi chưa đốt, và lần nào mua mùi cũng y hệt nhau. Nhang từ bột trầm có mùi gỗ nhẹ khi chưa đốt, mỗi mẻ có thể khác nhau một chút vì gỗ mỗi đợt mỗi khác.\n\n## Bảo quản\n\nĐể nhang nơi khô ráo, tránh nắng trực tiếp. Hộp đã mở thì đậy kín hoặc cho vào túi zip để nhang không bị ẩm.",
+      "excerpt": "Xem cách chọn nén nhang vừa với lư, đọc thông tin thành phần trên hộp và chuẩn bị góc thờ thông thoáng khi thắp hương cùng gia đình.",
+      "content": "## Chọn nén vừa với lư\n\nHỏi người trong nhà kiểu nhang quen dùng, đối chiếu thân, chiều dài và khoảng trống quanh lư. Đế hoặc lư cần giữ nén chắc và có chỗ đón tro.\n\n## Xem nhãn của hộp đang chọn\n\nĐọc tên phần bột và xem có thông tin về chất kết dính, tăm hoặc hương bổ sung không. Nếu chưa rõ, xin ảnh nhãn hoặc hỏi người bán. Mùi khi mở hộp giúp bạn mô tả cảm nhận, chưa đủ để xác nhận thành phần.\n\n## Chuẩn bị trước khi thắp\n\nThông gió, để xa giấy và rèm, ở lại trông. Hộp dùng dở nên đậy lại và cất nơi khô.",
       "authorName": "An Chi Trầm Hương",
       "status": "PUBLISHED",
-      "metaDescription": "Cách chọn nhang trầm cho bàn thờ gia đình: đọc thành phần, chọn nhang có tăm hay không tăm, nhận ra nhang tẩm hương liệu và bảo quản để nhang không ẩm.",
+      "metaDescription": "Xem cách chọn nén nhang vừa với lư, đọc thông tin thành phần trên hộp và chuẩn bị góc thờ thông thoáng khi thắp hương cùng gia đình.",
       "noindex": false,
       "featured": false,
       "category": "van-hoa-va-dip-le",
-      "publishedAt": "2026-10-27T01:00:00.000Z"
+      "publishedAt": "2026-10-27T01:00:00.000Z",
+      "metaTitle": "Cách chọn nhang trầm cho bàn thờ",
+      "focusKeyword": "cách chọn nhang trầm cho bàn thờ",
+      "products": [
+        "nhang-tram-huong-cao-cap"
+      ]
+    },
+    {
+      "title": "Trầm hương cho người mới nên bắt đầu từ đâu?",
+      "slug": "tram-huong-cho-nguoi-moi",
+      "category": "dung-tram-o-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-29T20:00:00.000Z",
+      "excerpt": "Lần đầu chọn trầm, bạn có thể bắt đầu bằng một câu đơn giản. Mình muốn tìm một mùi hương để thưởng thức lúc ở nhà, hay đang tìm một món có thể mang theo…",
+      "content": "Lần đầu chọn trầm, bạn có thể bắt đầu bằng một câu đơn giản. Mình muốn tìm một mùi hương để thưởng thức lúc ở nhà, hay đang tìm một món có thể mang theo mỗi ngày? Hai câu trả lời dẫn bạn tới những lựa chọn rất khác nhau.\n\n## Chọn theo cách bạn muốn dùng\n\nNụ và nhang cần một góc thông thoáng, đế phù hợp và thời gian để ở lại trông. Vòng gỗ là lựa chọn nếu bạn thích một phụ kiện có thể mang theo. Khi xem vòng, cỡ cổ tay và cảm giác khi đeo đáng để hỏi trước cả màu hạt.\n\n## Mua vừa đủ để hiểu sở thích\n\nBạn có thể chọn quy cách nhỏ, đọc nhãn và hỏi rõ thứ gì đi kèm. Nếu thử loại đốt, chọn lúc rảnh và hỏi người ở cùng trước. Sau lần đầu, ghi lại một điều bạn thích và một điều bạn muốn đổi. Chừng đó đã đủ để lần mua sau có chủ đích hơn.\n\nĐọc tiếp [Cách đốt nụ trầm](/bai-viet/cach-dot-nu-tram)",
+      "focusKeyword": "trầm hương cho người mới",
+      "metaTitle": "Trầm hương cho người mới nên bắt đầu từ đâu?",
+      "metaDescription": "Lần đầu chọn trầm, bạn có thể bắt đầu bằng một câu đơn giản. Mình muốn tìm một mùi hương để thưởng thức lúc ở nhà, hay đang tìm một món có thể mang theo…",
+      "noindex": false,
+      "products": [
+        "nu-tram-huong"
+      ]
+    },
+    {
+      "title": "Nên chọn nụ trầm hay nhang trầm?",
+      "slug": "nen-chon-nu-tram-hay-nhang-tram",
+      "category": "dung-tram-o-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T01:00:00.000Z",
+      "excerpt": "Nụ trầm đứng trên đế, còn nhang cần chỗ giữ thân và hứng tro. Sự khác nhau này nghe nhỏ, nhưng chính chiếc đế bạn đang có và nơi bạn định dùng thường giúp…",
+      "content": "Nụ trầm đứng trên đế, còn nhang cần chỗ giữ thân và hứng tro. Sự khác nhau này nghe nhỏ, nhưng chính chiếc đế bạn đang có và nơi bạn định dùng thường giúp quyết định nhanh nhất.\n\n## Nhìn vào chỗ đặt trước\n\nNếu dùng nụ, kiểm tra đáy có đứng vững trên mặt đỡ chịu nhiệt. Với nhang, chọn đế giữ nén chắc và đủ dài để hứng tro. Nhìn cạnh đế để biết đầu cháy có gần tường, kệ gỗ hoặc đồ đang để trên bàn hay không.\n\n## So quy cách của hai mẫu cụ thể\n\nĐọc số lượng, hướng dẫn và thành phần trên từng hộp. Nếu shop có ghi thời gian cháy, hỏi họ đã quan sát trên mẫu nào và trong điều kiện nào. Lượng khói cũng cần so trên đúng mẫu. Nếu nơi ở khó mở cửa cho thoáng, bạn có thể để dịp khác thử cả hai.",
+      "focusKeyword": "nên chọn nụ trầm hay nhang trầm",
+      "metaTitle": "Nên chọn nụ trầm hay nhang trầm?",
+      "metaDescription": "Nụ trầm đứng trên đế, còn nhang cần chỗ giữ thân và hứng tro. Sự khác nhau này nghe nhỏ, nhưng chính chiếc đế bạn đang có và nơi bạn định dùng thường giúp…",
+      "noindex": false,
+      "products": [
+        "nu-tram-huong",
+        "nhang-tram-huong-cao-cap"
+      ]
+    },
+    {
+      "title": "Lần đầu đốt trầm cần chuẩn bị gì?",
+      "slug": "chuan-bi-lan-dau-dot-tram",
+      "category": "dung-tram-o-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T06:00:00.000Z",
+      "excerpt": "Một góc đặt đế đã dọn gọn giúp lần đầu thử trầm dễ chịu hơn. Trước khi mở hộp, hãy dành vài phút để xem mặt bàn, luồng gió và thời gian bạn có thể ở lại.",
+      "content": "Một góc đặt đế đã dọn gọn giúp lần đầu thử trầm dễ chịu hơn. Trước khi mở hộp, hãy dành vài phút để xem mặt bàn, luồng gió và thời gian bạn có thể ở lại.\n\n## Chuẩn bị trước khi châm\n\nĐọc chỉ dẫn trên hộp. Đặt đế chịu nhiệt trên mặt phẳng chắc, xa giấy, rèm và mép bàn. Để những vật cần dùng trong tầm tay và giữ trẻ nhỏ, thú cưng khỏi khu vực đốt. Mở cửa cho không khí lưu thông, tránh đặt đế ngay nơi gió thổi mạnh vào tàn.\n\n## Dành thời gian cho cả lúc kết thúc\n\nChọn lúc bạn đang ở nhà và chưa phải rời đi. Nếu muốn dừng sớm, làm theo cách dập được hướng dẫn cho sản phẩm và kiểm tra phần cháy đã tắt hẳn. Chờ đế và tro nguội trước khi dọn. Cất phần còn lại vào hộp khô, để lần sau lấy ra vẫn dễ kiểm tra.\n\nĐọc tiếp [Cách đốt nụ trầm](/bai-viet/cach-dot-nu-tram)",
+      "focusKeyword": "lần đầu đốt trầm cần chuẩn bị gì",
+      "metaTitle": "Lần đầu đốt trầm cần chuẩn bị gì?",
+      "metaDescription": "Một góc đặt đế đã dọn gọn giúp lần đầu thử trầm dễ chịu hơn. Trước khi mở hộp, hãy dành vài phút để xem mặt bàn, luồng gió và thời gian bạn có thể ở lại.",
+      "noindex": false,
+      "products": [
+        "nu-tram-huong"
+      ]
+    },
+    {
+      "title": "Cách chọn lư xông trầm cho người mới",
+      "slug": "cach-chon-lu-xong-tram",
+      "category": "nu-tram-va-lu-xong",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-29T21:00:00.000Z",
+      "excerpt": "Chiếc lư hợp với bạn trước hết cần giữ được đúng loại trầm bạn định dùng. Nếu mua qua ảnh, hãy xem cả lòng lư và đáy lư, hai chỗ thường ít được chụp rõ nhất.",
+      "content": "Chiếc lư hợp với bạn trước hết cần giữ được đúng loại trầm bạn định dùng. Nếu mua qua ảnh, hãy xem cả lòng lư và đáy lư, hai chỗ thường ít được chụp rõ nhất.\n\n## Kiểm tra phần đỡ\n\nVới nụ, lòng lư cần có mặt đỡ chịu nhiệt để nụ đứng vững. Với nhang, hỏi lỗ cắm có vừa thân và phần hứng tro rộng đến đâu. Nếu lư có nắp, xem hướng dẫn về cách dùng nắp khi đốt và khi vệ sinh.\n\n## Thử bằng một lần đặt nguội\n\nĐặt lư ở chỗ bạn định dùng rồi thử đặt nụ hoặc cắm nén khi chưa châm. Nhìn từ bên cạnh để thấy khoảng trống quanh lư. Chọn mẫu có thể nhấc và vệ sinh thuận tay sau khi nguội. Đây là chi tiết dễ bỏ qua lúc mua và dễ nhận ra ngay lần đầu dọn tro.",
+      "focusKeyword": "cách chọn lư xông trầm",
+      "metaTitle": "Cách chọn lư xông trầm cho người mới",
+      "metaDescription": "Chiếc lư hợp với bạn trước hết cần giữ được đúng loại trầm bạn định dùng. Nếu mua qua ảnh, hãy xem cả lòng lư và đáy lư, hai chỗ thường ít được chụp rõ nhất.",
+      "noindex": false,
+      "products": [
+        "nu-tram-huong"
+      ]
+    },
+    {
+      "title": "Nụ trầm thường và nụ thác khói khác nhau thế nào?",
+      "slug": "nu-tram-thuong-va-nu-thac-khoi",
+      "category": "nu-tram-va-lu-xong",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T02:00:00.000Z",
+      "excerpt": "Nếu bạn từng xem một chiếc đế có làn khói chảy xuống như dòng nước, đó là hiệu ứng của bộ nụ và đế thác khói phù hợp. Khi mua, nhìn mặt dưới nụ sẽ giúp…",
+      "content": "Nếu bạn từng xem một chiếc đế có làn khói chảy xuống như dòng nước, đó là hiệu ứng của bộ nụ và đế thác khói phù hợp. Khi mua, nhìn mặt dưới nụ sẽ giúp bạn kiểm tra dễ hơn chỉ xem ảnh mặt trước.\n\n## Xem nụ và đế theo cặp\n\nNụ dùng cho thác khói thường có đường dẫn khói ở đáy. Đặt nụ theo hướng dẫn để đường dẫn thông với lỗ trên đế. Với nụ thường, chọn mặt đỡ chịu nhiệt và đủ phẳng. Hỏi shop trước nếu trang sản phẩm chưa ghi rõ kiểu nụ.\n\n## Chọn theo trải nghiệm bạn muốn\n\nNếu thích ngắm khói, xem video quay đúng cặp nụ và đế bạn định mua. Nếu muốn một góc dễ lau, xem trước các rãnh và chỗ khói đi qua. Hai kiểu đều cần nơi thông thoáng, một bề mặt ổn định và người trông trong lúc cháy.",
+      "focusKeyword": "nụ trầm thường và nụ thác khói",
+      "metaTitle": "Nụ trầm thường và nụ thác khói khác gì?",
+      "metaDescription": "Nếu bạn từng xem một chiếc đế có làn khói chảy xuống như dòng nước, đó là hiệu ứng của bộ nụ và đế thác khói phù hợp. Khi mua, nhìn mặt dưới nụ sẽ giúp…",
+      "noindex": false,
+      "products": [
+        "nu-tram-huong"
+      ]
+    },
+    {
+      "title": "Cách vệ sinh lư xông trầm sau khi dùng",
+      "slug": "cach-ve-sinh-lu-xong-tram",
+      "category": "nu-tram-va-lu-xong",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T17:00:00.000Z",
+      "excerpt": "Để lần sau lấy lư ra dùng ngay, bạn có thể dành vài phút dọn sau mỗi lần đốt. Việc đầu tiên luôn là chờ lư và tro nguội hẳn.",
+      "content": "Để lần sau lấy lư ra dùng ngay, bạn có thể dành vài phút dọn sau mỗi lần đốt. Việc đầu tiên luôn là chờ lư và tro nguội hẳn.\n\n## Dọn tro trước\n\nĐổ tro nguội vào nơi bỏ rác phù hợp. Với phần bám ở góc, dùng chổi mềm hoặc khăn để lấy ra từ từ. Nếu lư có khay rời, xử lý từng phần để dễ thấy cặn còn sót. Lư thác khói có thêm các đường dẫn, nên nhìn cả rãnh thấp và mặt dưới chỗ đặt nụ.\n\n## Lau theo chất liệu\n\nXem hướng dẫn của nhà sản xuất trước khi dùng nước hoặc chất tẩy. Với lư có lớp phủ hoặc nhiều vật liệu ghép, thử trên một vùng nhỏ nếu hướng dẫn cho phép. Hong khô hoàn toàn trước khi cất. Đặt lại lư lên bàn và kiểm tra đế có đứng chắc cho lần tới.",
+      "focusKeyword": "cách vệ sinh lư xông trầm",
+      "metaTitle": "Cách vệ sinh lư xông trầm sau khi dùng",
+      "metaDescription": "Để lần sau lấy lư ra dùng ngay, bạn có thể dành vài phút dọn sau mỗi lần đốt. Việc đầu tiên luôn là chờ lư và tro nguội hẳn.",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Nhang trầm làm từ gì? Cách đọc thành phần",
+      "slug": "nhang-tram-lam-tu-gi",
+      "category": "nhang-tram-va-nguon-goc",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-29T22:00:00.000Z",
+      "excerpt": "Trên hộp nhang, chữ “trầm” cho bạn biết tên dòng sản phẩm. Để hiểu thứ mình sẽ dùng, hãy đọc kỹ hơn phần nguyên liệu và cách nhà bán mô tả từng thành phần.",
+      "content": "Trên hộp nhang, chữ “trầm” cho bạn biết tên dòng sản phẩm. Để hiểu thứ mình sẽ dùng, hãy đọc kỹ hơn phần nguyên liệu và cách nhà bán mô tả từng thành phần.\n\n## Tìm những thông tin có thể đối chiếu\n\nHỏi phần bột là loại gì, chất kết dính được ghi thế nào, sản phẩm có tăm hoặc hương liệu bổ sung hay không. Công thức có thể khác giữa các dòng. Một ảnh rõ mặt sau hộp giúp bạn kiểm tra lại thông tin khi nhận hàng.\n\n## Hỏi về đúng hộp đang xem\n\nBạn có thể nhắn “Shop gửi giúp mình ảnh nhãn và phần thành phần của hộp này nhé”. Khi shop dùng một cụm rộng như “bột gỗ”, hỏi thêm họ có thể nói cụ thể đến mức nào. Lưu câu trả lời cùng tên mẫu để lần sau dễ so hai lựa chọn.",
+      "focusKeyword": "nhang trầm làm từ gì",
+      "metaTitle": "Nhang trầm làm từ gì? Cách đọc thành phần",
+      "metaDescription": "Trên hộp nhang, chữ “trầm” cho bạn biết tên dòng sản phẩm. Để hiểu thứ mình sẽ dùng, hãy đọc kỹ hơn phần nguyên liệu và cách nhà bán mô tả từng thành phần.",
+      "noindex": false,
+      "products": [
+        "nhang-tram-huong-cao-cap"
+      ]
+    },
+    {
+      "title": "Nhang trầm có tăm và không tăm khác gì nhau?",
+      "slug": "nhang-tram-co-tam-va-khong-tam",
+      "category": "nhang-tram-va-nguon-goc",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T03:00:00.000Z",
+      "excerpt": "Nếu nhà đã có một lư nhỏ, hãy để ý thân nhang trước khi chọn hộp mới. Nhang có tăm và nhang không tăm cần cách giữ khác nhau, nhất là khi chỗ đặt lư hẹp.",
+      "content": "Nếu nhà đã có một lư nhỏ, hãy để ý thân nhang trước khi chọn hộp mới. Nhang có tăm và nhang không tăm cần cách giữ khác nhau, nhất là khi chỗ đặt lư hẹp.\n\n## Nhìn vào cấu tạo\n\nNhang có tăm có lõi đỡ ở giữa. Nhang không tăm dùng chính phần thân làm nén, nên lỗ cắm phải vừa và giữ chắc. Với cả hai, hãy đối chiếu chiều dài, phần hứng tro và khoảng trống trước khi châm.\n\n## So mùi và khói trên đúng mẫu\n\nKiểu thân nhang chỉ là một phần của trải nghiệm. Thành phần, kích cỡ nén và điều kiện thông gió đều đáng xem. Nếu bạn được gửi ảnh hoặc video, hỏi người bán họ đang dùng mẫu nào. Với một hộp dành để thắp hương, có thể hỏi thêm người trong nhà về kiểu nhang quen dùng.\n\nĐọc tiếp [Cách chọn nhang cho bàn thờ](/bai-viet/chon-nhang-tram-cho-ban-tho)",
+      "focusKeyword": "nhang trầm có tăm và không tăm",
+      "metaTitle": "Nhang trầm có tăm và không tăm khác gì nhau?",
+      "metaDescription": "Nếu nhà đã có một lư nhỏ, hãy để ý thân nhang trước khi chọn hộp mới. Nhang có tăm và nhang không tăm cần cách giữ khác nhau, nhất là khi chỗ đặt lư hẹp.",
+      "noindex": false,
+      "products": [
+        "nhang-tram-huong-cao-cap"
+      ]
+    },
+    {
+      "title": "Nhang trầm giá bao nhiêu? Cách so giá theo nén",
+      "slug": "nhang-tram-gia-bao-nhieu",
+      "category": "nhang-tram-va-nguon-goc",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T18:00:00.000Z",
+      "excerpt": "Bạn đang cân nhắc giữa hai hộp nhang và thấy giá chênh khá nhiều? Thử đặt chúng về cùng một đơn vị trước khi quyết định.",
+      "content": "Bạn đang cân nhắc giữa hai hộp nhang và thấy giá chênh khá nhiều? Thử đặt chúng về cùng một đơn vị trước khi quyết định. Sau đó, xem mỗi hộp thực sự hợp với cách dùng của mình đến đâu.\n\n## Tính cùng một đơn vị\n\nLấy giá hộp chia số nén. Ví dụ, hộp giả định 100 nén giá 300.000 đồng tương đương 3.000 đồng mỗi nén, chưa gồm giao hàng. Nếu hai mẫu khác chiều dài hoặc đường kính, ghi thêm thông số bên cạnh để nhớ rằng trải nghiệm có thể khác.\n\n## Xem lại tổng tiền và nhãn\n\nKiểm tra phí giao, số hộp tối thiểu nếu có và chính sách khi nhang gãy trong quá trình vận chuyển. Đọc thành phần trên từng mẫu. Một hộp vừa quy cách lư và vừa nhu cầu ngày thường thường dễ dùng hết hơn một hộp chọn chỉ vì giá mỗi nén thấp.\n\nĐọc tiếp [danh mục nhang](/danh-muc/nhang-tram-huong)",
+      "focusKeyword": "nhang trầm giá bao nhiêu",
+      "metaTitle": "Nhang trầm giá bao nhiêu? Cách so giá theo nén",
+      "metaDescription": "Bạn đang cân nhắc giữa hai hộp nhang và thấy giá chênh khá nhiều? Thử đặt chúng về cùng một đơn vị trước khi quyết định.",
+      "noindex": false,
+      "products": [
+        "nhang-tram-huong-cao-cap"
+      ]
+    },
+    {
+      "title": "Vì sao nụ trầm đang cháy lại tắt?",
+      "slug": "nu-tram-hay-tat-giua-chung",
+      "category": "nu-tram-va-lu-xong",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T07:00:00.000Z",
+      "excerpt": "Nụ vừa lên khói một lúc rồi tắt? Hãy chờ nụ nguội và kiểm tra lại chỗ đặt. Cách này giúp bạn biết nên chỉnh đế, xem lại hộp hay hỏi shop về đúng lô đang dùng.",
+      "content": "Nụ vừa lên khói một lúc rồi tắt? Hãy chờ nụ nguội và kiểm tra lại chỗ đặt. Cách này giúp bạn biết nên chỉnh đế, xem lại hộp hay hỏi shop về đúng lô đang dùng.\n\n## Xem nụ và vị trí\n\nKiểm tra đầu nụ đã bén theo hướng dẫn chưa. Nhìn xem gió có tạt thẳng vào đế hoặc lỗ thoát có bị che. Với hộp để lâu, để ý nắp có đóng kín và nơi cất có bị ẩm. Kiểm tra từng thứ một để dễ biết vấn đề nằm ở đâu.\n\n## Ghi lại nếu nụ tắt nhiều lần\n\nChụp nhãn hộp và chiếc đế đang dùng. Kể ngắn gọn nụ tắt ở đoạn nào và bạn đã thử cách nào. Người bán có thể hướng dẫn theo mẫu thực tế. Nếu nụ có dấu hiệu mốc hoặc hư hỏng, để riêng hộp và trao đổi với shop trước khi dùng tiếp.\n\nĐọc tiếp [Cách đốt nụ trầm](/bai-viet/cach-dot-nu-tram)",
+      "focusKeyword": "nụ trầm hay tắt giữa chừng",
+      "metaTitle": "Vì sao nụ trầm đang cháy lại tắt?",
+      "metaDescription": "Nụ vừa lên khói một lúc rồi tắt? Hãy chờ nụ nguội và kiểm tra lại chỗ đặt. Cách này giúp bạn biết nên chỉnh đế, xem lại hộp hay hỏi shop về đúng lô đang dùng.",
+      "noindex": false,
+      "products": [
+        "nu-tram-huong"
+      ]
+    },
+    {
+      "title": "Cách bảo quản nụ trầm sau khi mở hộp",
+      "slug": "cach-bao-quan-nu-tram",
+      "category": "nu-tram-va-lu-xong",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T12:00:00.000Z",
+      "excerpt": "Một hộp nụ mua về đôi khi đi qua vài lần chuyển nhà, vài đợt mưa và nhiều buổi tối bạn quên mất mình còn trầm. Tìm một chỗ cất cố định giúp bạn dễ giữ hộp…",
+      "content": "Một hộp nụ mua về đôi khi đi qua vài lần chuyển nhà, vài đợt mưa và nhiều buổi tối bạn quên mất mình còn trầm. Tìm một chỗ cất cố định giúp bạn dễ giữ hộp khô và nhớ mở ra dùng khi thích.\n\n## Cất ở nơi khô và dễ lấy\n\nĐậy hộp sau khi lấy nụ, giữ lại nhãn và mã lô nếu có. Chọn ngăn tủ mát, cách bồn rửa, cửa sổ dễ hắt mưa và nguồn nhiệt. Tránh để nụ chung hộp với sản phẩm có hương mạnh nếu bạn muốn nhận ra mùi của từng loại.\n\n## Kiểm tra sau một thời gian cất\n\nNhìn bề mặt nụ và xem đáy hộp có dấu ẩm. Nếu thấy mốc hoặc khác thường, để riêng hộp và hỏi nơi bán. Với nhiều hộp đã mở, dùng trước hộp mở sớm hơn và giữ từng nhãn để dễ nhớ mình đã thử loại nào.",
+      "focusKeyword": "cách bảo quản nụ trầm",
+      "metaTitle": "Cách bảo quản nụ trầm sau khi mở hộp",
+      "metaDescription": "Một hộp nụ mua về đôi khi đi qua vài lần chuyển nhà, vài đợt mưa và nhiều buổi tối bạn quên mất mình còn trầm. Tìm một chỗ cất cố định giúp bạn dễ giữ hộp…",
+      "noindex": false,
+      "products": [
+        "nu-tram-huong"
+      ]
+    },
+    {
+      "title": "Dọn tro nhang và nụ trầm sao cho gọn?",
+      "slug": "cach-don-tro-nhang-va-nu-tram",
+      "category": "nu-tram-va-lu-xong",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T22:00:00.000Z",
+      "excerpt": "Tro nhang nhẹ, dễ bay khi quạt đang chạy. Bạn có thể đặt sẵn một chiếc khay dưới đế để cuối buổi chỉ cần dọn một chỗ.",
+      "content": "Tro nhang nhẹ, dễ bay khi quạt đang chạy. Bạn có thể đặt sẵn một chiếc khay dưới đế để cuối buổi chỉ cần dọn một chỗ.\n\n## Chờ tàn và đế nguội hẳn\n\nKiểm tra cả phần nụ hay đầu nén còn lại. Để tro ở nguyên trên đế hoặc khay đến khi nguội hoàn toàn. Nếu cần xử lý phần đang cháy, làm theo hướng dẫn dập của sản phẩm trước khi chuyển sang bước dọn.\n\n## Gom từ mép khay vào giữa\n\nGiảm luồng gió thổi qua khay. Dùng chổi mềm gom tro và bỏ theo cách phù hợp ở nơi bạn sống. Lau bề mặt quanh lư khi khay đã trống. Nếu tro hay rơi ra ngoài, thử kê lại đế hoặc chọn khay rộng hơn trước lần sau, nhất là khi nén nhang dài.",
+      "focusKeyword": "cách dọn tro nhang và nụ trầm",
+      "metaTitle": "Dọn tro nhang và nụ trầm sao cho gọn?",
+      "metaDescription": "Cách kiểm tra tàn đã tắt, chờ đế nguội và gom tro nhang hoặc nụ trầm vào khay để giữ mặt bàn gọn gàng sau mỗi lần sử dụng.",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Dùng trầm trong căn hộ nhỏ cần lưu ý gì?",
+      "slug": "dung-tram-trong-can-ho-nho",
+      "category": "dung-tram-o-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T11:00:00.000Z",
+      "excerpt": "Ở căn hộ nhỏ, một mùi hương có thể theo bạn từ bàn ăn tới cửa phòng ngủ. Trước khi thử trầm, hãy chọn góc có thể thông gió và để ý cảm nhận của người ở cùng.",
+      "content": "Ở căn hộ nhỏ, một mùi hương có thể theo bạn từ bàn ăn tới cửa phòng ngủ. Trước khi thử trầm, hãy chọn góc có thể thông gió và để ý cảm nhận của người ở cùng.\n\n## Xem luồng không khí\n\nChọn chỗ thông thoáng, mặt đặt chắc và cách xa rèm, giấy, sofa. Tránh hướng gió mạnh thổi thẳng vào tàn. Xem quy định tòa nhà và để nguyên thiết bị báo khói. Nếu phòng kín hoặc mùi dễ lan sang không gian chung, dời buổi thử sang một nơi phù hợp hơn.\n\n## Chọn lúc có thể ở lại\n\nThử vào lúc rảnh, theo dõi lư cho tới khi tắt. Nếu ai đó thấy khó chịu, dập theo hướng dẫn và thông gió. Một buổi thử ngắn giúp cả nhà biết mình có thích hương đó trong không gian hiện tại hay không.\n\nNguồn tham khảo [EPA về thông gió khi đốt nhang](https://www.epa.gov/indoor-air-quality-iaq/sources-indoor-particulate-matter-pm)",
+      "focusKeyword": "dùng trầm trong căn hộ nhỏ",
+      "metaTitle": "Dùng trầm trong căn hộ nhỏ cần lưu ý gì?",
+      "metaDescription": "Ở căn hộ nhỏ, một mùi hương có thể theo bạn từ bàn ăn tới cửa phòng ngủ. Trước khi thử trầm, hãy chọn góc có thể thông gió và để ý cảm nhận của người ở cùng.",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Một buổi đọc sách ở nhà cùng hương trầm",
+      "slug": "doc-sach-cung-huong-tram",
+      "category": "dung-tram-o-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T21:00:00.000Z",
+      "excerpt": "Có những tối bạn chỉ muốn đọc vài trang rồi đi pha một ly nước. Nếu thích có hương trầm trong khoảnh khắc đó, hãy sắp chỗ đặt lư trước khi chọn cuốn sách.",
+      "content": "Có những tối bạn chỉ muốn đọc vài trang rồi đi pha một ly nước. Nếu thích có hương trầm trong khoảnh khắc đó, hãy sắp chỗ đặt lư trước khi chọn cuốn sách.\n\n## Để sách và lư ở hai chỗ riêng\n\nChọn một mặt chịu nhiệt, vững và xa sách, rèm, chăn. Mở cửa để không khí lưu thông. Đặt ghế ở nơi bạn có thể nhìn thấy lư, giữ khoảng trống đủ để đi ngang mà không chạm vào đế. Nếu nhà có người khác, hỏi họ trước khi châm.\n\n## Khép lại khi bạn còn thức và còn ở đó\n\nBạn có thể dùng lúc đầu buổi đọc và dập theo hướng dẫn khi muốn kết thúc. Chờ nguội rồi dọn. Nếu đã thấy buồn ngủ hoặc định chuyển sang phòng khác, để hộp trầm lại cho một hôm bạn có nhiều thời gian hơn.",
+      "focusKeyword": "đọc sách cùng hương trầm",
+      "metaTitle": "Một buổi đọc sách ở nhà cùng hương trầm",
+      "metaDescription": "Có những tối bạn chỉ muốn đọc vài trang rồi đi pha một ly nước. Nếu thích có hương trầm trong khoảnh khắc đó, hãy sắp chỗ đặt lư trước khi chọn cuốn sách.",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Khói nhang trầm có gì cần lưu ý?",
+      "slug": "khoi-nhang-tram-co-doc-khong",
+      "category": "dung-tram-o-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T16:00:00.000Z",
+      "excerpt": "Bạn có thể thích mùi một nén nhang và vẫn thấy căn phòng cần thêm không khí. Khi đốt nhang, quá trình cháy tạo ra các hạt trong không khí.",
+      "content": "Bạn có thể thích mùi một nén nhang và vẫn thấy căn phòng cần thêm không khí. Khi đốt nhang, quá trình cháy tạo ra các hạt trong không khí. EPA khuyến nghị bảo đảm thông gió phù hợp nếu đốt trong nhà.\n\n## Cân nhắc trước khi châm\n\nXem nơi dùng có thông thoáng và những người đang ở đó có thoải mái không. Mùi nhẹ hay làn khói nhìn mỏng chỉ mô tả cảm nhận của bạn. Chúng không cho biết lượng hạt trong không khí.\n\n## Dừng khi thấy khó chịu\n\nNếu khói gây khó chịu, dập theo hướng dẫn và đưa không khí mới vào phòng. Bạn có thể chọn một buổi khác hoặc thưởng thức một hoạt động không đốt trong không gian chung. Khi mua, đọc thành phần và hỏi thông tin trên đúng sản phẩm, nhất là khi người bán đi kèm một lời quảng bá rộng về khói.\n\nNguồn tham khảo [EPA về nguồn bụi hạt trong nhà](https://www.epa.gov/indoor-air-quality-iaq/sources-indoor-particulate-matter-pm)",
+      "focusKeyword": "khói nhang trầm có độc không",
+      "metaTitle": "Khói nhang trầm có gì cần lưu ý?",
+      "metaDescription": "Bạn có thể thích mùi một nén nhang và vẫn thấy căn phòng cần thêm không khí. Khi đốt nhang, quá trình cháy tạo ra các hạt trong không khí.",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Cách chọn size vòng trầm theo cổ tay",
+      "slug": "cach-chon-size-vong-tram",
+      "category": "chon-va-cham-vong-tram",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-29T23:00:00.000Z",
+      "excerpt": "Chiếc vòng vừa là chiếc vòng bạn muốn đeo cả buổi. Trước khi chọn size theo ảnh, hãy lấy một chiếc thước dây hoặc một dải giấy để đo cổ tay của mình.",
+      "content": "Chiếc vòng vừa là chiếc vòng bạn muốn đeo cả buổi. Trước khi chọn size theo ảnh, hãy lấy một chiếc thước dây hoặc một dải giấy để đo cổ tay của mình.\n\n## Đo tại chỗ bạn hay đeo\n\nQuấn thước vừa chạm da, giữ tay thả lỏng. Nếu dùng giấy, đánh dấu điểm gặp nhau rồi đo đoạn đó bằng thước thẳng. Đo lại một lần và ghi số bằng centimet. Nếu hai tay khác cỡ, dùng kích thước của tay bạn định đeo.\n\n## Nói rõ độ ôm bạn thích\n\nGửi số đo cùng mẫu vòng, cỡ hạt và lựa chọn đeo ôm hay có độ xê dịch. Hạt to chiếm nhiều khoảng phía trong, nên hỏi shop về size của đúng mẫu. Nếu là vòng nhiều vòng quấn, xin hình đeo tham chiếu và hỏi cách đổi size khi nhận hàng.\n\nĐọc tiếp [thiết kế vòng tay](/thiet-ke-vong-tay)",
+      "focusKeyword": "cách chọn size vòng trầm",
+      "metaTitle": "Cách chọn size vòng trầm theo cổ tay",
+      "metaDescription": "Chiếc vòng vừa là chiếc vòng bạn muốn đeo cả buổi. Trước khi chọn size theo ảnh, hãy lấy một chiếc thước dây hoặc một dải giấy để đo cổ tay của mình.",
+      "noindex": false,
+      "products": [
+        "vong-tay-tram-huong-108-hat"
+      ]
+    },
+    {
+      "title": "Vòng trầm hạt 6 mm hay 8 mm dễ đeo hơn?",
+      "slug": "vong-tram-6mm-hay-8mm",
+      "category": "chon-va-cham-vong-tram",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T04:00:00.000Z",
+      "excerpt": "Chênh hai milimet trên một hạt nghe rất nhỏ. Khi cả vòng nằm cạnh cổ tay áo hoặc dây đồng hồ, sự khác biệt lại dễ thấy hơn.",
+      "content": "Chênh hai milimet trên một hạt nghe rất nhỏ. Khi cả vòng nằm cạnh cổ tay áo hoặc dây đồng hồ, sự khác biệt lại dễ thấy hơn.\n\n## Hình dung cùng đồ bạn mặc hằng ngày\n\nHạt 6 mm cho dáng gọn hơn trên cùng cổ tay. Nếu thường mặc sơ mi tay dài hoặc đeo đồng hồ, xin ảnh chụp mẫu từ bên hông để thấy phần hạt nhô lên. Hạt 8 mm chiếm nhiều chỗ hơn và dễ thấy khi bạn thích một vòng đứng riêng.\n\n## Kiểm độ vừa ở cả hai mẫu\n\nĐo cổ tay rồi gửi cùng hai mẫu bạn đang phân vân. Hỏi chu vi trong hoặc mức độ ôm thực tế, vì số hạt và cách xâu có thể khác. Nếu có cơ hội thử, gập cổ tay và đặt tay lên bàn như khi làm việc. Đó là lúc bạn dễ nhận thấy mẫu nào hợp với mình.",
+      "focusKeyword": "vòng trầm 6 mm hay 8 mm",
+      "metaTitle": "Vòng trầm hạt 6 mm hay 8 mm dễ đeo hơn?",
+      "metaDescription": "Chênh hai milimet trên một hạt nghe rất nhỏ. Khi cả vòng nằm cạnh cổ tay áo hoặc dây đồng hồ, sự khác biệt lại dễ thấy hơn.",
+      "noindex": false,
+      "products": [
+        "vong-tay-tram-huong-108-hat"
+      ]
+    },
+    {
+      "title": "Cách chọn vòng trầm 108 hạt để đeo quấn",
+      "slug": "cach-deo-vong-tram-108-hat",
+      "category": "chon-va-cham-vong-tram",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T09:00:00.000Z",
+      "excerpt": "Một chuỗi 108 hạt có thể tạo nhiều lớp trên cổ tay. Số hạt cho bạn một điểm bắt đầu, còn độ vừa phụ thuộc vào chiều dài cả chuỗi, cỡ hạt và số lượt quấn.",
+      "content": "Một chuỗi 108 hạt có thể tạo nhiều lớp trên cổ tay. Số hạt cho bạn một điểm bắt đầu, còn độ vừa phụ thuộc vào chiều dài cả chuỗi, cỡ hạt và số lượt quấn.\n\n## Xin thông số của cả chuỗi\n\nHỏi chiều dài khi đặt phẳng, cỡ hạt, loại dây và số vòng quấn trong ảnh mẫu. Nếu thích đeo cạnh đồng hồ, tính thêm khoảng chỗ cho hai món chuyển động khi bạn gập cổ tay. Khi nhận hàng, thử quấn nhẹ từng lượt để dây không bị kéo căng quá mức.\n\n## Chăm chuỗi theo thói quen của bạn\n\nSau khi tháo, đặt chuỗi vào túi sạch hoặc hộp đủ rộng. Nhìn phần dây sát nút xâu nếu bạn đeo nhiều. Nếu chuỗi có ý nghĩa riêng với bạn, bạn có thể hỏi thêm người tặng hoặc người hướng dẫn về cách dùng mà họ muốn chia sẻ.\n\nĐọc tiếp [Vòng 108 hạt của An Chi](/san-pham/vong-tay-tram-huong-108-hat)",
+      "focusKeyword": "cách đeo vòng trầm 108 hạt",
+      "metaTitle": "Cách chọn vòng trầm 108 hạt để đeo quấn",
+      "metaDescription": "Một chuỗi 108 hạt có thể tạo nhiều lớp trên cổ tay. Số hạt cho bạn một điểm bắt đầu, còn độ vừa phụ thuộc vào chiều dài cả chuỗi, cỡ hạt và số lượt quấn.",
+      "noindex": false,
+      "products": [
+        "vong-tay-tram-huong-108-hat"
+      ]
+    },
+    {
+      "title": "Đeo vòng trầm đi làm mỗi ngày thế nào?",
+      "slug": "deo-vong-tram-di-lam",
+      "category": "chon-va-cham-vong-tram",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T14:00:00.000Z",
+      "excerpt": "Một chiếc vòng đi làm thường gặp đủ thứ trong một ngày, từ mép laptop đến nước rửa tay. Chọn cách đeo hợp với bàn làm việc và thói quen của bạn sẽ dễ hơn…",
+      "content": "Một chiếc vòng đi làm thường gặp đủ thứ trong một ngày, từ mép laptop đến nước rửa tay. Chọn cách đeo hợp với bàn làm việc và thói quen của bạn sẽ dễ hơn cố giữ vòng như mới.\n\n## Thử theo hoạt động bạn làm nhiều nhất\n\nNếu gõ máy cả ngày, thử đeo bên tay ít cọ bàn hơn. Đeo đồng hồ cùng bên thì kiểm tra xem hai món có va nhau khi xoay cổ tay. Với tay áo có khuy, thử luồn vòng qua một lần trước khi ra khỏi nhà.\n\n## Chuẩn bị một chỗ để tháo\n\nMột túi vải nhỏ trong ngăn bàn giúp bạn cất vòng lúc rửa tay hoặc dùng kem dưỡng. Cuối ngày, nếu vòng bám bụi, lau nhẹ bằng khăn mềm khô và kiểm tra dây. Nếu dây bắt đầu sờn, sắp xếp thay sớm để giữ đủ hạt.\n\nĐọc tiếp [Cách bảo quản vòng](/bai-viet/bao-quan-vong-tay-tram-huong)",
+      "focusKeyword": "đeo vòng trầm đi làm",
+      "metaTitle": "Đeo vòng trầm đi làm mỗi ngày thế nào?",
+      "metaDescription": "Một chiếc vòng đi làm thường gặp đủ thứ trong một ngày, từ mép laptop đến nước rửa tay. Chọn cách đeo hợp với bàn làm việc và thói quen của bạn sẽ dễ hơn…",
+      "noindex": false,
+      "products": [
+        "vong-tay-tram-huong-108-hat"
+      ]
+    },
+    {
+      "title": "Khi nào nên thay dây vòng trầm?",
+      "slug": "khi-nao-thay-day-vong-tram",
+      "category": "chon-va-cham-vong-tram",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T19:00:00.000Z",
+      "excerpt": "Nếu vòng bỗng lỏng tay hơn hoặc bạn nhìn thấy sợi nhỏ xù ra giữa hai hạt, hãy tháo vòng và xem kỹ. Vài phút kiểm tra có thể giúp bạn giữ đủ hạt trước khi…",
+      "content": "Nếu vòng bỗng lỏng tay hơn hoặc bạn nhìn thấy sợi nhỏ xù ra giữa hai hạt, hãy tháo vòng và xem kỹ. Vài phút kiểm tra có thể giúp bạn giữ đủ hạt trước khi mang đi xâu lại.\n\n## Quan sát lúc vòng nằm phẳng\n\nĐặt vòng trên khăn sáng để nhìn dây giữa các hạt và quanh nút. Tìm chỗ sờn, đứt sợi hoặc độ giãn khác hẳn lúc trước. Nếu thấy dấu hiệu rõ, cất vòng vào túi kín và tránh kéo thử thêm.\n\n## Dặn rõ khi nhờ xâu lại\n\nChụp thứ tự hạt và charm nếu bạn muốn giữ cách phối cũ. Gửi số đo cổ tay và nói bạn muốn giữ độ ôm cũ hay chỉnh lại. Khi nhận về, thử trên tay rồi xem nút và phần đầu dây có cấn không.\n\nĐọc tiếp [cách bảo quản vòng](/bai-viet/bao-quan-vong-tay-tram-huong)",
+      "focusKeyword": "khi nào thay dây vòng trầm",
+      "metaTitle": "Khi nào nên thay dây vòng trầm?",
+      "metaDescription": "Nếu vòng bỗng lỏng tay hơn hoặc bạn nhìn thấy sợi nhỏ xù ra giữa hai hạt, hãy tháo vòng và xem kỹ. Vài phút kiểm tra có thể giúp bạn giữ đủ hạt trước khi…",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Giá vòng tay trầm hương gồm những gì?",
+      "slug": "gia-vong-tay-tram-huong",
+      "category": "chon-va-cham-vong-tram",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-12-01T00:00:00.000Z",
+      "excerpt": "Hai chiếc vòng cùng tông nâu vẫn có thể chênh giá. Để so dễ hơn, hãy xin báo giá cho cấu hình bạn sẽ nhận và hỏi riêng phần thay đổi khi đổi size hoặc…",
+      "content": "Hai chiếc vòng cùng tông nâu vẫn có thể chênh giá. Để so dễ hơn, hãy xin báo giá cho cấu hình bạn sẽ nhận và hỏi riêng phần thay đổi khi đổi size hoặc thêm charm.\n\n## Bắt đầu từ danh sách cấu hình\n\nGhi loại hạt mà người bán công bố, số hạt, cỡ hạt, dây và phụ kiện đi cùng. Với nguồn gốc hoặc cách phân loại, hỏi giấy tờ hay thông tin truy xuất gắn với mẫu đang xem. Lưu các báo giá cùng ngày để tiện đối chiếu.\n\n## Tính cả phần làm riêng\n\nNếu vòng được xâu theo số đo, hỏi giá sau khi chỉnh size, thời gian chuẩn bị và điều kiện đổi trả. Tách giá sản phẩm, phí giao và các khoản phát sinh nếu có. Nếu còn hai lựa chọn, ưu tiên chiếc có thông tin rõ và hợp lịch đeo của bạn.",
+      "focusKeyword": "giá vòng tay trầm hương",
+      "metaTitle": "Giá vòng tay trầm hương gồm những gì?",
+      "metaDescription": "Hai chiếc vòng cùng tông nâu vẫn có thể chênh giá. Để so dễ hơn, hãy xin báo giá cho cấu hình bạn sẽ nhận và hỏi riêng phần thay đổi khi đổi size hoặc…",
+      "noindex": false,
+      "products": [
+        "vong-tay-tram-huong-108-hat"
+      ]
+    },
+    {
+      "title": "Nên hỏi người bán gì trước khi mua trầm hương?",
+      "slug": "hoi-gi-khi-mua-tram-huong",
+      "category": "nhang-tram-va-nguon-goc",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T08:00:00.000Z",
+      "excerpt": "Mai chọn hộp trầm đầu tiên qua tin nhắn. Xem cách hỏi đúng mẫu, xin ảnh nhãn, xác nhận cách dùng và giữ thông tin để đối chiếu lúc nhận hàng.",
+      "content": "Sau khi tặng vòng cho chị, Mai muốn mua một hộp nụ cho mình. Cô đã có một chiếc đĩa chịu nhiệt, nhưng chưa biết nụ cao bao nhiêu và mỗi hộp có mấy viên. Trong ô chat với người bán, cô gõ “Loại này tốt không shop?” rồi xóa. Cô hình dung mình nhận được câu “Dùng thích lắm” và vẫn phải hỏi từ đầu.\n\nMai là nhân vật trong tình huống minh họa.\n\n## Tin nhắn đầu tiên nên có tên mẫu\n\nMai gửi ảnh trang sản phẩm và viết “Mình đang xem hộp này. Shop cho mình xin ảnh nhãn và thông tin về số nụ, kích thước, thành phần được công bố nhé”. Nếu nhãn có chữ nhỏ, cô có thể xin ảnh chụp gần. Nếu người bán nói về mùi, cô hỏi họ nhận xét từ đúng mẫu đang bán hay đang mô tả chung về dòng sản phẩm.\n\nBạn có thể đổi vài chữ trong tin nhắn này cho hợp món mình chọn. Với nhang, hỏi chiều dài và loại thân trước khi tính có vừa lư. Với vòng, gửi số đo cổ tay, xin ảnh thật và hỏi chu vi trong. Nếu thấy một cụm như “nguồn gốc địa phương” trên trang bán, hỏi địa danh đó gắn với nguyên liệu, công đoạn chế tác hay nơi đóng gói.\n\n## Hỏi cách dùng khi còn đang chọn\n\nKhi biết kích thước nụ, Mai đặt một mẩu giấy có chiều rộng tương đương lên đĩa để hình dung chỗ đặt. Cô hỏi thêm nụ cần đế phẳng hay loại đế riêng. Một chiếc đĩa vừa chỗ giúp cô hiểu mình có thể tận dụng món đã có ở nhà, thay vì nghĩ phải mua thêm một bộ ngay lần đầu.\n\nCô cũng tự hỏi mình hay dùng ở đâu. Góc cạnh cửa sổ có thể thông gió, nhưng rèm ở ngay bên cạnh, nên cô dành một mặt đặt cách xa rèm và giấy. Cô chọn lúc có thể ngồi lại trông và dọn sau khi nguội. Nếu chỗ ở hôm ấy không thuận tiện, chiếc hộp vẫn có thể để dành.\n\n## Một câu hỏi dành cho lúc mở gói\n\nTrước khi chốt, Mai hỏi phí giao và cách báo nếu hộp đến nơi bị vỡ hoặc khác mô tả. Cô lưu tên mẫu, ảnh nhãn và câu trả lời trong cùng một chỗ. Khi nhận, cô kiểm tra số lượng và tình trạng gói trước khi cất hộp.\n\nLần mua này giúp Mai có một mẫu tin nhắn ngắn cho những lần sau. “Mình định dùng theo cách này. Shop gửi giúp thông tin của đúng mẫu và cho mình biết nếu nhận khác mô tả thì liên hệ thế nào nhé.” Chỉ vài dòng đã đủ để hai bên nói về cùng một món hàng.\n\nĐọc tiếp [Nhang trầm làm từ gì](/bai-viet/nhang-tram-lam-tu-gi) và [Cách phân biệt trầm hương thật](/bai-viet/cach-phan-biet-tram-huong-that).",
+      "focusKeyword": "hỏi gì khi mua trầm hương",
+      "metaTitle": "Nên hỏi người bán gì trước khi mua trầm hương?",
+      "metaDescription": "Mai chọn hộp trầm đầu tiên qua tin nhắn. Xem cách hỏi đúng mẫu, xin ảnh nhãn, xác nhận cách dùng và giữ thông tin để đối chiếu lúc nhận hàng.",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Cách đọc thông tin xuất xứ trầm hương",
+      "slug": "cach-doc-xuat-xu-tram-huong",
+      "category": "nhang-tram-va-nguon-goc",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T13:00:00.000Z",
+      "excerpt": "Mai đọc một địa danh trên hộp nhang và lần theo ba thông tin khác nhau. Xem cách hỏi nơi làm, nguồn nguyên liệu và tài liệu gắn với đúng lô.",
+      "content": "Một chiều dọn tủ, Mai tìm thấy hộp nhang người nhà gửi lên từ tháng trước. Trên mặt trước có tên một địa phương. Ở mặt sau, cô thấy địa chỉ của đơn vị đóng gói nằm ở một nơi khác. Mai định nhắn hỏi “Vậy hộp này ở đâu?”, rồi thử viết thành ba câu ngắn hơn để người bán dễ trả lời.\n\nMai là nhân vật trong tình huống minh họa. Hộp nhang trong bài là ví dụ.\n\n## Tên vùng trên hộp đang chỉ điều gì?\n\nCâu đầu tiên của Mai là “Địa danh ở mặt trước là nơi lấy nguyên liệu hay tên của dòng sản phẩm?” Cô hiểu một tên vùng cũng có thể dùng để gọi mẫu hoặc nhắc tới nơi chế tác. Cô xem tiếp từng dòng ở mặt sau để tìm các cụm như “sản xuất tại”, “đóng gói tại” và thông tin về đơn vị chịu trách nhiệm.\n\nCâu thứ hai là “Hộp nhang này được làm ở đâu?” Hộp giấy mang địa chỉ đóng gói giúp Mai biết một công đoạn đã diễn ra ở đâu. Câu trả lời về nơi làm nhang có thể giống hoặc khác địa chỉ đó. Nếu phần gỗ được đưa từ vùng khác về, cô muốn biết riêng nguồn nguyên liệu. Ghi các địa chỉ cạnh tên công đoạn giúp cô đọc lại mà không phải đoán.\n\n## Xin thông tin gắn với đúng hộp\n\nCâu cuối cùng của Mai là “Mã in dưới đáy hộp có giúp tra lại đợt hàng này không?” Nếu người bán gửi một ảnh giấy tờ, cô xem tên hàng, đơn vị, ngày và thông tin liên hệ với lô nếu có. Một trang giới thiệu vùng trầm có thể giúp cô hiểu thêm về nơi chốn. Để đối chiếu hộp đang cầm, cô cần biết trang đó liên quan đến hộp bằng cách nào.\n\nBạn có thể làm tương tự khi mua vòng. Giữ ảnh của chiếc vòng và hỏi loại phôi, nơi chế tác, nguồn phôi mà người bán có thể xác nhận. Có nơi chỉ cung cấp được thông tin cho một phần của chuỗi này. Biết phần nào đã rõ giúp bạn cân nhắc phần còn lại quan trọng đến mức nào với quyết định của mình.\n\n## Đọc lại trước lần mua sau\n\nMai chụp mặt trước, mặt sau và đáy hộp. Cô lưu ảnh cùng ngày nhận và lời giải thích của người bán. Vài tháng sau, khi muốn mua lại, cô có thể gửi ảnh và hỏi “Lô hiện tại có cùng quy cách và nguồn nguyên liệu được công bố như hộp này không?” Cô biết mình cần đối chiếu điều gì ngay cả khi hình hộp đã đổi.\n\nTừ một địa danh trên bao bì, Mai có thêm ba cách đọc một món hàng. Xem gỗ đến từ đâu, hỏi sản phẩm được làm ở đâu và tìm chi tiết nối thông tin đó với mẫu mình đang cầm.\n\nĐọc tiếp [Trầm tự nhiên và trầm cấy](/bai-viet/tram-tu-nhien-va-tram-cay) và [Cách phân biệt trầm hương thật](/bai-viet/cach-phan-biet-tram-huong-that).",
+      "focusKeyword": "cách đọc xuất xứ trầm hương",
+      "metaTitle": "Cách đọc thông tin xuất xứ trầm hương",
+      "metaDescription": "Mai đọc một địa danh trên hộp nhang và lần theo ba thông tin khác nhau. Xem cách hỏi nơi làm, nguồn nguyên liệu và tài liệu gắn với đúng lô.",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Vì sao hai hộp trầm cùng tên có thể khác mùi?",
+      "slug": "vi-sao-tram-cung-loai-khac-mui",
+      "category": "nhang-tram-va-nguon-goc",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T23:00:00.000Z",
+      "excerpt": "Bạn mua lại một hộp quen và nhận ra lần này mùi có vẻ khác. Trước khi kết luận, hãy nhìn nhãn và thử nhớ mình đã dùng hai hộp trong những điều kiện nào.",
+      "content": "Bạn mua lại một hộp quen và nhận ra lần này mùi có vẻ khác. Trước khi kết luận, hãy nhìn nhãn và thử nhớ mình đã dùng hai hộp trong những điều kiện nào.\n\n## So từng yếu tố một\n\nĐối chiếu tên dòng, quy cách, mã lô và thời điểm mở hộp. Chỗ cất, luồng gió và khoảng cách từ bạn tới đế đều có thể ảnh hưởng đến cảm nhận. Nếu thử lại trong điều kiện phù hợp, dùng đúng một mẫu ở một thời điểm để dễ nhận ra khác biệt.\n\n## Mô tả bằng điều bạn quan sát được\n\nThay vì nói “hộp này lạ”, bạn có thể nói “mùi lúc mở hộp rõ hơn” hoặc “mình thấy khói khó chịu khi dùng ở cùng chỗ”. Gửi ảnh nhãn để shop đối chiếu. Nếu thấy dấu ẩm, mốc hoặc khó chịu khi đốt, dừng dùng và hỏi người bán.",
+      "focusKeyword": "vì sao trầm cùng loại khác mùi",
+      "metaTitle": "Vì sao hai hộp trầm cùng tên có thể khác mùi?",
+      "metaDescription": "Bạn mua lại một hộp quen và nhận ra lần này mùi có vẻ khác. Trước khi kết luận, hãy nhìn nhãn và thử nhớ mình đã dùng hai hộp trong những điều kiện nào.",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Tặng trầm hương cho người chưa từng dùng",
+      "slug": "tang-tram-cho-nguoi-moi",
+      "category": "qua-tang-va-nep-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T00:00:00.000Z",
+      "excerpt": "Một món quà dễ mở và dễ hiểu thường được dùng sớm hơn. Nếu người nhận chưa từng dùng trầm, nghĩ trước xem họ thích hương trong nhà, thích đồ gỗ đeo tay…",
+      "content": "Một món quà dễ mở và dễ hiểu thường được dùng sớm hơn. Nếu người nhận chưa từng dùng trầm, nghĩ trước xem họ thích hương trong nhà, thích đồ gỗ đeo tay hay đơn giản thích những món nhỏ gọn.\n\n## Chọn theo nơi người ấy sống\n\nNếu họ ở phòng kín hoặc không tiện đốt, cân nhắc vòng khi bạn biết họ thích đeo trang sức. Nếu họ có góc thoáng và muốn thử nụ hoặc nhang, chọn hộp nhỏ và kiểm tra chiếc đế cần dùng. Hỏi khéo về thói quen trước khi đặt.\n\n## Gửi thêm một lời chỉ dẫn\n\nTấm thiệp có thể ghi “Mình nghĩ bạn sẽ thích mở hộp vào một chiều rảnh”. Nếu món quà cần đốt, để lại hướng dẫn của sản phẩm và nhắc chọn nơi thông thoáng, ở lại trông. Nếu tặng vòng, giữ thông tin đổi size để người nhận thoải mái chỉnh.",
+      "focusKeyword": "tặng trầm cho người mới",
+      "metaTitle": "Tặng trầm hương cho người chưa từng dùng",
+      "metaDescription": "Một món quà dễ mở và dễ hiểu thường được dùng sớm hơn. Nếu người nhận chưa từng dùng trầm, nghĩ trước xem họ thích hương trong nhà, thích đồ gỗ đeo tay…",
+      "noindex": false,
+      "products": [
+        "nu-tram-huong-cao-cap"
+      ]
+    },
+    {
+      "title": "Chọn quà tân gia bằng trầm hương",
+      "slug": "qua-tan-gia-tram-huong",
+      "category": "qua-tang-va-nep-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T10:00:00.000Z",
+      "excerpt": "Bạn bè chuyển vào nhà mới thường có nhiều việc nhỏ phải lo. Một món quà tân gia gọn, hợp nếp sống của họ, có thể được để dành đến tối đầu tiên căn nhà đã…",
+      "content": "Bạn bè chuyển vào nhà mới thường có nhiều việc nhỏ phải lo. Một món quà tân gia gọn, hợp nếp sống của họ, có thể được để dành đến tối đầu tiên căn nhà đã thu xếp xong.\n\n## Nghĩ đến chỗ món quà sẽ ở\n\nNếu họ thích trầm và có chỗ dùng thoáng, hỏi xem đã có lư hay đế chưa. Nếu muốn tặng một cặp, kiểm tra nụ và đế có dùng được với nhau. Nhà có trẻ nhỏ, thú cưng hoặc quy định hạn chế đốt thì hỏi trước xem chủ nhà có muốn nhận loại quà này.\n\n## Viết lời chúc cho căn nhà\n\n“Chúc bạn có nhiều tối về nhà thấy dễ chịu” là một lời chúc vừa đủ. Gói sao cho nhãn và chỉ dẫn còn nguyên. Nếu gửi qua vận chuyển, cho đồ gốm và hộp trầm nằm riêng trong lớp đệm để khi mở ra mọi thứ còn gọn gàng.",
+      "focusKeyword": "quà tân gia trầm hương",
+      "metaTitle": "Chọn quà tân gia bằng trầm hương",
+      "metaDescription": "Bạn bè chuyển vào nhà mới thường có nhiều việc nhỏ phải lo. Một món quà tân gia gọn, hợp nếp sống của họ, có thể được để dành đến tối đầu tiên căn nhà đã…",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Chọn vòng trầm làm quà sinh nhật",
+      "slug": "vong-tram-lam-qua-sinh-nhat",
+      "category": "qua-tang-va-nep-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T15:00:00.000Z",
+      "excerpt": "Một chiếc vòng có thể nhắc người nhận về một lần đi chơi hay một cuộc trò chuyện cả hai vẫn nhớ. Để họ muốn đeo vào ngày thường, hãy nghĩ về thứ họ đã…",
+      "content": "Một chiếc vòng có thể nhắc người nhận về một lần đi chơi hay một cuộc trò chuyện cả hai vẫn nhớ. Để họ muốn đeo vào ngày thường, hãy nghĩ về thứ họ đã thích trước khi chọn hạt và dây.\n\n## Nhìn phong cách người nhận\n\nNếu họ hay đeo đồng hồ nhỏ, một mẫu hạt gọn có thể dễ phối. Nếu thường thích trang sức có điểm nhấn, xem mẫu vân gỗ hoặc một chi tiết phối đơn giản. Hỏi người bán ảnh trên cổ tay để dễ hình dung tỉ lệ.\n\n## Để ngỏ chuyện kích thước\n\nNếu chưa biết số đo, hỏi khả năng đổi size sau khi tặng. Với món xâu riêng, đôi khi cùng người nhận chọn hạt và đo tay là một phần của món quà. Tấm thiệp chỉ cần nói vì sao bạn nghĩ tới họ khi nhìn thấy chiếc vòng.",
+      "focusKeyword": "vòng trầm làm quà sinh nhật",
+      "metaTitle": "Chọn vòng trầm làm quà sinh nhật",
+      "metaDescription": "Một chiếc vòng có thể nhắc người nhận về một lần đi chơi hay một cuộc trò chuyện cả hai vẫn nhớ. Để họ muốn đeo vào ngày thường, hãy nghĩ về thứ họ đã…",
+      "noindex": false,
+      "products": [
+        "vong-tay-tram-huong-108-hat"
+      ]
+    },
+    {
+      "title": "Viết gì trên thiệp tặng trầm hương?",
+      "slug": "loi-chuc-khi-tang-tram-huong",
+      "category": "qua-tang-va-nep-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-12-01T01:00:00.000Z",
+      "excerpt": "Khi viết thiệp, thử nhớ một khoảnh khắc cụ thể với người nhận. Một buổi trà, một tối dọn nhà hay một lần họ kể về chiếc vòng yêu thích đều có thể thành…",
+      "content": "Khi viết thiệp, thử nhớ một khoảnh khắc cụ thể với người nhận. Một buổi trà, một tối dọn nhà hay một lần họ kể về chiếc vòng yêu thích đều có thể thành lời nhắn của riêng bạn.\n\n## Viết một câu từ chuyện có thật\n\nTặng bạn mới chuyển nhà, bạn có thể viết “Mình nhớ bạn thích những buổi tối đọc sách bên cửa sổ. Chúc bạn sớm có một góc như thế ở nhà mới”. Tặng vòng sinh nhật, thử “Mình chọn màu gỗ này vì nhớ chiếc áo bạn hay mặc”.\n\n## Để hướng dẫn ở chỗ dễ tìm\n\nGiữ thiệp ngắn và đặt thẻ hướng dẫn cạnh món quà. Nếu là loại cần đốt, nhắc họ xem hướng dẫn và chọn nơi thoáng. Nếu là vòng, ghi thông tin đổi size ở mặt sau. Như vậy người nhận có thể đọc lời chúc trước rồi xem cách dùng khi thuận tiện.",
+      "focusKeyword": "lời chúc khi tặng trầm hương",
+      "metaTitle": "Viết gì trên thiệp tặng trầm hương?",
+      "metaDescription": "Khi viết thiệp, thử nhớ một khoảnh khắc cụ thể với người nhận. Một buổi trà, một tối dọn nhà hay một lần họ kể về chiếc vòng yêu thích đều có thể thành…",
+      "noindex": false,
+      "products": []
+    },
+    {
+      "title": "Chọn quà Tết trầm hương theo thói quen người nhận",
+      "slug": "qua-tet-tram-huong",
+      "category": "qua-tang-va-nep-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T05:00:00.000Z",
+      "excerpt": "Quà Tết dễ chọn hơn khi bạn nghĩ đến người nhận trong một ngày bình thường. Họ có hay thắp hương, thích đeo vòng hay thường dành thời gian uống trà ở nhà?",
+      "content": "Quà Tết dễ chọn hơn khi bạn nghĩ đến người nhận trong một ngày bình thường. Họ có hay thắp hương, thích đeo vòng hay thường dành thời gian uống trà ở nhà?\n\n## Chọn món có chỗ trong nếp nhà\n\nVới gia đình thường thắp hương, hỏi chiều dài nhang quen dùng và loại lư hiện có. Với người mới thử trầm, chọn theo điều kiện thông gió và hỏi về chiếc đế. Với vòng, đo size hoặc tìm cách đổi sau Tết. Giữ nguyên nhãn để người nhận tiện xem thành phần và hướng dẫn.\n\n## Lùi lịch mua từ ngày trao quà\n\nXác nhận thời gian chuẩn bị, giao hàng và giờ nhận. Để một khoảng đệm nếu món cần xâu hoặc gói riêng. Nếu chưa biết người ấy có thích mùi trầm không, một câu hỏi trước Tết sẽ giúp bạn chọn đúng hơn.",
+      "focusKeyword": "quà Tết trầm hương",
+      "metaTitle": "Chọn quà Tết trầm hương theo người nhận",
+      "metaDescription": "Quà Tết dễ chọn hơn khi bạn nghĩ đến người nhận trong một ngày bình thường. Họ có hay thắp hương, thích đeo vòng hay thường dành thời gian uống trà ở nhà?",
+      "noindex": false,
+      "products": [
+        "nu-tram-huong-cao-cap",
+        "nhang-tram-huong-cao-cap"
+      ]
+    },
+    {
+      "title": "Lần đầu chuẩn bị nhang Tết cùng gia đình",
+      "slug": "chuan-bi-nhang-tet-cung-gia-dinh",
+      "category": "qua-tang-va-nep-nha",
+      "authorName": "An Chi Trầm Hương",
+      "status": "PUBLISHED",
+      "publishedAt": "2026-11-30T20:00:00.000Z",
+      "excerpt": "Nếu đây là năm đầu bạn phụ chuẩn bị nhang Tết, hãy hỏi người thường lo việc đó trong nhà. Một câu “Nhà mình hay dùng loại nào?” có thể mở ra cả câu chuyện…",
+      "content": "Nếu đây là năm đầu bạn phụ chuẩn bị nhang Tết, hãy hỏi người thường lo việc đó trong nhà. Một câu “Nhà mình hay dùng loại nào?” có thể mở ra cả câu chuyện về nếp nhà.\n\n## Ghi lại điều cả nhà vẫn làm\n\nHỏi dịp nào thường thắp, cỡ nhang vừa lư và số nén nhà hay dùng. Xem hộp còn lại trước khi mua. Khi chọn hộp mới, đối chiếu loại nhang với lư và đọc nhãn để mọi người biết mình đang dùng gì.\n\n## Thu xếp góc thờ trước ngày bận\n\nNhờ người trong nhà chỉ chỗ đặt đồ và cách dọn quanh lư. Giữ khoảng cách với giấy trang trí và các vật dễ cháy, thông gió phù hợp và có người trông khi nhang cháy. Khi đã chuẩn bị xong, bạn có thể dành vài phút nghe thêm một chuyện Tết cũ mà người thân muốn kể.\n\nĐọc tiếp [Chọn nhang cho bàn thờ](/bai-viet/chon-nhang-tram-cho-ban-tho) · [chuẩn bị nhang rằm tháng Giêng](/bai-viet/chuan-bi-nhang-tram-ram-thang-gieng)",
+      "focusKeyword": "chuẩn bị nhang Tết cùng gia đình",
+      "metaTitle": "Lần đầu chuẩn bị nhang Tết cùng gia đình",
+      "metaDescription": "Nếu đây là năm đầu bạn phụ chuẩn bị nhang Tết, hãy hỏi người thường lo việc đó trong nhà. Một câu “Nhà mình hay dùng loại nào?” có thể mở ra cả câu chuyện…",
+      "noindex": false,
+      "products": [
+        "nhang-tram-huong-cao-cap"
+      ]
     }
   ],
   "suppliers": [

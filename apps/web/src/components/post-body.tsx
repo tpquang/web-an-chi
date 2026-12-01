@@ -1,8 +1,28 @@
-import type { Block, Heading } from "@/lib/content";
+import type { Block } from "@/lib/content";
+
+// Chỉ nhận đường dẫn nội bộ hoặc HTTPS. React render nhãn và văn bản như text.
+const inlineLink = /\[([^\]\n]+)\]\((\/[a-z0-9][a-z0-9/-]*|https:\/\/[a-z0-9][^\s()<>\\]*)\)/gi;
+
+function renderInline(text: string) {
+  const parts = [];
+  let offset = 0;
+  for (const match of text.matchAll(inlineLink)) {
+    const [syntax, label, href] = match;
+    parts.push(text.slice(offset, match.index));
+    parts.push(
+      <a key={match.index} href={href} className="text-wood underline underline-offset-2">
+        {label}
+      </a>,
+    );
+    offset = match.index + syntax.length;
+  }
+  parts.push(text.slice(offset));
+  return parts;
+}
 
 export function PostBody({ blocks }: { blocks: Block[] }) {
   return (
-    <div className="max-w-[68ch] leading-[1.75]">
+    <div className="max-w-[68ch] text-justify leading-[1.75]">
       {blocks.map((block, index) => {
         switch (block.type) {
           case "h2":
@@ -30,39 +50,18 @@ export function PostBody({ blocks }: { blocks: Block[] }) {
             return (
               <ul key={index} className="mb-4 list-disc space-y-1 pl-5">
                 {block.items.map((item) => (
-                  <li key={item}>{item}</li>
+                  <li key={item}>{renderInline(item)}</li>
                 ))}
               </ul>
             );
           default:
             return (
               <p key={index} className="mb-4">
-                {block.text}
+                {renderInline(block.text)}
               </p>
             );
         }
       })}
     </div>
-  );
-}
-
-export function TableOfContents({ blocks }: { blocks: Block[] }) {
-  const headings = blocks.filter((block): block is Heading => block.type === "h2");
-  if (headings.length < 2) return null;
-  return (
-    <nav aria-labelledby="muc-luc" className="rounded-3xl border border-edge bg-surface p-5">
-      <p id="muc-luc" className="font-serif text-xl">
-        Mục lục
-      </p>
-      <ol className="mt-2 list-decimal pl-5 text-sm">
-        {headings.map((heading) => (
-          <li key={heading.id}>
-            <a href={`#${heading.id}`} className="inline-flex min-h-11 items-center hover:text-wood">
-              {heading.text}
-            </a>
-          </li>
-        ))}
-      </ol>
-    </nav>
   );
 }

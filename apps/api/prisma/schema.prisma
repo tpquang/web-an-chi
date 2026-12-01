@@ -768,6 +768,12 @@ model Supplier {
   updatedAt DateTime        @updatedAt
 }
 
+// Định dạng nội dung trang tự soạn
+enum PageFormat {
+  TEXT
+  HTML
+}
+
 // Trang nội dung tự soạn ở CMS (bảo hành, chính sách đại lý, cộng tác viên...), hiện ở /<slug> trên web.
 // Nội dung cùng định dạng văn bản thuần với Post.content
 model Page {
@@ -778,6 +784,8 @@ model Page {
   // Một đoạn tóm tắt ai được áp dụng, hiện dưới tiêu đề
   summary         String?
   content         String
+  // TEXT: văn bản thuần như bài viết. HTML: văn bản dài có chương, điều, bảng (quy định, hợp đồng mẫu), API lọc thẻ ở lib/html.ts
+  format          PageFormat    @default(TEXT)
   status          PublishStatus @default(DRAFT)
   // Hiện link trong cột liên kết cuối trang, theo thứ tự position tăng dần
   showInFooter    Boolean       @default(false)

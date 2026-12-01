@@ -214,6 +214,8 @@ export type ContentPage = {
   slug: string;
   summary: string | null;
   content: string;
+  // TEXT: văn bản thuần (lib/content.ts). HTML: đã lọc thẻ ở API, render bằng HtmlBody
+  format: "TEXT" | "HTML";
   // "#chat" là mở khung chat với shop
   ctaLabel: string | null;
   ctaHref: string | null;

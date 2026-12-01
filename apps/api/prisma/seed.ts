@@ -5,11 +5,13 @@ import { receiveBatch } from "../src/lib/receive.js";
 import { recordSlugChange } from "../src/lib/redirects.js";
 import { syncCustomPrices } from "../src/lib/stock.js";
 import { newSupplierCode } from "../src/lib/supplier-code.js";
+import { seedHtmlPages } from "./seed-pages.js";
 import {
   BatchStatus,
   MaterialGroup,
   MaterialKind,
   PrismaClient,
+  PageFormat,
   Product3DModel,
   ProductType,
   PublishStatus,
@@ -104,6 +106,8 @@ type SampleData = {
     ctaHref?: string;
     focusKeyword?: string;
     content: string;
+    // Thiếu là TEXT (văn bản thuần)
+    format?: keyof typeof PageFormat;
   } & Seo)[];
 };
 
@@ -144,6 +148,9 @@ const seo = <T extends Seo>(row: T) => ({ ...row, noindex: row.noindex ?? false 
 
 async function main() {
   if (reset) await resetAll();
+  // Văn bản HTML (quy định, hợp đồng CTV) chỉ tạo khi chưa có, nên chạy cả khi --initial bỏ qua phần còn lại
+  const htmlPages = await seedHtmlPages(prisma);
+  if (htmlPages > 0) console.log(`Tạo ${htmlPages} trang văn bản HTML.`);
   // Cài server lần đầu: chỉ nạp khi chưa có nguyên liệu và sản phẩm, để chạy lại deploy không ghi đè dữ liệu thật
   if (process.argv.includes("--initial") && ((await prisma.material.count()) > 0 || (await prisma.product.count()) > 0)) {
     console.log("Database đã có dữ liệu, bỏ qua dữ liệu ban đầu.");

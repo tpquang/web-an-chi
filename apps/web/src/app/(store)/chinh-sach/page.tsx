@@ -51,7 +51,7 @@ export default async function PolicyPage() {
         ]}
       />
 
-      <div className="max-w-[68ch] leading-[1.75]">
+      <div className="max-w-[68ch] text-justify leading-[1.75]">
         <Section title="Áp dụng khi nào" id="ap-dung">
           <Bullets>
             <li>

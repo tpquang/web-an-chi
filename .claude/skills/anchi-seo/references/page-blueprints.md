@@ -48,12 +48,13 @@ JSON-LD: BreadcrumbList, Product kèm Offer.
 ```
 Breadcrumb
 H1 + tóm tắt + tác giả, ngày cập nhật
-Mục lục (bài > 1.200 chữ)
-Nội dung H2/H3
+Nội dung H2/H3 (điện thoại: mục lục "Trong bài này" ngay trên nội dung)
 Tóm tắt nhanh
-Sản phẩm liên quan: tối đa 3, cuối bài
-Bài liên quan: 4–6
+Cột phải (máy tính; điện thoại xếp ngay dưới bài): "Có trong bài", thẻ ngang sản phẩm gắn bài có nút Thêm vào giỏ; dưới là mục lục "Trong bài này" (từ 2 tiêu đề ##/###, dính khi cuộn, bấm thì cuộn êm tới mục, mục đang đọc có gạch dọc nhẹ). Không có danh sách chủ đề. Trang tự soạn (quy định, hợp đồng) dùng cùng mục lục, cột phải thêm "Tải file mẫu" khi slug có trong `apps/web/src/lib/page-files.ts`
+Bài viết liên quan: 3, cùng chủ đề trước, thiếu thì bù bài mới nhất
 ```
+
+Chủ shop chốt bố cục này 12/2026 (components/post-menu.tsx, post-products.tsx).
 
 JSON-LD: BreadcrumbList, Article.
 

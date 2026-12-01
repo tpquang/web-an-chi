@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
-import { PublishStatus } from "../../generated/prisma/client.js";
+import { PageFormat, PublishStatus } from "../../generated/prisma/client.js";
+import { cleanPageContent } from "../../lib/html.js";
 import { prisma } from "../../lib/prisma.js";
 import { recordSlugChange } from "../../lib/redirects.js";
 import { optionalImageUrl, optionalText, slugField } from "../../lib/text.js";
@@ -14,7 +15,7 @@ export const RESERVED_PAGE_SLUGS = new Set([
   "api", "bai-viet", "chinh-sach",
   "chinh-sach-bao-mat", "chu-de", "countdown", "dang-ky", "dang-nhap", "danh-muc", "don-hang", "gio-hang",
   "gioi-thieu", "nha-cung-cap", "san-pham", "tai-khoan", "thanh-toan", "thiet-ke-vong-tay", "tra-cuu-don-hang",
-  "brand", "data", "models",
+  "brand", "data", "models", "van-ban",
 ]);
 
 // Nút cuối trang dẫn tới trang trong site, link ngoài https, số điện thoại, email, hoặc "#chat" để mở khung chat với shop
@@ -31,6 +32,7 @@ const pageInput = z
     slug: slugField.refine((slug) => !RESERVED_PAGE_SLUGS.has(slug), "Đường dẫn này website đã dùng. Bạn chọn slug khác."),
     summary: optionalText,
     content: z.string().trim().min(1, "Trang cần có nội dung."),
+    format: z.enum(PageFormat).default(PageFormat.TEXT),
     status: z.enum(PublishStatus),
     showInFooter: z.boolean().default(false),
     position: z.number().int().min(0).max(999).default(0),
@@ -44,11 +46,14 @@ const pageInput = z
     ogDescription: optionalText,
     ogImageUrl: optionalImageUrl,
   })
-  .refine((page) => !page.ctaLabel === !page.ctaHref, { path: ["ctaHref"], message: "Nút cần có cả chữ và link, hoặc bỏ trống cả hai." });
+  .refine((page) => !page.ctaLabel === !page.ctaHref, { path: ["ctaHref"], message: "Nút cần có cả chữ và link, hoặc bỏ trống cả hai." })
+  // HTML lọc bỏ thẻ không cho phép trước khi lưu; lọc xong không còn chữ nào thì báo như trang trống
+  .transform((page) => ({ ...page, content: cleanPageContent(page.format, page.content) }))
+  .refine((page) => page.content.replace(/<[^>]*>/g, "").trim().length > 0, { path: ["content"], message: "Trang cần có nội dung." });
 
 adminPagesRouter.get("/pages", async (_req, res) => {
   const data = await prisma.page.findMany({
-    select: { id: true, title: true, slug: true, status: true, showInFooter: true, position: true, noindex: true, updatedAt: true },
+    select: { id: true, title: true, slug: true, format: true, status: true, showInFooter: true, position: true, noindex: true, updatedAt: true },
     orderBy: [{ position: "asc" }, { title: "asc" }],
   });
   res.json({ data });

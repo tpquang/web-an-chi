@@ -108,6 +108,8 @@ export type ContentPage = {
   slug: string;
   summary: string | null;
   content: string;
+  // TEXT: văn bản thuần như bài viết. HTML: văn bản có chương, điều, bảng (quy định, hợp đồng mẫu)
+  format: "TEXT" | "HTML";
   status: PublishStatus;
   showInFooter: boolean;
   position: number;
@@ -122,7 +124,7 @@ export type ContentPage = {
   ogDescription: string | null;
   ogImageUrl: string | null;
 };
-export type ContentPageRow = Pick<ContentPage, "id" | "title" | "slug" | "status" | "showInFooter" | "position" | "noindex"> & { updatedAt: string };
+export type ContentPageRow = Pick<ContentPage, "id" | "title" | "slug" | "format" | "status" | "showInFooter" | "position" | "noindex"> & { updatedAt: string };
 
 export type CustomerRow = {
   id: string;

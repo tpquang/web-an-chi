@@ -74,6 +74,7 @@ Tình trạng hiện tại của website ghi ở [docs/web/seo/checklist.md](../
 ## 8. Nội dung
 
 - Hub và vệ tinh: mỗi chủ đề một trang hub, liên kết hai chiều với bài và sản phẩm. Không để trang mồ côi.
+- Chủ đề chưa có bài tới giờ đăng chưa vào sitemap và dùng noindex. Bài hẹn giờ chỉ xuất hiện trong các khối liên quan sau giờ đăng. Trong nội dung bài, chỉ chèn liên kết nội bộ tới URL đã đăng.
 - Viết phần chỉ An Chi có: ảnh thật, nguồn hàng, kinh nghiệm dùng. Mỗi sản phẩm một mô tả riêng, không chép từ nhà cung cấp.
 - Không viết nội dung hứa công dụng chữa bệnh hay tâm linh, theo [anchi-brand](../anchi-brand/SKILL.md).
 - E-E-A-T: tác giả có hồ sơ, ngày cập nhật, nguồn tham khảo, thông tin đơn vị bán hàng và địa chỉ liên hệ thật.

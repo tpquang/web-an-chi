@@ -122,6 +122,12 @@ export const ChevronDownIcon = (p: P) => (
   </Icon>
 );
 
+export const DownloadIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14" />
+  </Icon>
+);
+
 export const ChatIcon = (p: P) => (
   <Icon {...p}>
     <path d="M4 5.5h16v10H9l-5 4v-14Z" />

@@ -28,14 +28,17 @@ Mỗi URL một cụm chính. Các cụm dưới đây là **giả thuyết, ch�
 | `/bai-viet/bao-quan-vong-tay-tram-huong` | cách bảo quản vòng trầm | Đã có |
 | `/bai-viet/chon-nhang-tram-cho-ban-tho` | nhang trầm bàn thờ | Đã có |
 | `/bai-viet/chuan-bi-nhang-tram-ram-thang-gieng` | nhang trầm rằm tháng Giêng | Đã có |
-| `/bai-viet/nhang-tram-lam-tu-gi` | thành phần nhang trầm | Chưa viết |
-| `/bai-viet/nhang-tram-co-tam-va-khong-tam` | nhang có tăm và không tăm | Chưa viết |
-| `/bai-viet/nhang-tram-gia-bao-nhieu` | nhang trầm giá bao nhiêu | Chưa viết |
-| `/bai-viet/gia-vong-tay-tram-huong` | giá vòng tay trầm hương | Chưa viết |
+| `/bai-viet/xong-tram-o-goc-lam-viec` | xông trầm ở góc làm việc | Đã có trong seed |
+| `/bai-viet/nhang-tram-lam-tu-gi` | nhang trầm làm từ gì | Hẹn giờ trong seed |
+| `/bai-viet/nhang-tram-co-tam-va-khong-tam` | nhang trầm có tăm và không tăm | Hẹn giờ trong seed |
+| `/bai-viet/nhang-tram-gia-bao-nhieu` | nhang trầm giá bao nhiêu | Hẹn giờ trong seed |
+| `/bai-viet/gia-vong-tay-tram-huong` | giá vòng tay trầm hương | Hẹn giờ trong seed |
 | `/bai-viet/tram-toc-tram-sanh-tram-chim` | trầm tốc là gì | Chưa viết |
-| `/bai-viet/cach-chon-size-vong-tram` | cách chọn size vòng trầm | Chưa viết |
-| `/bai-viet/khoi-nhang-tram-co-doc-khong` | khói nhang trầm có độc không | Chưa viết |
-| `/bai-viet/qua-tet-tram-huong` | quà Tết trầm hương | Chưa viết, hạn 06/01/2027 |
+| `/bai-viet/cach-chon-size-vong-tram` | cách chọn size vòng trầm | Hẹn giờ trong seed |
+| `/bai-viet/khoi-nhang-tram-co-doc-khong` | khói nhang trầm có độc không | Hẹn giờ trong seed |
+| `/bai-viet/qua-tet-tram-huong` | quà Tết trầm hương | Hẹn giờ 18/12/2026 |
+
+Seed đã có 30 bài hẹn giờ thuộc 5 tuyến. Xem [330 cụm và ý định tìm kiếm](nghien-cuu-tu-khoa-tram-huong.md), [slug và nội dung bài](30-bai-viet-tram-huong.md) và [lịch đăng trong seed](../plans/seo-content-seed.md).
 
 ## Không nhắm
 

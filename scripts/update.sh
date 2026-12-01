@@ -43,6 +43,8 @@ npm run build -w @an-chi/api
 
 log "Chạy migration database"
 npm run db:deploy -w @an-chi/api
+# Văn bản HTML mới (quy định, hợp đồng CTV): chỉ tạo trang chưa có, không đụng bản đã sửa ở CMS
+npm run db:seed:pages -w @an-chi/api
 if [ "${SEED:-0}" = "1" ]; then
   log "Nạp dữ liệu ban đầu"
   npm run db:seed:initial -w @an-chi/api

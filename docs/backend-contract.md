@@ -178,7 +178,7 @@ Sản phẩm "bán được" (`sellable`): `status=PUBLISHED`, `priceVnd > 0`, `
 | `GET /categories` | | Category[] đủ cột + `_count.products` (chỉ đếm sản phẩm bán được), sắp theo `position`, `name` | |
 | `GET /categories/:slug` | | Category đủ cột | 404 "Không tìm thấy danh mục" |
 | `GET /products` | query: `page`, `limit`, `category?` (slug), `featured?` (đúng: `true` `1` `yes` `on` `y` `enabled`; sai: `false` `0` `no` `off` `n` `disabled`; không phân biệt hoa thường), `slugs?` (slug cách nhau dấu phẩy), `exclude?` (slug) | Product[] theo `productInclude`, tồn kho thật (mục 6.3), sắp `createdAt` giảm dần + meta | |
-| `GET /products/:slug` | | Product theo `productInclude` + `posts[]` (tối đa 4 bài PUBLISHED, `publishedAt` giảm dần, `{title,slug,excerpt,publishedAt}`), tồn kho thật, `modelFile: { updatedAt } | null` | 404 "Không tìm thấy sản phẩm" |
+| `GET /products/:slug` | | Product theo `productInclude` + `posts[]` (tối đa 4 bài đang hiện theo mục 3.2, `publishedAt` giảm dần, `{title,slug,excerpt,publishedAt}`), tồn kho thật, `modelFile: { updatedAt } | null` | 404 "Không tìm thấy sản phẩm" |
 | `GET /products/:slug/model` | | byte `.glb` của sản phẩm đang bán, `content-type: model/gltf-binary`, `cache-control: public, max-age=31536000, immutable` (web gọi kèm `?v=<updatedAt>`) | 404 "Sản phẩm chưa có file 3D" |
 
 ### 3.2 Bài viết
@@ -197,7 +197,7 @@ Bài "đang hiện": `status=PUBLISHED` và `publishedAt ≤ now`.
 | Method, đường dẫn | Output `data` | Lỗi |
 |---|---|---|
 | `GET /pages` | trang PUBLISHED `[{ title, slug, showInFooter, noindex, updatedAt }]`, sắp `position`, `title` | |
-| `GET /pages/:slug` | Page PUBLISHED, bỏ `id`, `status`, `showInFooter`, `position`, `focusKeyword`, `createdAt` | 404 "Không tìm thấy trang" |
+| `GET /pages/:slug` | Page PUBLISHED, bỏ `id`, `status`, `showInFooter`, `position`, `focusKeyword`, `createdAt`. Có `format` (`TEXT` hoặc `HTML`); `HTML` thì `content` đã lọc lại theo danh sách thẻ ở Page input | 404 "Không tìm thấy trang" |
 
 ### 3.3 Cài đặt, ảnh
 
@@ -468,13 +468,13 @@ Trừ `login` và `dev-login`, mọi endpoint cần `requireAdmin` + ma trận q
 
 ### 4.3b Trang tự soạn (quyền `posts`)
 
-**Page input:** `title` 3–160 ("Tiêu đề cần ít nhất 3 ký tự."), `slug` (`slugField`, không nằm trong `RESERVED_PAGE_SLUGS`: "Đường dẫn này website đã dùng. Bạn chọn slug khác."), `summary`, `content` ≥1 ("Trang cần có nội dung."), `status`, `showInFooter` (mặc định false), `position` 0–999, `ctaLabel`, `ctaHref` (`/…`, `https://`, `tel:`, `mailto:` hoặc `#chat`), có cả hai hoặc không có cả hai ("Nút cần có cả chữ và link, hoặc bỏ trống cả hai."), `focusKeyword`, `metaTitle`, `metaDescription`, `noindex`, `ogTitle`, `ogDescription`, `ogImageUrl`.
+**Page input:** `title` 3–160 ("Tiêu đề cần ít nhất 3 ký tự."), `slug` (`slugField`, không nằm trong `RESERVED_PAGE_SLUGS`: "Đường dẫn này website đã dùng. Bạn chọn slug khác."), `summary`, `content` ≥1 ("Trang cần có nội dung."), `format` `TEXT` hoặc `HTML` (mặc định `TEXT`; `HTML` thì lọc trước khi lưu: chỉ giữ thẻ h2, h3, h4, p, br, hr, strong, b, em, i, u, s, sub, sup, mark, blockquote, ol, ul, li, table, caption, thead, tbody, tfoot, tr, th, td, a, div, span; thuộc tính `href`, `title` của a (chỉ http, https, mailto, tel), `start`, `type` của ol, `colspan`, `rowspan`, `scope` của ô bảng, `id` và `class` (chỉ `doc-head`, `doc-sign`, `doc-note`, `text-right`, `text-center`) mọi thẻ; h1 thành h2; lọc xong không còn chữ thì 400 "Trang cần có nội dung."), `status`, `showInFooter` (mặc định false), `position` 0–999, `ctaLabel`, `ctaHref` (`/…`, `https://`, `tel:`, `mailto:` hoặc `#chat`), có cả hai hoặc không có cả hai ("Nút cần có cả chữ và link, hoặc bỏ trống cả hai."), `focusKeyword`, `metaTitle`, `metaDescription`, `noindex`, `ogTitle`, `ogDescription`, `ogImageUrl`.
 
-`RESERVED_PAGE_SLUGS`: api, bai-viet, chinh-sach, chinh-sach-bao-mat, chu-de, countdown, dang-ky, dang-nhap, danh-muc, don-hang, gio-hang, gioi-thieu, nha-cung-cap, san-pham, tai-khoan, thanh-toan, thiet-ke-vong-tay, tra-cuu-don-hang, brand, data, models.
+`RESERVED_PAGE_SLUGS`: api, bai-viet, chinh-sach, chinh-sach-bao-mat, chu-de, countdown, dang-ky, dang-nhap, danh-muc, don-hang, gio-hang, gioi-thieu, nha-cung-cap, san-pham, tai-khoan, thanh-toan, thiet-ke-vong-tay, tra-cuu-don-hang, brand, data, models, van-ban.
 
 | Method, đường dẫn | Output |
 |---|---|
-| `GET /pages` | `[{ id, title, slug, status, showInFooter, position, noindex, updatedAt }]` sắp `position`, `title` |
+| `GET /pages` | `[{ id, title, slug, format, status, showInFooter, position, noindex, updatedAt }]` sắp `position`, `title` |
 | `GET /pages/:id` | Page |
 | `POST /pages` | `201` Page |
 | `PUT /pages/:id` | Page. 404 "Không tìm thấy trang.". Đổi slug thì ghi redirect `page` (về `/<slug>`) |
@@ -911,7 +911,8 @@ Chạy nhiều tiến trình thì cần khoá (advisory lock) để không chạ
 
 ## 8. Script ngoài HTTP
 
-- `prisma/seed.ts` nạp `prisma/sample-data.json` (danh mục, nguyên liệu, sản phẩm, chủ đề, bài viết, nhà cung cấp, đợt nhập, ảnh) và ảnh trong `prisma/sample-media/`, chạy lại nhiều lần được. Ảnh MediaImage giữ nguyên id. Không đụng tới Bead, BeadTexture, SiteImage, trừ `beadLinks` (`[{ bead: slug, material: tên }]`, gắn `Bead.materialId`). Setting chỉ đổi qua `settingsPatch` (`{ key: { trường: giá trị } }`, gộp nông vào giá trị đang có, VD `store.launchAt = null` tắt chờ mở bán, `home` thay banner và slide). Sản phẩm có `previousSlug`: có sản phẩm mang slug cũ mà chưa có slug mới thì đổi slug và ghi redirect `product`. Sau cùng tính lại giá vòng xâu sẵn (`syncCustomPrices`). Cờ `--reset` xoá sổ kho, đóng gói, đợt nhập, nhà cung cấp, đơn, chi phí, bài viết, chủ đề, sản phẩm, danh mục, MediaImage, hội thoại, khách, đưa tồn kho và giá vốn nguyên liệu về 0, rồi nạp lại (giữ nhân viên). Cờ `--initial` chỉ nạp khi chưa có nguyên liệu, sản phẩm. Đợt nhập `RECEIVED` được nhập kho bằng cùng luật mục 6.11. Mã cổng nhà cung cấp tạo mới.
+- `prisma/seed.ts` nạp `prisma/sample-data.json` (danh mục, nguyên liệu, sản phẩm, chủ đề, bài viết, nhà cung cấp, đợt nhập, ảnh) và ảnh trong `prisma/sample-media/`, chạy lại nhiều lần được. Ảnh MediaImage giữ nguyên id. Không đụng tới Bead, BeadTexture, SiteImage, trừ `beadLinks` (`[{ bead: slug, material: tên }]`, gắn `Bead.materialId`). Setting chỉ đổi qua `settingsPatch` (`{ key: { trường: giá trị } }`, gộp nông vào giá trị đang có, VD `store.launchAt = null` tắt chờ mở bán, `home` thay banner và slide). Sản phẩm có `previousSlug`: có sản phẩm mang slug cũ mà chưa có slug mới thì đổi slug và ghi redirect `product`. Sau cùng tính lại giá vòng xâu sẵn (`syncCustomPrices`). Cờ `--reset` xoá sổ kho, đóng gói, đợt nhập, nhà cung cấp, đơn, chi phí, bài viết, chủ đề, sản phẩm, danh mục, MediaImage, hội thoại, khách, đưa tồn kho và giá vốn nguyên liệu về 0, rồi nạp lại (giữ nhân viên). Cờ `--initial` chỉ nạp khi chưa có nguyên liệu, sản phẩm. Đợt nhập `RECEIVED` được nhập kho bằng cùng luật mục 6.11. Mã cổng nhà cung cấp tạo mới. Mỗi lần chạy (kể cả khi `--initial` bỏ qua phần còn lại) gọi `seedHtmlPages` trước.
+- `prisma/seed-pages.ts` (`npm run db:seed:pages`, `scripts/update.sh` chạy sau migration): tạo trang `format = HTML`, `PUBLISHED`, `showInFooter` từ `prisma/seed-pages/<slug>.html` (`quy-dinh-cong-tac-vien` index, `hop-dong-cong-tac-vien`, `quyet-dinh-cong-tac-vien` noindex). Chỉ tạo slug chưa có, không ghi đè bản đã sửa.
 - `prisma/export-seed.ts` làm ngược lại: đọc database (`DATABASE_URL`), ghi đè `sample-data.json` và `sample-media/`. Chỉ xuất sản phẩm, bài viết, đợt nhập và danh mục, nguyên liệu, nhà cung cấp, chủ đề, MediaImage mà chúng dùng (id ảnh lấy từ link `/api/media/<id>` trong ảnh sản phẩm, ảnh bìa, ảnh OG, nội dung). Không xuất dữ liệu phát sinh, cấu hình, hạt, mã cổng nhà cung cấp, tồn kho. `scripts/pull-seed.sh` (`npm run db:pull-seed`) chạy file này trên bản sao database production.
 - Migration: giữ thư mục `prisma/migrations`. Bản mới có thể tiếp tục chạy `prisma migrate deploy` hoặc chuyển sang công cụ khác, nhưng không được đổi schema đang có.
 
@@ -930,6 +931,9 @@ Mỗi dòng: ngày, phần đổi, input/output thay đổi thế nào. Mới nh
 
 | Ngày | Phần | Thay đổi |
 |---|---|---|
+| 2026-12-01 | 4.3b | `RESERVED_PAGE_SLUGS` thêm `van-ban` (thư mục file mẫu tải về của web) |
+| 2026-12-01 | 3.1 | `GET /products/:slug` chỉ trả bài liên quan đã tới ngày đăng trong `posts[]`. |
+| 2026-12-01 | 4.3b, 3 (`/pages/:slug`), 8 Script | Trang tự soạn thêm `format` (`TEXT` hoặc `HTML`, mặc định `TEXT`) ở input, output admin và công khai; `HTML` lọc thẻ khi lưu và khi trả. Thêm `prisma/seed-pages.ts` (`db:seed:pages`, gọi trong `seed.ts` và `scripts/update.sh`) tạo ba văn bản cộng tác viên. Schema: enum mới `PageFormat`, cột `Page.format` |
 | 2026-11-30 | 3.6 | Đồng ý Chính sách mua hàng và Chính sách bảo mật bắt buộc khi đăng nhập: `POST /account/login` và `POST /account/google` thêm `acceptPrivacy: true` bắt buộc (thiếu thì 400 `INVALID`), ghi đồng ý nguồn mới `login` hoặc `google` khi tài khoản chưa đồng ý bản hiện hành. Câu lỗi `acceptPrivacy` của `POST /register` đổi thành "Bạn tích ô đồng ý Chính sách mua hàng và Chính sách bảo mật để tiếp tục.". `PRIVACY_VERSION` lên `2026-11-30`: mọi khách được hỏi lại ở lần đăng nhập hoặc đặt hàng sau |
 | 2026-11-30 | 3.5, 6.2, 6.3, 8 | Hết hàng không chặn đặt hàng: báo giá thêm `backorder`, `preorder` cũng true khi có món hết hoặc thiếu hàng sau giờ mở bán, đơn thành PREORDER chưa trừ kho. Lý do cọc mới "đơn có món shop đang chuẩn bị". `BEAD_NO_STOCK` chỉ còn khi trừ kho thật. Seed thêm `previousSlug`, `beadLinks`, `settingsPatch`; export giữ `beadLinks`, `settingsPatch` |
 | 2026-11-30 | 1.2, 1.7, 2.1, 2.4, 2.5, 3.1, 3.2b, 3.5, 3.6, 4.2, 4.3b, 4.9, 4.10 | Gộp nhánh `feat/hoan-thien-goal`: `POST /orders` bắt buộc đăng nhập (401 `LOGIN_REQUIRED`) và đồng ý chính sách bảo mật (400 `PRIVACY_REQUIRED`, `acceptPrivacy`). Token khách mang `ver` = `sessionVersion`. Đăng nhập Google (`GET/POST /account/google`, biến `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`). `POST /account/password` thay bản 29/11: `currentPassword` tuỳ chọn khi chưa có mật khẩu, trả token mới, lỗi `BAD_CURRENT_PASSWORD`. `/account/me` thêm `hasPassword`, `google`, `privacyConsent`; `PATCH /me` nhận `phone` (409 `PHONE_TAKEN`). Trang tự soạn `GET /pages`, `/pages/:slug`, quản trị `/admin/pages`. File 3D sản phẩm `GET /products/:slug/model`, `GET/PUT/DELETE /admin/products/:id/model`. `/admin/customers/:id` trả `hasPassword`, `google` thay `hasAccount`; `POST /admin/customers/:id/password` thay `reset-password`. Báo cáo lợi nhuận thêm `breakEven`. Schema: `Customer.phone` thành nullable, thêm `googleSub` (unique), `privacyConsentAt`, `privacyVersion`, `privacyConsentSource`, `sessionVersion`; bảng mới `ProductModel`, `Page` |

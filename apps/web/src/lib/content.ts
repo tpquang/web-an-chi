@@ -49,6 +49,31 @@ export function parseContent(source: string): Block[] {
   return blocks;
 }
 
+// Tiêu đề mục (h2, h3) trong nội dung HTML đã lọc ở API, cho mục lục. Tiêu đề chưa có id thì gắn id từ chữ
+// để link #id của mục lục tới đúng chỗ. id chỉ gồm a-z0-9- nên chèn vào HTML không mở đường cho mã lạ
+const HTML_HEADING = /<h([23])((?:\s[^>]*)?)>([\s\S]*?)<\/h\1>/gi;
+const ENTITIES: Record<string, string> = { "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&nbsp;": " " };
+
+export function htmlHeadings(source: string): { html: string; headings: Heading[] } {
+  const headings: Heading[] = [];
+  const used = new Set<string>();
+  const html = source.replace(HTML_HEADING, (whole, level: string, attrs: string, inner: string) => {
+    const text = inner
+      .replace(/<[^>]*>/g, "")
+      .replace(/&[a-z#0-9]+;/gi, (entity) => ENTITIES[entity] ?? " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    if (!text) return whole;
+    const existing = /\sid="([^"]+)"/.exec(attrs)?.[1];
+    let id = existing ?? anchorId(text);
+    if (!existing) for (let n = 2; used.has(id); n++) id = `${anchorId(text)}-${n}`;
+    used.add(id);
+    headings.push({ type: level === "3" ? "h3" : "h2", text, id });
+    return existing ? whole : `<h${level}${attrs} id="${id}">${inner}</h${level}>`;
+  });
+  return { html, headings };
+}
+
 export function wordCount(source: string) {
   return source.split(/\s+/).filter(Boolean).length;
 }

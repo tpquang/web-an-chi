@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { PlusIcon } from "../components/icons";
 import { NoindexTag } from "../components/IndexSwitch";
 import { ContentEditor } from "../components/post/ContentEditor";
+import { HtmlEditor } from "../components/post/HtmlEditor";
 import { SeoTab } from "../components/post/SeoTab";
 import { confirmDelete, RowActions } from "../components/RowActions";
 import { Button, ButtonLink } from "../components/ui/Button";
@@ -69,18 +70,33 @@ export function ContentPagesPage() {
 
 type Values = Omit<ContentPage, "id">;
 const empty: Values = {
-  title: "", slug: "", summary: "", content: "", status: "DRAFT", showInFooter: false, position: 0, ctaLabel: "", ctaHref: "",
+  title: "", slug: "", summary: "", content: "", format: "TEXT", status: "DRAFT", showInFooter: false, position: 0, ctaLabel: "", ctaHref: "",
   focusKeyword: "", metaTitle: "", metaDescription: "", noindex: false, ogTitle: "", ogDescription: "", ogImageUrl: "",
 };
 type Tab = "content" | "seo";
 
 // SeoTab chấm điểm theo khung bài viết: tóm tắt đóng vai đoạn mô tả, trang không có ảnh bìa
 const seoValues = (v: Values) => ({
-  title: v.title, slug: v.slug, excerpt: v.summary ?? "", content: v.content, metaTitle: v.metaTitle ?? "", metaDescription: v.metaDescription ?? "",
+  title: v.title, slug: v.slug, excerpt: v.summary ?? "", content: v.format === "HTML" ? htmlToText(v.content) : v.content, metaTitle: v.metaTitle ?? "", metaDescription: v.metaDescription ?? "",
   focusKeyword: v.focusKeyword ?? "", coverUrl: "", coverAlt: "", ogTitle: v.ogTitle ?? "", ogDescription: v.ogDescription ?? "", ogImageUrl: v.ogImageUrl ?? "",
 });
 
 const seoKey: Record<string, keyof Values> = { excerpt: "summary" };
+
+// Chấm SEO trên chữ của trang HTML: mỗi thẻ khối thành một đoạn
+const htmlToText = (html: string) =>
+  html
+    .replace(/<\/(p|h[2-4]|li|tr|div|caption)>/gi, "\n\n")
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&lt;/g, "<")
+    .replace(/&gt;/g, ">");
+
+const formatOptions = [
+  { value: "TEXT" as const, label: "Văn bản thuần" },
+  { value: "HTML" as const, label: "HTML (chương, điều, bảng)" },
+];
 
 export function ContentPageFormPage() {
   const { id } = useParams();
@@ -184,7 +200,11 @@ export function ContentPageFormPage() {
               </div>
               <Field label="Tóm tắt" optional hint="Một câu nói trang dành cho ai, hiện dưới tiêu đề."><Textarea {...text("summary")} rows={2} /></Field>
               <div data-field="content">
-                <ContentEditor value={values.content} onChange={(v) => set("content", v)} disabled={submitting} error={errors.content} />
+                {values.format === "HTML" ? (
+                  <HtmlEditor value={values.content} onChange={(v) => set("content", v)} disabled={submitting} error={errors.content} />
+                ) : (
+                  <ContentEditor value={values.content} onChange={(v) => set("content", v)} disabled={submitting} error={errors.content} />
+                )}
               </div>
             </div>
           </Panel>
@@ -194,6 +214,9 @@ export function ContentPageFormPage() {
             <div className="flex flex-col gap-4">
               <Field label="Trạng thái" hint="Điền hết các ô [ ] trong nội dung mẫu trước khi đăng.">
                 <Select value={values.status} onChange={(v) => set("status", v as PublishStatus)} options={options(publishStatus)} disabled={submitting} />
+              </Field>
+              <Field label="Định dạng nội dung" hint="HTML cho văn bản dài như quy định, hợp đồng. Đổi định dạng thì nội dung giữ nguyên, có thể cần sửa lại cho khớp.">
+                <Select value={values.format} onChange={(v) => set("format", v)} options={formatOptions} disabled={submitting} />
               </Field>
               <Switch checked={values.showInFooter} onChange={(v) => set("showInFooter", v)} label="Hiện ở cuối trang website" disabled={submitting} />
               <div data-field="position">

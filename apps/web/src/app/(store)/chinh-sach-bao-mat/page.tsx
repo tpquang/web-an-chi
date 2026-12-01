@@ -38,7 +38,7 @@ export default async function PrivacyPage() {
         ]}
       />
 
-      <div className="max-w-[68ch] leading-[1.75]">
+      <div className="max-w-[68ch] text-justify leading-[1.75]">
         <Section title="Ai chịu trách nhiệm dữ liệu của bạn" id="ben-kiem-soat">
           <p>
             {shopName} là bên kiểm soát và xử lý dữ liệu cá nhân bạn cung cấp trên website này, theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định

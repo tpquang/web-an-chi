@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { PublishStatus } from "../../generated/prisma/client.js";
+import { cleanPageContent } from "../../lib/html.js";
 import { prisma } from "../../lib/prisma.js";
 import { HttpError } from "../../middleware/errors.js";
 
@@ -21,5 +22,6 @@ pagesRouter.get("/pages/:slug", async (req, res) => {
     omit: { id: true, status: true, showInFooter: true, position: true, focusKeyword: true, createdAt: true },
   });
   if (!data) throw new HttpError(404, "Không tìm thấy trang");
-  res.json({ data });
+  // HTML lọc lại khi trả, phòng nội dung sửa thẳng trong database
+  res.json({ data: { ...data, content: cleanPageContent(data.format, data.content) } });
 });

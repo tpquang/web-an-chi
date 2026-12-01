@@ -8,7 +8,7 @@
 | `/san-pham/[slug]` | Chi tiết sản phẩm | Shop | Thêm vào giỏ, link Shopee và TikTok Shop, thông số, sản phẩm cùng danh mục, bài liên quan |
 | `/bai-viet` | Tất cả bài viết | List | Hàng chủ đề, phân trang |
 | `/chu-de/[slug]` | Chủ đề bài viết | List | |
-| `/bai-viet/[slug]` | Bài viết | Read | Mục lục khi bài trên 1.200 chữ, sản phẩm trong bài, bài cùng chủ đề |
+| `/bai-viet/[slug]` | Bài viết | Read | Mục lục "Trong bài này" ở cột phải, dính khi cuộn (điện thoại: đầu bài), bấm cuộn êm, thẻ sản phẩm trong bài có nút Thêm vào giỏ, 3 bài viết liên quan |
 | `/gio-hang` | Giỏ hàng | App | noindex, footer không có link ra sàn |
 | `/thanh-toan` | Đặt hàng | App | Không còn trang riêng (11/2026): chuyển 307 về `/gio-hang?dat-hang=1`, mở bảng giỏ ở bước đặt hàng |
 | `/don-hang/[code]` | Đơn đã đặt | App | noindex. Khối trạng thái (`components/order/order-status.tsx`): tiến trình 4 bước, hạn chuyển khoản, mã vận đơn, câu chính sách huỷ theo trạng thái, nút Huỷ đơn mở form tại chỗ (lý do chọn sẵn, số điện thoại). Thông tin chuyển khoản có hạn; việc tiếp theo chỉ khi đơn còn chờ |
