@@ -16,9 +16,10 @@ const BLOCKS = [
   { label: "H2", prefix: "## ", title: "Tiêu đề mục" },
   { label: "H3", prefix: "### ", title: "Tiêu đề mục con" },
   { label: "• Danh sách", prefix: "- ", title: "Gạch đầu dòng" },
+  { label: "“ Trích dẫn", prefix: "> ", title: "Trích dẫn, web hiện bằng chữ viết tay" },
 ] as const;
 
-const PREFIX = /^(#{1,3}\s|-\s)/;
+const PREFIX = /^(#{1,3}\s|-\s|>\s)/;
 
 export function ContentEditor({ value, onChange, disabled, error }: Props) {
   const area = useRef<HTMLTextAreaElement>(null);

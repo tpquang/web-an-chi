@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Cormorant_SC } from "next/font/google";
+import { Be_Vietnam_Pro, Cormorant_SC, Dancing_Script, Libertinus_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
 import { CartLayer } from "@/components/cart/cart-drawer";
@@ -13,11 +13,26 @@ import { Toaster } from "@/components/ui/toast";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-// Chữ serif: 400 cho tiêu đề, 600 cho tiêu đề thẻ bài viết và số cần nhấn, xem .claude/skills/anchi-ui-ux/references/foundations.md
-const serif = Cormorant_SC({
+// Chữ serif cho tiêu đề, giá: Libertinus Serif (thử 12/2026). 400 cho tiêu đề, 600 cho tiêu đề thẻ bài viết và số cần nhấn.
+// Xem .claude/skills/anchi-ui-ux/references/foundations.md
+const serif = Libertinus_Serif({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "600"],
   variable: "--next-serif",
+});
+// Chữ "AN CHI" trong logo giữ Cormorant SC theo nhận diện thương hiệu (skill anchi-brand)
+const logo = Cormorant_SC({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--next-logo",
+});
+// Chữ viết tay cho dòng trích dẫn (class font-quote): Dancing Script.
+// preload: false vì chỉ vài trang có trích dẫn; trình duyệt chỉ tải khi trang thật sự dùng font
+const quote = Dancing_Script({
+  subsets: ["latin", "vietnamese"],
+  weight: "400",
+  preload: false,
+  variable: "--next-quote",
 });
 const sans = Be_Vietnam_Pro({
   subsets: ["latin", "vietnamese"],
@@ -58,7 +73,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   ]);
   const launchAt = launchAtOf(store);
   return (
-    <html lang="vi" className={`${serif.variable} ${sans.variable}`} suppressHydrationWarning>
+    <html lang="vi" className={`${serif.variable} ${logo.variable} ${quote.variable} ${sans.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

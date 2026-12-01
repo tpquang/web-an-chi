@@ -5,6 +5,8 @@ export type Block =
   | Heading
   | { type: "p"; text: string }
   | { type: "ul"; items: string[] }
+  // Trích dẫn: mọi dòng của đoạn bắt đầu bằng "> "
+  | { type: "quote"; text: string }
   | { type: "img"; src: string; alt: string; caption: string | null };
 
 // Ảnh một dòng riêng: ![alt](url "chú thích"). Chỉ nhận ảnh đã tải lên hoặc link http(s)
@@ -40,6 +42,8 @@ export function parseContent(source: string): Block[] {
       // Trang đã có H1 là tiêu đề bài, mỗi trang chỉ một H1, nên "# " trong nội dung hiện như H2
       const text = first.slice(2);
       blocks.push({ type: "h2", text, id: anchorId(text) });
+    } else if (lines.every((line) => line.startsWith(">"))) {
+      blocks.push({ type: "quote", text: lines.map((line) => line.replace(/^>\s?/, "")).join(" ") });
     } else if (lines.every((line) => line.startsWith("- "))) {
       blocks.push({ type: "ul", items: lines.map((line) => line.slice(2)) });
     } else {

@@ -46,6 +46,13 @@ export function PostBody({ blocks }: { blocks: Block[] }) {
                 {block.caption && <figcaption className="mt-2 text-sm text-ink-3">{block.caption}</figcaption>}
               </figure>
             );
+          case "quote":
+            // Trích dẫn bằng chữ viết tay (font-quote), căn giữa, không căn đều
+            return (
+              <blockquote key={index} className="my-10 px-4 text-center font-quote text-[28px] leading-[1.4] text-wood sm:text-[32px]">
+                {renderInline(block.text)}
+              </blockquote>
+            );
           case "ul":
             return (
               <ul key={index} className="mb-4 list-disc space-y-1 pl-5">

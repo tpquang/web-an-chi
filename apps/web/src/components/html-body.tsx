@@ -9,7 +9,7 @@ const style = [
   "[&_h3]:mt-8 [&_h3]:mb-2 [&_h3]:scroll-mt-24 [&_h3]:font-medium [&_h3]:text-ink",
   "[&_h4]:mt-6 [&_h4]:mb-2 [&_h4]:font-medium",
   "[&_ol]:mb-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-5 [&_ul]:mb-4 [&_ul]:list-disc [&_ul]:space-y-1 [&_ul]:pl-5",
-  "[&_blockquote]:mb-4 [&_blockquote]:border-l-2 [&_blockquote]:border-line [&_blockquote]:pl-4 [&_blockquote]:text-ink-2",
+  "[&_blockquote]:my-10 [&_blockquote]:px-4 [&_blockquote]:text-center [&_blockquote]:font-quote [&_blockquote]:text-[28px] [&_blockquote]:leading-[1.4] [&_blockquote]:text-wood [&_blockquote_p]:mb-0",
   "[&_hr]:my-8 [&_hr]:border-line",
   "[&_table]:mb-6 [&_table]:block [&_table]:w-full [&_table]:overflow-x-auto [&_table]:text-sm md:[&_table]:table",
   "[&_caption]:mb-2 [&_caption]:text-left [&_caption]:text-ink-2",

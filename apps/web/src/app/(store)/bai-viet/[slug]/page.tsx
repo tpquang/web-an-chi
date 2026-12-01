@@ -89,7 +89,7 @@ export default async function PostPage({ params }: Props) {
         <article className="lg:col-span-8">
           <header className="mb-8">
             <h1 className="font-serif text-[clamp(32px,4vw,48px)] leading-[1.1]">{post.title}</h1>
-            {post.excerpt && <p className="mt-3 max-w-[68ch] text-lg text-ink-2">{post.excerpt}</p>}
+            {post.excerpt && <p className="mt-4 max-w-[68ch] font-quote text-2xl leading-[1.45] text-ink-2">{post.excerpt}</p>}
             <p className="mt-4 text-sm text-ink-3">
               {post.authorName} · Đăng <time dateTime={post.publishedAt}>{formatDate(post.publishedAt)}</time>
               {post.updatedAt.slice(0, 10) !== post.publishedAt.slice(0, 10) && (

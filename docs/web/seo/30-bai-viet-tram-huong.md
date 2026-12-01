@@ -342,57 +342,33 @@ Nếu vòng được xâu theo số đo, hỏi giá sau khi chỉnh size, thời
 
 *Slug `hoi-gi-khi-mua-tram-huong` · Nhang trầm và nguồn gốc*
 
-Sau khi tặng vòng cho chị, Mai muốn mua một hộp nụ cho mình. Cô đã có một chiếc đĩa chịu nhiệt, nhưng chưa biết nụ cao bao nhiêu và mỗi hộp có mấy viên. Trong ô chat với người bán, cô gõ “Loại này tốt không shop?” rồi xóa. Cô hình dung mình nhận được câu “Dùng thích lắm” và vẫn phải hỏi từ đầu.
+Lần đầu nhắn cho shop, bạn chỉ cần hỏi vài câu về đúng món đang xem. Có được một câu trả lời rõ ràng sẽ giúp bạn mua bình tĩnh hơn và dễ đối chiếu khi mở gói.
 
-*Mai là nhân vật trong tình huống minh họa.*
+### Hỏi về hàng trong hộp
 
-### Tin nhắn đầu tiên nên có tên mẫu
+Với nhang hoặc nụ, xin ảnh nhãn, số lượng và hướng dẫn dùng. Với vòng, xin ảnh thật, cỡ hạt, chu vi trong và tên loại hạt. Nếu có thông tin về xuất xứ, hỏi tài liệu nào gắn với mẫu này.
 
-Mai gửi ảnh trang sản phẩm và viết “Mình đang xem hộp này. Shop cho mình xin ảnh nhãn và thông tin về số nụ, kích thước, thành phần được công bố nhé”. Nếu nhãn có chữ nhỏ, cô có thể xin ảnh chụp gần. Nếu người bán nói về mùi, cô hỏi họ nhận xét từ đúng mẫu đang bán hay đang mô tả chung về dòng sản phẩm.
+### Hỏi chuyện sau khi nhận
 
-Bạn có thể đổi vài chữ trong tin nhắn này cho hợp món mình chọn. Với nhang, hỏi chiều dài và loại thân trước khi tính có vừa lư. Với vòng, gửi số đo cổ tay, xin ảnh thật và hỏi chu vi trong. Nếu thấy một cụm như “nguồn gốc địa phương” trên trang bán, hỏi địa danh đó gắn với nguyên liệu, công đoạn chế tác hay nơi đóng gói.
+Hỏi shop xử lý thế nào nếu nhang đến nơi bị gãy hoặc vòng không vừa. Bạn có thể nhắn “Mình dùng lần đầu, shop gửi giúp ảnh nhãn và hướng dẫn của đúng mẫu này nhé”. Lưu câu trả lời cùng tên mẫu để dễ tìm lại khi cần.
 
-### Hỏi cách dùng khi còn đang chọn
-
-Khi biết kích thước nụ, Mai đặt một mẩu giấy có chiều rộng tương đương lên đĩa để hình dung chỗ đặt. Cô hỏi thêm nụ cần đế phẳng hay loại đế riêng. Một chiếc đĩa vừa chỗ giúp cô hiểu mình có thể tận dụng món đã có ở nhà, thay vì nghĩ phải mua thêm một bộ ngay lần đầu.
-
-Cô cũng tự hỏi mình hay dùng ở đâu. Góc cạnh cửa sổ có thể thông gió, nhưng rèm ở ngay bên cạnh, nên cô dành một mặt đặt cách xa rèm và giấy. Cô chọn lúc có thể ngồi lại trông và dọn sau khi nguội. Nếu chỗ ở hôm ấy không thuận tiện, chiếc hộp vẫn có thể để dành.
-
-### Một câu hỏi dành cho lúc mở gói
-
-Trước khi chốt, Mai hỏi phí giao và cách báo nếu hộp đến nơi bị vỡ hoặc khác mô tả. Cô lưu tên mẫu, ảnh nhãn và câu trả lời trong cùng một chỗ. Khi nhận, cô kiểm tra số lượng và tình trạng gói trước khi cất hộp.
-
-Lần mua này giúp Mai có một mẫu tin nhắn ngắn cho những lần sau. “Mình định dùng theo cách này. Shop gửi giúp thông tin của đúng mẫu và cho mình biết nếu nhận khác mô tả thì liên hệ thế nào nhé.” Chỉ vài dòng đã đủ để hai bên nói về cùng một món hàng.
-
-**Đọc tiếp** · Bài 07 và [cách tìm hiểu trầm thật](/bai-viet/cach-phan-biet-tram-huong-that).
+**Đọc tiếp** · [Nhang trầm làm từ gì](/bai-viet/nhang-tram-lam-tu-gi) và [Cách phân biệt trầm hương thật](/bai-viet/cach-phan-biet-tram-huong-that).
 
 ## 23. Cách đọc thông tin xuất xứ trầm hương
 
 *Slug `cach-doc-xuat-xu-tram-huong` · Nhang trầm và nguồn gốc*
 
-Một chiều dọn tủ, Mai tìm thấy hộp nhang người nhà gửi lên từ tháng trước. Trên mặt trước có tên một địa phương. Ở mặt sau, cô thấy địa chỉ của đơn vị đóng gói nằm ở một nơi khác. Mai định nhắn hỏi “Vậy hộp này ở đâu?”, rồi thử viết thành ba câu ngắn hơn để người bán dễ trả lời.
+Một địa danh trên nhãn có thể chỉ nơi đóng gói, nơi chế tác hoặc nơi nguyên liệu được thu mua. Khi xuất xứ quan trọng với bạn, hãy bắt đầu bằng câu hỏi địa danh ấy đang chỉ phần nào của sản phẩm.
 
-*Mai là nhân vật trong tình huống minh họa. Hộp nhang trong bài là ví dụ.*
+### Tìm phạm vi của thông tin
 
-### Tên vùng trên hộp đang chỉ điều gì?
+Đọc các cụm như “sản xuất tại”, “đóng gói tại” và “nguồn nguyên liệu”. Nếu nhãn chỉ ghi tên vùng, xin người bán giải thích bằng một câu cụ thể. Với vòng hoặc nhang theo lô, hỏi họ có tài liệu hoặc thông tin nào liên hệ được với lô hàng bạn nhận.
 
-Câu đầu tiên của Mai là “Địa danh ở mặt trước là nơi lấy nguyên liệu hay tên của dòng sản phẩm?” Cô hiểu một tên vùng cũng có thể dùng để gọi mẫu hoặc nhắc tới nơi chế tác. Cô xem tiếp từng dòng ở mặt sau để tìm các cụm như “sản xuất tại”, “đóng gói tại” và thông tin về đơn vị chịu trách nhiệm.
+### Lưu điều đủ để đối chiếu
 
-Câu thứ hai là “Hộp nhang này được làm ở đâu?” Hộp giấy mang địa chỉ đóng gói giúp Mai biết một công đoạn đã diễn ra ở đâu. Câu trả lời về nơi làm nhang có thể giống hoặc khác địa chỉ đó. Nếu phần gỗ được đưa từ vùng khác về, cô muốn biết riêng nguồn nguyên liệu. Ghi các địa chỉ cạnh tên công đoạn giúp cô đọc lại mà không phải đoán.
+Giữ ảnh nhãn và mã lô nếu có. Nếu người bán mới xác nhận được một phần, ghi lại đúng phần đó. Cách này hữu ích khi bạn mua lại cùng tên sản phẩm sau vài tháng và muốn biết nguồn hoặc quy cách có thay đổi không.
 
-### Xin thông tin gắn với đúng hộp
-
-Câu cuối cùng của Mai là “Mã in dưới đáy hộp có giúp tra lại đợt hàng này không?” Nếu người bán gửi một ảnh giấy tờ, cô xem tên hàng, đơn vị, ngày và thông tin liên hệ với lô nếu có. Một trang giới thiệu vùng trầm có thể giúp cô hiểu thêm về nơi chốn. Để đối chiếu hộp đang cầm, cô cần biết trang đó liên quan đến hộp bằng cách nào.
-
-Bạn có thể làm tương tự khi mua vòng. Giữ ảnh của chiếc vòng và hỏi loại phôi, nơi chế tác, nguồn phôi mà người bán có thể xác nhận. Có nơi chỉ cung cấp được thông tin cho một phần của chuỗi này. Biết phần nào đã rõ giúp bạn cân nhắc phần còn lại quan trọng đến mức nào với quyết định của mình.
-
-### Đọc lại trước lần mua sau
-
-Mai chụp mặt trước, mặt sau và đáy hộp. Cô lưu ảnh cùng ngày nhận và lời giải thích của người bán. Vài tháng sau, khi muốn mua lại, cô có thể gửi ảnh và hỏi “Lô hiện tại có cùng quy cách và nguồn nguyên liệu được công bố như hộp này không?” Cô biết mình cần đối chiếu điều gì ngay cả khi hình hộp đã đổi.
-
-Từ một địa danh trên bao bì, Mai có thêm ba cách đọc một món hàng. Xem gỗ đến từ đâu, hỏi sản phẩm được làm ở đâu và tìm chi tiết nối thông tin đó với mẫu mình đang cầm.
-
-**Đọc tiếp** · [Trầm tự nhiên và trầm cấy](/bai-viet/tram-tu-nhien-va-tram-cay) và bài 22.
+**Đọc tiếp** · [Trầm tự nhiên và trầm cấy](/bai-viet/tram-tu-nhien-va-tram-cay).
 
 ## 24. Vì sao hai hộp trầm cùng tên có thể khác mùi?
 

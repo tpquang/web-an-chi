@@ -101,7 +101,11 @@ function BraceletSummary({ design }: { design: NonNullable<QuoteLine["design"]> 
       {design.wraps ? `Quấn ${design.wraps} vòng · ` : ""}{design.accent ? "Có hạt chủ và tua · " : ""}Dài {(design.lengthMm / 10).toLocaleString("vi-VN")} cm · Cổ tay {design.wristCm.toLocaleString("vi-VN")} cm · {design.fitName} ·{" "}
       {design.cordName}
       {giftText(design.gift) && <span className="block">{giftText(design.gift)}</span>}
-      {design.gift?.card && <span className="block">Lời nhắn trên thiệp: “{design.gift.card}”</span>}
+      {design.gift?.card && (
+        <span className="block">
+          Lời nhắn trên thiệp: <span className="font-quote text-lg text-ink">“{design.gift.card}”</span>
+        </span>
+      )}
       {design.note && <span className="block">Ghi chú: {design.note}</span>}
     </p>
   );

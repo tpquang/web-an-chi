@@ -19,7 +19,7 @@ Dùng để quyết định khi chưa có quy tắc cụ thể, rồi ghi quyế
 ## 2. Nhận diện
 
 - **Màu:** gỗ sẫm `#5A3B26` là màu logo (`--brand`). Điểm nhấn giao diện là gỗ caramel `#9A5530` (`--wood`) cho nút và link, trên nền kem `#F7F1EA` với chữ `#241912`, đồng thau `#A57C2C` để trang trí, than gỗ `#2B1D15` cho một khối tối mỗi trang. Theme tối dùng caramel sáng `#E0A47C`, logo màu kem. Bảng đầy đủ ở [colors.md](../anchi-ui-ux/references/colors.md).
-- **Chữ:** Cormorant SC nét 400 là font chính, cho tiêu đề, thương hiệu, giá và chữ trong logo; Be Vietnam Pro cho nội dung. Cả hai đều hỗ trợ tiếng Việt.
+- **Chữ:** Libertinus Serif nét 400, 600 là font chính (đang thử từ 12/2026, thay Cormorant SC), cho tiêu đề và giá; chữ "AN CHI" trong logo vẫn là Cormorant SC (class `font-logo`); Be Vietnam Pro cho nội dung. Cả ba đều hỗ trợ tiếng Việt.
 - **Logo:** biểu tượng vòng tròn nét thanh ôm chữ A, cạnh đó là chữ "AN CHI" đặt bằng Cormorant SC, bản đứng thêm dòng "TRẦM HƯƠNG" bằng Be Vietnam Pro giãn chữ. Chữ trong logo luôn là chữ thật, không dùng bản chữ đã vẽ thành path. Bản nền sáng màu gỗ, bản nền tối màu kem. Giữ khoảng trống quanh logo tối thiểu bằng chiều cao chữ A trong vòng tròn, không đổ bóng, không kéo méo, không đặt lên ảnh rối. Trong code dùng `BrandMark`, `BrandLogo` (biểu tượng là mask theo `currentColor`, chữ là text), cỡ theo font-size. Bản đứng chỉ dùng khi chữ "AN CHI" từ 36px.
 - **Ấn phẩm đi kèm** như ảnh chia sẻ, avatar, bao bì, tem, danh thiếp, chữ ký email: dùng `logo-square.svg`, chữ "AN CHI" đặt bằng Cormorant SC bên cạnh hoặc bên dưới. Quy cách ở [brand.md](../../../docs/web/design/brand.md).
 - **Bo góc, bóng:** thẻ phẳng có viền, bóng nâu ấm thay vì đen xám.
@@ -27,6 +27,8 @@ Dùng để quyết định khi chưa có quy tắc cụ thể, rồi ghi quyế
 - **Ảnh chia sẻ:** 1200×630, nền kem hoặc gỗ sẫm, tiêu đề trang bằng Cormorant SC, logo square kèm chữ "AN CHI".
 
 ## 3. Giọng văn
+
+Bài kiến thức và hướng dẫn trả lời câu hỏi chính ngay trong đoạn đầu. Dùng đoạn ngắn, câu cụ thể và ví dụ khi ví dụ giúp người đọc chọn hoặc làm được một việc. Kể chuyện khi có tư liệu thật và phù hợp với đề bài.
 
 Nhẹ nhàng, thư giãn, gần gũi với người trẻ (yêu cầu chủ shop 11/2026): như một người bạn hiểu trầm rủ bạn thử một khoảnh khắc chậm lại. Câu ngắn, từ đời thường, được dùng "nhé", "cứ", "thử" cho tự nhiên; vẫn rõ ràng và không sến. Xưng hô "bạn", shop tự gọi là "shop" hoặc "An Chi".
 

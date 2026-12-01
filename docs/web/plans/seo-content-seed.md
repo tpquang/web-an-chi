@@ -56,6 +56,6 @@ Bài 29 về quà Tết lên ở tuần 2 để có thời gian tích lũy hiể
 
 ## Hiện trạng sau cập nhật
 
-Bốn bài về phân biệt trầm, trầm tự nhiên và trầm cấy, hỏi người bán và đọc xuất xứ kể theo các tình huống của nhân vật minh họa Mai. Mỗi bài giữ một câu hỏi chính, có ví dụ áp dụng và liên kết đến bài đã lên lịch trước nó hoặc đã công khai khi đợt biên tập được đưa lên.
+Bốn bài về phân biệt trầm, trầm tự nhiên và trầm cấy, hỏi người bán và đọc xuất xứ trả lời thẳng câu hỏi chính. Ví dụ tập trung vào điều người đọc có thể kiểm tra hoặc hỏi khi mua.
 
 Snapshot có 37 bài và 8 chủ đề. Bài chưa có ảnh bìa dùng thumbnail và ảnh chia sẻ mặc định của An Chi. Sản phẩm thiếu ảnh thật dùng thumbnail mặc định và được web tự đặt noindex cho tới khi có ảnh và mô tả. Sản phẩm chỉ hiển thị bài liên quan sau giờ đăng. Chủ đề chưa có bài đến lịch được đặt noindex và nằm ngoài sitemap.

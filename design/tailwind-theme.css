@@ -32,6 +32,8 @@
   --color-info: var(--info);
   --color-info-soft: var(--info-soft);
   --font-serif: var(--serif);
+  --font-logo: var(--logo);
+  --font-quote: var(--quote);
   --font-sans: var(--sans);
   --shadow-e1: var(--e-1);
   --shadow-e2: var(--e-2);

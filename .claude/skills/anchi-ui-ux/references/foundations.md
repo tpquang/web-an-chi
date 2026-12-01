@@ -4,12 +4,14 @@
 
 | Token | Class | Font | Dùng cho |
 |---|---|---|---|
-| `--serif` | `font-serif` | Cormorant SC 400, 600 | Tiêu đề, thương hiệu, chữ trong logo, giá tiền |
+| `--serif` | `font-serif` | Libertinus Serif 400, 600 (thử từ 12/2026) | Tiêu đề, thương hiệu, giá tiền |
+| `--logo` | `font-logo` | Cormorant SC 400 | Chỉ chữ "AN CHI" trong logo |
+| `--quote` | `font-quote` | Dancing Script 400 (chữ viết tay, Google Fonts) | Chỉ dòng trích dẫn: tiêu đề slide trang chủ (banner trang chủ giữ `font-serif`), tóm tắt đầu bài viết, trích dẫn `> ` trong bài và `<blockquote>`, lời nhắn trên thiệp. Không dùng cho nút, giá, nội dung dài; line-height từ 1.2 để dấu tiếng Việt không chạm dòng trên |
 | `--sans` | `font-sans` | Be Vietnam Pro 400–600 | Nội dung, form, nút, bảng |
 
-Web nạp bằng `next/font/google`, gắn biến `--next-serif`, `--next-sans` lên `<html>`. CMS nạp Be Vietnam Pro và cũng dùng serif cho tiêu đề thương hiệu.
+Web nạp bằng `next/font/google`, gắn biến `--next-serif`, `--next-logo`, `--next-sans` lên `<html>`. CMS nạp Be Vietnam Pro và cũng dùng serif cho tiêu đề thương hiệu.
 
-Cormorant SC là chữ hoa nhỏ: chữ thường hiện thành chữ hoa cỡ nhỏ, nét thanh mảnh, khổ chữ hẹp. Web nạp hai nét: 400 cho tiêu đề trang, khối; 600 (`font-semibold`) chỉ cho tiêu đề thẻ bài viết và số cần nhấn như giá, tổng tiền, đồng hồ đếm ngược (chốt 11/2026, vì Cormorant SC nét 400 quá mảnh ở cỡ nhỏ). Không dùng `font-medium` với `font-serif` vì nét 500 chưa nạp. Dùng từ 18px trở lên; không dùng cho đoạn văn, nhãn form, nút hay chữ phụ. Chữ số mặc định của Cormorant SC là kiểu cổ (lên xuống so với dòng). `body` bật số thẳng hàng bằng cả `font-variant-numeric: lining-nums` và `font-feature-settings: "lnum"`: dòng sau vẫn giữ khi class Tailwind như `tabular-nums` ghi đè `font-variant-numeric`, nên không cần nhớ thêm `lining-nums`. Không đặt `font-feature-settings` ở component vì sẽ xoá `lnum`. Cột số, giá, đồng hồ thêm `tabular-nums` cho số rộng đều.
+Libertinus Serif (12/2026, chủ shop cho thử thay Cormorant SC, trước đó thử Libertinus Serif Display) là chữ thường có chữ hoa đầu câu. Web nạp 400 cho tiêu đề và 600 (`font-semibold`) cho tiêu đề thẻ bài viết, giá, tổng tiền. Đoạn sau mô tả Cormorant SC, giữ để quay lại nếu bỏ bản thử. Cormorant SC là chữ hoa nhỏ: chữ thường hiện thành chữ hoa cỡ nhỏ, nét thanh mảnh, khổ chữ hẹp. Web nạp hai nét: 400 cho tiêu đề trang, khối; 600 (`font-semibold`) chỉ cho tiêu đề thẻ bài viết và số cần nhấn như giá, tổng tiền, đồng hồ đếm ngược (chốt 11/2026, vì Cormorant SC nét 400 quá mảnh ở cỡ nhỏ). Không dùng `font-medium` với `font-serif` vì nét 500 chưa nạp. Dùng từ 18px trở lên; không dùng cho đoạn văn, nhãn form, nút hay chữ phụ. Chữ số mặc định của Cormorant SC là kiểu cổ (lên xuống so với dòng). `body` bật số thẳng hàng bằng cả `font-variant-numeric: lining-nums` và `font-feature-settings: "lnum"`: dòng sau vẫn giữ khi class Tailwind như `tabular-nums` ghi đè `font-variant-numeric`, nên không cần nhớ thêm `lining-nums`. Không đặt `font-feature-settings` ở component vì sẽ xoá `lnum`. Cột số, giá, đồng hồ thêm `tabular-nums` cho số rộng đều.
 
 | Cấp | Cỡ / line-height | Kiểu |
 |---|---|---|

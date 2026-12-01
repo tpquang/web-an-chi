@@ -182,7 +182,7 @@ model Post {
   title           String
   slug            String        @unique
   excerpt         String?
-  // Văn bản thuần: đoạn cách nhau một dòng trống, "# " là H1, "## " là H2, "### " là H3, "- " là gạch đầu dòng,
+  // Văn bản thuần: đoạn cách nhau một dòng trống, "# " là H1, "## " là H2, "### " là H3, "- " là gạch đầu dòng, "> " là trích dẫn,
   // ảnh một dòng riêng dạng ![alt](url "chú thích dưới ảnh")
   content         String
   coverUrl        String?

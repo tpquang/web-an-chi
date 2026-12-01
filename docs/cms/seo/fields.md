@@ -13,6 +13,10 @@ Quy cách đầy đủ ở `anchi-seo/references/cms-seo.md`. CMS đặt `noinde
 
 Sản phẩm thiếu ảnh hoặc mô tả tự `noindex` trên web, không cần trường riêng.
 
+## Trích dẫn trong bài viết
+
+Đoạn có mọi dòng bắt đầu bằng `> ` là trích dẫn (nút "Trích dẫn" trên thanh công cụ), web hiện bằng chữ viết tay Dancing Script, căn giữa. Dùng cho một câu ngắn đáng nhớ, không dùng cho cả đoạn dài.
+
 ## Liên kết trong bài viết
 
 Trong đoạn văn hoặc danh sách của bài viết, dùng cú pháp `[nhãn liên kết](/bai-viet/slug)` hoặc `[tên nguồn](https://ten-mien/duong-dan)`. Website hiển thị thành liên kết. Chọn URL nội bộ đã đăng hoặc dùng khối bài cùng chủ đề để bài hẹn giờ chỉ xuất hiện khi tới ngày.
