@@ -40,23 +40,24 @@ html:has(.snap-page) #noi-dung + footer {
   outline: none;
 }
 
+/* Chỉ chạy khi SnapPage bật scrollMotion (.snap-motion). Trang sản phẩm tắt từ 12/2026 theo yêu cầu chủ shop */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
     /* Nội dung hiện dần khi khối vào màn hình, phần tử sau trễ hơn phần tử trước một chút */
-    .snap-reveal > * {
+    .snap-motion .snap-reveal > * {
       animation: anchi-reveal linear both;
       animation-timeline: view();
       animation-range: entry 0% entry 75%;
     }
-    .snap-reveal > :nth-child(2) {
+    .snap-motion .snap-reveal > :nth-child(2) {
       animation-range: entry 8% entry 83%;
     }
-    .snap-reveal > :nth-child(n + 3) {
+    .snap-motion .snap-reveal > :nth-child(n + 3) {
       animation-range: entry 16% entry 91%;
     }
 
     /* Khối đang rời màn hình: nội dung lùi nhẹ và nhạt dần, tạo chiều sâu với khối kế tiếp */
-    .snap-inner {
+    .snap-motion .snap-inner {
       animation: anchi-depth linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 100%;

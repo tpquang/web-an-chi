@@ -88,7 +88,7 @@ Hiện chỉ trang sản phẩm cuộn theo khối vừa khung hình, bằng `Sn
 - Giỏ trượt, khung chat, modal, danh sách cuộn được thì tự cuộn, không chuyển khối.
 - Chấm điều hướng dùng `scrollToSection`: nhảy xa thêm `--d-scroll-step` mỗi màn hình, tối đa `--d-scroll-max`.
 - Điện thoại và màn thấp: giữ hít `proximity` của trình duyệt, vì chặn vuốt trên cảm ứng làm mất quán tính tự nhiên.
-- **Chuyển động gắn vị trí cuộn** (`animation-timeline: view()`, `linear`), chỉ hai hiệu ứng:
+- **Chuyển động gắn vị trí cuộn** (`animation-timeline: view()`, `linear`), chỉ chạy khi `SnapPage` có `scrollMotion` (class `.snap-motion`). Trang sản phẩm đang tắt (12/2026, chủ shop thấy khối lùi khi cuộn giống parallax): khối đứng yên, chỉ còn cuộn theo khối. Bật lại khi chủ shop yêu cầu. Chỉ hai hiệu ứng:
   - Nội dung hiện dần 24px trong 75% đoạn vào màn, phần tử sau trễ 8%.
   - Khối đang rời màn lùi 6%, thu còn 98,5%, nhạt còn 40%.
   - Không thêm xoay, phóng to mạnh, chữ bay ngang.

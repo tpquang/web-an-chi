@@ -2,13 +2,13 @@ import type { ReactNode } from "react";
 import { frameClass } from "./layout";
 import { SnapNav, type SnapNavItem } from "./snap-nav";
 
-// Trang cuộn theo từng khối vừa khung hình, nội dung hiện dần khi vào và lùi nhẹ khi rời màn hình.
+// Trang cuộn theo từng khối vừa khung hình. Bật scrollMotion thì nội dung hiện dần khi vào và lùi nhẹ khi rời màn hình.
 // Hiệu ứng là CSS trong app/globals.css (scroll-snap, animation-timeline: view()), không chạy JS khi cuộn.
 // Trình duyệt chưa hỗ trợ animation-timeline vẫn cuộn theo khối, chỉ không có chuyển động. Quy tắc ở skill anchi-motion
 
-export function SnapPage({ sections, children }: { sections: SnapNavItem[]; children: ReactNode }) {
+export function SnapPage({ sections, scrollMotion = false, children }: { sections: SnapNavItem[]; scrollMotion?: boolean; children: ReactNode }) {
   return (
-    <div className="snap-page">
+    <div className={scrollMotion ? "snap-page snap-motion" : "snap-page"}>
       {sections.length > 1 && <SnapNav items={sections} />}
       {children}
     </div>
