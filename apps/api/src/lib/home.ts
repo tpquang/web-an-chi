@@ -47,7 +47,7 @@ const fallback: Home = {
   banner: {
     eyebrow: "Trầm hương An Chi",
     title: "Trầm hương cho không gian sống của bạn",
-    text: "Vòng tay, nhang, nụ trầm và trầm miếng. Mỗi sản phẩm ghi rõ kích thước, xuất xứ và cách dùng.",
+    text: "Vòng tay, nhang và nụ trầm. Mỗi sản phẩm ghi rõ kích thước, xuất xứ và cách dùng.",
     imageId: null,
     imageAlt: "",
     primary: { label: "Xem sản phẩm", href: "/san-pham" },

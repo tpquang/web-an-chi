@@ -1,5 +1,5 @@
 {
-  "_note": "Dữ liệu seed chuẩn: sản phẩm, bài viết, đợt nhập chép từ production bằng npm run db:pull-seed (scripts/pull-seed.sh). Không sửa tay: sửa trên CMS production rồi chạy lại lệnh. Không chứa dữ liệu phát sinh (khách, đơn, chat, nhân viên, sổ kho, chi phí, tồn kho) và cấu hình cửa hàng, trang chủ, SEO, hạt vòng. Ảnh nằm ở sample-media/, giữ nguyên id. Đợt biên tập 12/2026 bổ sung nội dung và lịch đăng trực tiếp theo yêu cầu chủ shop.",
+  "_note": "Dữ liệu seed chuẩn: sản phẩm, bài viết, đợt nhập chép từ production bằng npm run db:pull-seed (scripts/pull-seed.sh). Không sửa tay: sửa trên CMS production rồi chạy lại lệnh. Không chứa dữ liệu phát sinh (khách, đơn, chat, nhân viên, sổ kho, chi phí, tồn kho) và cấu hình cửa hàng, trang chủ, SEO, hạt vòng. Ảnh nằm ở sample-media/, giữ nguyên id. Đợt biên tập 12/2026 bổ sung nội dung và lịch đăng trực tiếp theo yêu cầu chủ shop. Đợt 12/2026 (2): bỏ danh mục Trầm miếng, thêm nhang vân mây và nhang không tăm theo yêu cầu chủ shop.",
   "exportedAt": "2026-11-30T11:34:45.046Z",
   "categories": [
     {
@@ -25,11 +25,11 @@
     {
       "name": "Lư xông và phụ kiện",
       "slug": "lu-xong-va-phu-kien",
-      "description": "Lư xông, thác khói, đế nhang và dụng cụ dùng kèm với nhang, nụ và trầm miếng.",
+      "description": "Lư xông, thác khói, đế nhang và dụng cụ dùng kèm với nhang, nụ trầm.",
       "guide": "Lư xông gốm chịu nhiệt tốt, hợp đốt nụ và nhang. Thác khói chỉ dùng với nụ trầm có lỗ ở đáy.\n\nVệ sinh lư bằng khăn khô khi đã nguội hẳn, không ngâm nước khi gốm còn nóng.",
       "position": 3,
       "metaTitle": "Lư xông trầm và phụ kiện",
-      "metaDescription": "Lư xông trầm, thác khói và đế nhang bằng gốm, ghi rõ kích thước và chất liệu. Hướng dẫn chọn lư hợp với nhang, nụ hoặc trầm miếng.",
+      "metaDescription": "Lư xông trầm, thác khói và đế nhang bằng gốm, ghi rõ kích thước và chất liệu. Hướng dẫn chọn lư hợp với nhang hoặc nụ trầm.",
       "noindex": false
     },
     {
@@ -41,17 +41,10 @@
       "metaTitle": "Vòng tay trầm hương",
       "metaDescription": "Vòng tay trầm hương cỡ hạt 6–12mm, ghi rõ số hạt, kích thước và xuất xứ. Hướng dẫn chọn cỡ hạt theo cổ tay và cách bảo quản vòng.",
       "noindex": false
-    },
-    {
-      "name": "Trầm miếng",
-      "slug": "tram-mieng",
-      "description": "Miếng gỗ trầm để xông bằng bếp điện hoặc than, cho mùi nguyên bản của gỗ.",
-      "guide": "Trầm miếng không đốt trực tiếp bằng lửa. Đặt miếng trầm trên bếp xông điện ở nhiệt độ thấp để mùi toả từ từ.\n\nMột miếng nhỏ có thể xông nhiều lần, đến khi gỗ chuyển màu sẫm và không còn mùi.",
-      "position": 5,
-      "metaTitle": "Trầm miếng xông",
-      "metaDescription": "Trầm miếng để xông bằng bếp điện, ghi rõ trọng lượng và xuất xứ. Hướng dẫn xông trầm miếng ở nhiệt độ thấp để giữ mùi gỗ nguyên bản.",
-      "noindex": false
     }
+  ],
+  "removedCategories": [
+    "tram-mieng"
   ],
   "materials": [
     {
@@ -110,6 +103,18 @@
     {
       "name": "Hộp nhang",
       "group": "PACKAGING",
+      "kind": "GENERAL",
+      "unit": "hộp"
+    },
+    {
+      "name": "Nhang vân mây",
+      "group": "STICK",
+      "kind": "GENERAL",
+      "unit": "hộp"
+    },
+    {
+      "name": "Nhang không tăm",
+      "group": "STICK",
       "kind": "GENERAL",
       "unit": "hộp"
     }
@@ -240,6 +245,56 @@
       ],
       "metaTitle": "Nhang trầm hương hộp 100 nén",
       "metaDescription": "Hộp giấy 100 nén dành cho góc thờ gia đình. Xem cách đối chiếu nhang với lư đang dùng, đọc thông tin trên nhãn và cất hộp ở nơi khô ráo."
+    },
+    {
+      "name": "Nhang vân mây",
+      "type": "RETAIL",
+      "slug": "nhang-van-may",
+      "summary": "Một dòng nhang trầm của An Chi cho góc thờ và xông thơm phòng.",
+      "description": "Nhang vân mây là một dòng nhang trầm của An Chi, dùng cho góc thờ gia đình hoặc thắp để xông thơm phòng. Trước khi chọn, bạn có thể hỏi shop quy cách hộp, chiều dài nén và thời gian cháy để đối chiếu với lư đang dùng.\n\nKhi thắp, dùng lư giữ nén chắc và có chỗ hứng tro. Đặt xa giấy trang trí, rèm và đồ dễ cháy. Chọn nơi thông thoáng và ở lại trông đến khi tàn tắt hẳn. Hộp mở rồi có thể đậy lại và cất trong ngăn tủ khô.",
+      "usage": "Dùng lư giữ nén chắc và có chỗ hứng tro. Đặt nơi thông thoáng, xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Ở lại trông đến khi tàn tắt hẳn và chỉ dọn sau khi nguội. Đậy hộp và cất nơi khô ráo.",
+      "priceVnd": 250000,
+      "featured": false,
+      "requiresDeposit": false,
+      "status": "PUBLISHED",
+      "noindex": false,
+      "category": "nhang-tram-huong",
+      "components": [
+        {
+          "material": "Nhang vân mây",
+          "quantity": 1
+        }
+      ],
+      "metaTitle": "Nhang trầm hương vân mây",
+      "metaDescription": "Nhang vân mây, một dòng nhang trầm của An Chi cho góc thờ và xông phòng. Xem cách đối chiếu nén với lư đang dùng, cách thắp và cất hộp an toàn."
+    },
+    {
+      "name": "Nhang không tăm",
+      "type": "RETAIL",
+      "slug": "nhang-khong-tam",
+      "summary": "Nhang trầm không có lõi tăm tre, cháy hết chỉ còn tro.",
+      "description": "Nhang không tăm là nén nhang làm từ bột, không có lõi tăm tre ở giữa. Nén cháy hết chỉ còn tro, không để lại chân tăm trong lư. Loại này hợp với góc làm việc, phòng đọc sách hay những buổi tối muốn thắp một nén cho thơm phòng.\n\nNén không tăm mảnh và dễ gãy hơn nhang có tăm, nên cần đế có lỗ cắm vừa hoặc khay rải cát, tro để giữ đứng. Nếu chưa chắc đế nhà mình có vừa không, bạn có thể hỏi An Chi đường kính, chiều dài nén và số nén trong hộp trước khi đặt.",
+      "usage": "Cắm nén vào đế có lỗ vừa hoặc khay cát, tro để nén đứng vững. Đặt nơi thông thoáng, xa rèm, giấy và ngoài tầm với của trẻ nhỏ, thú cưng. Ở lại trông đến khi nén tắt hẳn, chờ tro nguội rồi mới dọn. Cầm nén nhẹ tay, đậy hộp và cất nơi khô.",
+      "specs": [
+        {
+          "label": "Loại",
+          "value": "Không tăm"
+        }
+      ],
+      "priceVnd": 200000,
+      "featured": false,
+      "requiresDeposit": false,
+      "status": "PUBLISHED",
+      "noindex": false,
+      "category": "nhang-tram-huong",
+      "components": [
+        {
+          "material": "Nhang không tăm",
+          "quantity": 1
+        }
+      ],
+      "metaTitle": "Nhang trầm hương không tăm",
+      "metaDescription": "Nhang trầm không lõi tăm tre, cháy hết chỉ còn tro. Xem cách chọn đế cắm vừa nén, cách thắp an toàn và cất hộp để nén không gãy, không ẩm."
     },
     {
       "name": "Vòng tay trầm hương 108 hạt",

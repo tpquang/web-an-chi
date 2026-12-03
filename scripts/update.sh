@@ -5,6 +5,9 @@
 # Biến tuỳ chọn:
 #   SEED=1      nạp lại file seed (bản sao production lấy bằng npm run db:pull-seed). Ghi đè sản phẩm, bài viết
 #               cùng slug bằng bản trong file: sửa trên CMS sau lần chép gần nhất sẽ mất. Thường không cần dùng.
+#   SEED_PRODUCTS=1  chỉ nạp danh mục, nguyên liệu, sản phẩm theo file seed (db:seed:products), kể cả gỡ danh mục trong
+#               removedCategories. Không đụng đợt nhập, tồn kho, bài viết, cấu hình. Sửa sản phẩm trên CMS sau lần chép
+#               gần nhất sẽ bị file ghi đè.
 #   NO_PULL=1   không git pull, build đúng code đang có trong thư mục
 set -euo pipefail
 
@@ -48,6 +51,10 @@ npm run db:seed:pages -w @an-chi/api
 if [ "${SEED:-0}" = "1" ]; then
   log "Nạp dữ liệu ban đầu"
   npm run db:seed:initial -w @an-chi/api
+fi
+if [ "${SEED_PRODUCTS:-0}" = "1" ]; then
+  log "Nạp sản phẩm theo file seed"
+  npm run db:seed:products -w @an-chi/api
 fi
 
 # Next prerender trang lúc build nên API phải chạy trước khi build web

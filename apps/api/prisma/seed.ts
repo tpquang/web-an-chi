@@ -28,12 +28,17 @@ import {
 //
 // `npm run db:seed`           cập nhật theo file.
 // `npm run db:seed:initial`   (deploy lần đầu) chỉ nạp khi database chưa có nguyên liệu, sản phẩm.
+// `npm run db:seed:products`  chỉ nạp phần bán hàng: danh mục (kể cả gỡ removedCategories), nguyên liệu, gắn hạt, sản phẩm
+//                             và ảnh của chúng. Không đụng đợt nhập, nhà cung cấp, tồn kho, bài viết, trang, cấu hình.
+//                             Dùng cho production đã có dữ liệu thật: sudo SEED_PRODUCTS=1 bash scripts/update.sh
 // `npm run db:seed:reset`     xoá sản phẩm, bài viết, đợt nhập và dữ liệu phát sinh (đơn, khách, chat, sổ kho, chi phí)
 //                             rồi nạp lại. Giữ nhân viên, cấu hình, hạt vòng, ảnh trang chủ.
 
 type Seo = { metaTitle?: string; metaDescription?: string; noindex?: boolean; ogTitle?: string; ogDescription?: string; ogImageUrl?: string };
 type SampleData = {
   categories: ({ name: string; slug: string; description?: string; guide?: string; position?: number } & Seo)[];
+  // Slug danh mục shop đã bỏ: xoá nếu không còn sản phẩm, còn sản phẩm thì giữ và báo. Lần db:pull-seed sau tự mất khoá này
+  removedCategories?: string[];
   materials: { name: string; group: keyof typeof MaterialGroup; kind?: keyof typeof MaterialKind; beadMaterial?: string; unit: string; unitsPerKg?: number; markupPct?: number; note?: string }[];
   products: ({
     name: string;
@@ -114,6 +119,7 @@ type SampleData = {
 const sample: SampleData = JSON.parse(readFileSync(new URL("./sample-data.json", import.meta.url), "utf8"));
 const file = (name: string) => new Uint8Array(readFileSync(new URL(`./sample-media/${name}`, import.meta.url)));
 const reset = process.argv.includes("--reset");
+const productsOnly = process.argv.includes("--products");
 
 const prisma = new PrismaClient({
   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
@@ -147,9 +153,10 @@ async function resetAll() {
 const seo = <T extends Seo>(row: T) => ({ ...row, noindex: row.noindex ?? false });
 
 async function main() {
+  if (reset && productsOnly) throw new Error("Không dùng --reset cùng --products.");
   if (reset) await resetAll();
   // Văn bản HTML (quy định, hợp đồng CTV) chỉ tạo khi chưa có, nên chạy cả khi --initial bỏ qua phần còn lại
-  const htmlPages = await seedHtmlPages(prisma);
+  const htmlPages = productsOnly ? 0 : await seedHtmlPages(prisma);
   if (htmlPages > 0) console.log(`Tạo ${htmlPages} trang văn bản HTML.`);
   // Cài server lần đầu: chỉ nạp khi chưa có nguyên liệu và sản phẩm, để chạy lại deploy không ghi đè dữ liệu thật
   if (process.argv.includes("--initial") && ((await prisma.material.count()) > 0 || (await prisma.product.count()) > 0)) {
@@ -157,15 +164,16 @@ async function main() {
     return;
   }
 
-  for (const [key, patch] of Object.entries(sample.settingsPatch ?? {})) {
+  for (const [key, patch] of productsOnly ? [] : Object.entries(sample.settingsPatch ?? {})) {
     const row = await prisma.setting.findUnique({ where: { key } });
     const current = row && typeof row.value === "object" && !Array.isArray(row.value) ? (row.value as Record<string, unknown>) : {};
     const value = { ...current, ...patch } as Prisma.InputJsonObject;
     await prisma.setting.upsert({ where: { key }, update: { value }, create: { key, value } });
   }
 
-  // Ảnh trước: sản phẩm, bài viết trỏ tới ảnh theo id
-  for (const m of sample.media ?? []) {
+  // Ảnh trước: sản phẩm, bài viết trỏ tới ảnh theo id. Chỉ nạp sản phẩm thì chỉ lấy ảnh danh mục, sản phẩm đang dùng
+  const catalogText = JSON.stringify([sample.categories, sample.products]);
+  for (const m of (sample.media ?? []).filter((m) => !productsOnly || catalogText.includes(m.id))) {
     const image = file(m.file);
     const data = { image, mime: m.mime, width: m.width, height: m.height, size: image.length, fileName: m.fileName ?? null };
     await prisma.mediaImage.upsert({ where: { id: m.id }, update: data, create: { id: m.id, ...data } });
@@ -176,6 +184,15 @@ async function main() {
     const data = seo(category);
     const { id } = await prisma.category.upsert({ where: { slug: category.slug }, update: data, create: data });
     categoryIds.set(category.slug, id);
+  }
+  for (const slug of sample.removedCategories ?? []) {
+    const row = await prisma.category.findUnique({ where: { slug }, select: { id: true, _count: { select: { products: true } } } });
+    if (!row) continue;
+    if (row._count.products > 0) console.warn(`Giữ danh mục ${slug}: còn ${row._count.products} sản phẩm, chuyển sản phẩm sang danh mục khác rồi seed lại.`);
+    else {
+      await prisma.category.delete({ where: { id: row.id } });
+      console.log(`Đã gỡ danh mục ${slug}.`);
+    }
   }
 
   const materialIds = new Map<string, string>();
@@ -219,6 +236,16 @@ async function main() {
       create: { ...data, components: { create: recipe }, images: { create: gallery } },
     });
     productIds.set(product.slug, id);
+  }
+
+  if (productsOnly) {
+    // Vòng xâu hạt lấy giá theo bảng giá hạt đang có trong database
+    await syncCustomPrices(prisma);
+    console.log(
+      `Seed sản phẩm xong: ${sample.products.length} sản phẩm, ${sample.categories.length} danh mục, ${sample.materials.length} nguyên liệu. ` +
+        "Không đụng đợt nhập, tồn kho, bài viết, cấu hình.",
+    );
+    return;
   }
 
   const postCategoryIds = new Map<string, string>();

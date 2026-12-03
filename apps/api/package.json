@@ -13,6 +13,7 @@
     "db:seed": "prisma db seed",
     "db:seed:reset": "prisma db seed -- --reset",
     "db:seed:initial": "prisma db seed -- --initial",
+    "db:seed:products": "prisma db seed -- --products",
     "db:seed:pages": "tsx prisma/seed-pages.ts",
     "db:deploy": "prisma migrate deploy"
   },

@@ -42,7 +42,7 @@ Hai nhóm chính mô tả ở [anchi-brand mục 6](../anchi-brand/SKILL.md). Đ
 | Kênh | Sàn và mạng xã hội; website giữ vai trò hướng dẫn và chứng minh nguồn gốc | Website, Zalo, Facebook; ưu tiên trang sản phẩm đủ xuất xứ, thành phần |
 | Nội dung | Video, ảnh thật cách đốt, lượng khói, thời gian cháy | Cách đọc thành phần, phân biệt hàng thật, giấy tờ nguồn gốc |
 
-- Trang chủ và mục nổi bật xếp món vào cửa của nhóm 1 và món chủ lực của nhóm 2 trước. Danh mục xếp: nụ, nhang, lư và phụ kiện, vòng tay, trầm miếng.
+- Trang chủ và mục nổi bật xếp món vào cửa của nhóm 1 và món chủ lực của nhóm 2 trước. Danh mục xếp: nụ, nhang, lư và phụ kiện, vòng tay. Shop không bán trầm miếng (bỏ danh mục 12/2026).
 - Không làm landing, banner hay quảng cáo cho nhóm 3 trên web khi chưa có hàng và giấy tờ xác minh.
 - Các con số mức chi, tần suất mua lại là giả định. Đo bằng phễu ở mục 8 rồi sửa bảng này theo số thật.
 
