@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { BatchStatus } from "../../generated/prisma/client.js";
-import { batchInclude, receiveBatch } from "../../lib/receive.js";
+import { batchInclude, deleteBatch, receiveBatch } from "../../lib/receive.js";
 import { prisma } from "../../lib/prisma.js";
 import { optionalText } from "../../lib/text.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -11,7 +11,7 @@ export const adminBusinessRouter = Router();
 const vnd = z.number().int().min(0).max(10_000_000_000);
 const qty = z.number().int().positive("Số lượng phải lớn hơn 0.").max(100_000_000);
 
-const batchInput = z
+export const batchInput = z
   .object({
     name: z.string().trim().min(2, "Đặt tên cho đợt nhập, ví dụ Đợt 1 bán thử.").max(120),
     supplierId: z.string().min(1).nullish().transform((value) => value ?? null),
@@ -57,7 +57,7 @@ const batchInput = z
 
 const include = batchInclude;
 
-function children(input: z.infer<typeof batchInput>) {
+export function children(input: z.infer<typeof batchInput>) {
   const { lines, extras, writeOffs, plans, ...batch } = input;
   return {
     batch,
@@ -107,9 +107,9 @@ adminBusinessRouter.put("/batches/:id", async (req, res) => {
   res.json({ data });
 });
 
+// Đợt đã nhập kho thì trừ lại kho đã cộng (lib/receive.ts)
 adminBusinessRouter.delete("/batches/:id", async (req, res) => {
-  await editable(req.params.id);
-  await prisma.purchaseBatch.delete({ where: { id: req.params.id } });
+  await prisma.$transaction((tx) => deleteBatch(tx, req.params.id));
   res.status(204).end();
 });
 

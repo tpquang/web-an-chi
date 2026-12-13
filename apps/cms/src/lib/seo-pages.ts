@@ -19,7 +19,7 @@ export type SeoPage = {
 
 export type SeoPages = { pages: SeoPage[]; privatePages: { path: string; label: string }[] };
 
-export const SITE_SUFFIX = " | An Chi Trầm Hương";
+export const SITE_SUFFIX = " | Trầm Hương An Chi";
 
 // Trang có slug cài SEO trong form của từng mục
 export const CONTENT_SEO = [

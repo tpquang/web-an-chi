@@ -11,7 +11,7 @@ export async function generateMetadata() {
   const launchDateLabel = launchLabel(launchAtOf(await getStore()));
   return pageMeta({
     title: "Chờ ngày mở bán",
-    description: `An Chi Trầm Hương mở bán ngày ${launchDateLabel}. Trong lúc chờ, bạn đặt chờ sản phẩm, thử thiết kế vòng tay trầm hương hoặc đọc bài viết về trầm.`,
+    description: `Trầm Hương An Chi mở bán ngày ${launchDateLabel}. Trong lúc chờ, bạn đặt chờ sản phẩm, thử thiết kế vòng tay trầm hương hoặc đọc bài viết về trầm.`,
     path: countdownHref,
     noindex: true,
   });

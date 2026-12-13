@@ -96,6 +96,12 @@ adminInboxRouter.patch("/inbox/conversations/:id", async (req, res) => {
   res.json({ data: conversation });
 });
 
+// Xoá cuộc trò chuyện cùng mọi tin nhắn. Khách nhắn lại thì web tạo cuộc mới
+adminInboxRouter.delete("/inbox/conversations/:id", async (req, res) => {
+  await prisma.conversation.delete({ where: { id: req.params.id } });
+  res.status(204).end();
+});
+
 adminInboxRouter.post("/inbox/conversations/:id/read", async (req, res) => {
   const conversation = await prisma.conversation.update({ where: { id: req.params.id }, data: { unreadForStaff: 0 }, select: listSelect });
   publish({ type: "conversation", conversationId: conversation.id, data: { conversation } });

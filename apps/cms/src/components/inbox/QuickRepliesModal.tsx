@@ -14,7 +14,7 @@ export function QuickRepliesModal({ open, replies, onClose, onSaved }: { open: b
   const [rows, setRows] = useState<Reply[]>(replies);
   const { submitting, run } = useSubmit();
   useEffect(() => {
-    if (open) setRows(replies.length ? replies : [{ title: "Chào khách", body: "Chào {ten}, An Chi Trầm Hương có thể giúp gì cho bạn ạ?" }]);
+    if (open) setRows(replies.length ? replies : [{ title: "Chào khách", body: "Chào {ten}, Trầm Hương An Chi có thể giúp gì cho bạn ạ?" }]);
   }, [open, replies]);
 
   const set = (i: number, patch: Partial<Reply>) => setRows(rows.map((r, j) => (j === i ? { ...r, ...patch } : r)));

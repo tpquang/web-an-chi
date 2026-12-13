@@ -175,7 +175,7 @@ export function StorePage() {
     run(async () => {
       const saved = await api.put<Store>("/store", toInput(v, launchIso));
       setValues(toValues(saved));
-      showToast("Đã lưu thông tin cửa hàng.", { desc: "Website cập nhật trong khoảng một phút." });
+      showToast("Đã lưu thông tin cửa hàng.", { desc: "Website cập nhật sau vài giây." });
     }, "Chưa lưu được thông tin cửa hàng");
   }
 

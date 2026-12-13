@@ -24,7 +24,13 @@ export const movementType = {
   PACK_CONSUME: { label: "Dùng đóng gói", tone: "neutral" },
   PACK_PRODUCE: { label: "Đóng thành phẩm", tone: "info" },
   ADJUST: { label: "Điều chỉnh", tone: "warn" },
+  SALE: { label: "Bán", tone: "neutral" },
+  RETURN: { label: "Trả về kho", tone: "info" },
+  GIFT: { label: "Tặng", tone: "wood" },
 } as const;
+
+// Dòng ghi tay xoá được ở Sổ kho (API trả ngược số lượng). Dòng do đơn, đợt nhập, đóng gói sinh ra thì không
+export const manualMovements: (keyof typeof movementType)[] = ["ADJUST", "WRITE_OFF"];
 
 // Lý do hao hụt hay gặp, chọn nhanh trong form
 export const writeOffReasons = ["Móp méo", "Vỡ, gãy", "Ẩm mốc", "Tiêu huỷ", "Thiếu so với hoá đơn"];

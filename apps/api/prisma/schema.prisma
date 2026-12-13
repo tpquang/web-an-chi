@@ -92,6 +92,18 @@ enum ProductType {
   CUSTOM
 }
 
+// Trạng thái bán của sản phẩm (chủ shop chốt 12/2026). Bài viết, trang vẫn dùng PublishStatus
+enum ProductStatus {
+  // Nháp: chưa đăng, không hiện trên web
+  DRAFT
+  // Sắp ra mắt: hiện trên web kèm nhãn, chưa cho vào giỏ
+  COMING_SOON
+  // Đang bán: hiện và cho vào giỏ
+  ACTIVE
+  // Tạm ngừng: hiện trên web kèm nhãn, chưa cho vào giỏ
+  PAUSED
+}
+
 model Product {
   id                String             @id @default(cuid())
   name              String
@@ -120,7 +132,7 @@ model Product {
   // Link gian hàng của chính sản phẩm này trên sàn, để trống nếu không bán ở đó
   shopeeUrl         String?
   tiktokUrl         String?
-  status            PublishStatus      @default(DRAFT)
+  status            ProductStatus      @default(DRAFT)
   metaTitle         String?
   metaDescription   String?
   // Ẩn khỏi Google: thẻ noindex và bỏ khỏi sitemap. Trang vẫn mở được bằng link
@@ -503,6 +515,8 @@ enum MovementType {
   SALE
   // Huỷ đơn trả lại kho
   RETURN
+  // Xuất hàng tặng (khách quen, đối tác, sự kiện) ở Kiểm kho > Hàng tặng, gắn với một Gift
+  GIFT
 }
 
 // Sổ kho: quantity dương là tăng, âm là giảm
@@ -519,6 +533,9 @@ model StockMovement {
   batch       PurchaseBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
   packRunId   String?
   packRun     PackRun?       @relation(fields: [packRunId], references: [id], onDelete: SetNull)
+  // Lần tặng sinh ra dòng này (type GIFT). Trống với mọi loại khác
+  giftId      String?
+  gift        Gift?          @relation(fields: [giftId], references: [id], onDelete: SetNull)
   orderId     String?
   note        String?
   createdAt   DateTime       @default(now())
@@ -526,6 +543,26 @@ model StockMovement {
   @@index([createdAt])
   @@index([materialId, createdAt])
   @@index([productId, createdAt])
+}
+
+// Một lần xuất hàng tặng: trừ kho, chi phí bằng giá vốn lúc tặng, trừ vào lợi nhuận tháng givenAt.
+// Từng món nằm ở StockMovement type GIFT (quantity âm, unitCostVnd là giá vốn lúc tặng)
+model Gift {
+  id        String          @id @default(cuid())
+  // Người nhận hoặc dịp tặng, ví dụ "Khách quen chị Lan", "Hội chợ Tết"
+  recipient String
+  note      String?
+  // Ngày tặng (12:00 giờ Việt Nam), dùng để tính vào tháng nào của báo cáo lợi nhuận
+  givenAt   DateTime
+  // Tổng giá vốn các món (VND, làm tròn) lúc tặng
+  costVnd   Int
+  // Nhân viên ghi, trống khi tài khoản đã xoá
+  staffId   String?
+  staffName String?
+  movements StockMovement[]
+  createdAt DateTime        @default(now())
+
+  @@index([givenAt])
 }
 
 // Một lần đóng gói thành phẩm

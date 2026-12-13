@@ -68,7 +68,7 @@ adminSalesRouter.post("/customers/:id/password", async (req, res) => {
 
 // Sửa hồ sơ khách. Không sửa "nhận tin tiếp thị": đồng ý phải do chính khách chọn.
 // Đơn cũ giữ thông tin giao hàng lúc đặt nên không đổi theo
-const customerInput = z.object({
+export const customerInput = z.object({
   name: z.string().trim().min(2, "Nhập tên khách").max(120),
   // Khách tạo qua Google có thể chưa có số. Bỏ trống thì giữ nguyên số đang có
   phone: z.union([z.literal(""), phoneField]).transform((v) => v || undefined),
@@ -99,7 +99,7 @@ const day = z.iso.date().transform((value) => new Date(`${value}T12:00:00+07:00`
 
 // ---- Nhập đơn tay: đơn Shopee, TikTok, khách giới thiệu. Trừ kho như đơn web
 
-const manualOrderInput = z.object({
+export const manualOrderInput = z.object({
   channel: z.enum(SalesChannel).default(SalesChannel.REFERRAL),
   externalCode: optionalText,
   createdAt: day.optional(),
@@ -129,10 +129,9 @@ const manualOrderInput = z.object({
   note: optionalText,
 });
 
-adminSalesRouter.post("/orders", async (req, res) => {
-  const input = manualOrderInput.parse(req.body);
-  const staff = res.locals.staff as StaffContext;
-  const products = await prisma.product.findMany({ where: { id: { in: input.items.map((i) => i.productId) } }, select: { id: true, name: true, type: true } });
+// Nhập đơn tay: kiểm sản phẩm, trừ kho, ghi giá vốn lúc bán. Route nhập đơn và nhập Excel dùng chung
+export async function createManualOrder(tx: Prisma.TransactionClient, input: z.infer<typeof manualOrderInput>, staff: StaffContext) {
+  const products = await tx.product.findMany({ where: { id: { in: input.items.map((i) => i.productId) } }, select: { id: true, name: true, type: true } });
   const byId = new Map(products.map((p) => [p.id, p]));
   for (const item of input.items) {
     const p = byId.get(item.productId);
@@ -141,47 +140,49 @@ adminSalesRouter.post("/orders", async (req, res) => {
   }
   const stockItems = input.items.map((i) => ({ productId: i.productId, quantity: i.quantity, label: byId.get(i.productId)!.name }));
   const subtotalVnd = input.items.reduce((sum, i) => sum + i.unitPriceVnd * i.quantity, 0);
-
-  const order = await prisma.$transaction(async (tx) => {
-    const [needs, costs] = await Promise.all([stockNeeds(tx, stockItems), unitCosts(tx, stockItems)]);
-    const customer = input.customer.phone
-      ? await tx.customer.upsert({
-          where: { phone: input.customer.phone },
-          create: { name: input.customer.name, phone: input.customer.phone, address: input.customer.address },
-          update: { name: input.customer.name, ...(input.customer.address ? { address: input.customer.address } : {}) },
-        })
-      : null;
-    const created = await tx.order.create({
-      data: {
-        code: orderCode(input.createdAt),
-        channel: input.channel,
-        externalCode: input.externalCode,
-        customerName: input.customer.name,
-        customerPhone: input.customer.phone ?? "",
-        address: input.customer.address ?? "",
-        note: input.note,
-        subtotalVnd,
-        shippingVnd: input.shippingVnd,
-        totalVnd: subtotalVnd + input.shippingVnd,
-        shippingCostVnd: input.shippingCostVnd,
-        platformFeeVnd: input.platformFeeVnd,
-        paymentMethod: input.paymentMethod,
-        paymentStatus: input.paymentStatus,
-        paidAt: input.paidAt ?? (input.paymentStatus === PaymentStatus.PAID ? (input.createdAt ?? new Date()) : null),
-        status: input.status,
-        customerId: customer?.id ?? null,
-        createdById: staff.id,
-        ...(input.createdAt ? { createdAt: input.createdAt } : {}),
-        items: {
-          create: input.items.map((i, n) => ({ productId: i.productId, productName: byId.get(i.productId)!.name, unitPriceVnd: i.unitPriceVnd, unitCostVnd: costs[n], quantity: i.quantity })),
-        },
+  const [needs, costs] = await Promise.all([stockNeeds(tx, stockItems), unitCosts(tx, stockItems)]);
+  const customer = input.customer.phone
+    ? await tx.customer.upsert({
+        where: { phone: input.customer.phone },
+        create: { name: input.customer.name, phone: input.customer.phone, address: input.customer.address },
+        update: { name: input.customer.name, ...(input.customer.address ? { address: input.customer.address } : {}) },
+      })
+    : null;
+  const created = await tx.order.create({
+    data: {
+      code: orderCode(input.createdAt),
+      channel: input.channel,
+      externalCode: input.externalCode,
+      customerName: input.customer.name,
+      customerPhone: input.customer.phone ?? "",
+      address: input.customer.address ?? "",
+      note: input.note,
+      subtotalVnd,
+      shippingVnd: input.shippingVnd,
+      totalVnd: subtotalVnd + input.shippingVnd,
+      shippingCostVnd: input.shippingCostVnd,
+      platformFeeVnd: input.platformFeeVnd,
+      paymentMethod: input.paymentMethod,
+      paymentStatus: input.paymentStatus,
+      paidAt: input.paidAt ?? (input.paymentStatus === PaymentStatus.PAID ? (input.createdAt ?? new Date()) : null),
+      status: input.status,
+      customerId: customer?.id ?? null,
+      createdById: staff.id,
+      ...(input.createdAt ? { createdAt: input.createdAt } : {}),
+      items: {
+        create: input.items.map((i, n) => ({ productId: i.productId, productName: byId.get(i.productId)!.name, unitPriceVnd: i.unitPriceVnd, unitCostVnd: costs[n], quantity: i.quantity })),
       },
-    });
-    await applyStock(tx, needs, -1, { orderId: created.id, note: `Đơn ${created.code}` });
-    await logEvent(tx, created.id, { kind: "staff", id: staff.id, name: staff.name || staff.email }, { type: OrderEventType.CREATED, toStatus: created.status, note: "Nhập đơn tay" });
-    return created;
+    },
   });
-  res.status(201).json({ data: order });
+  await applyStock(tx, needs, -1, { orderId: created.id, note: `Đơn ${created.code}` });
+  await logEvent(tx, created.id, { kind: "staff", id: staff.id, name: staff.name || staff.email }, { type: OrderEventType.CREATED, toStatus: created.status, note: "Nhập đơn tay" });
+  return created;
+}
+
+adminSalesRouter.post("/orders", async (req, res) => {
+  const input = manualOrderInput.parse(req.body);
+  const staff = res.locals.staff as StaffContext;
+  res.status(201).json({ data: await prisma.$transaction((tx) => createManualOrder(tx, input, staff)) });
 });
 
 // ---- Tổng quan
@@ -190,7 +191,7 @@ adminSalesRouter.get("/dashboard", async (_req, res) => {
   const [byStatus, products, lowMaterials, recentOrders] = await prisma.$transaction([
     prisma.order.groupBy({ by: ["status"], _count: { _all: true }, orderBy: { status: "asc" } }),
     // Vòng xâu hạt có tồn kho tính từ hạt nên lấy hết sản phẩm đang bán rồi lọc sau
-    prisma.product.findMany({ where: { status: "PUBLISHED", type: { not: ProductType.SUPPLY } }, select: { id: true, name: true, stock: true, type: true } }),
+    prisma.product.findMany({ where: { status: "ACTIVE", type: { not: ProductType.SUPPLY } }, select: { id: true, name: true, stock: true, type: true } }),
     prisma.material.findMany({ where: { stock: { lte: 10 } }, select: { id: true, name: true, stock: true, unit: true }, orderBy: { stock: "asc" }, take: 8 }),
     prisma.order.findMany({
       orderBy: { createdAt: "desc" },

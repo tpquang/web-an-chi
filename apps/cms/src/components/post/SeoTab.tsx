@@ -28,7 +28,7 @@ export function SeoTab({ values, set, noindex, onNoindex, disabled, siteUrl, pat
             <Field label="Từ khoá chính" hint="Một cụm khách hay gõ trên Google, mỗi bài một cụm khác nhau.">
               <Input value={values.focusKeyword} onChange={(e) => set("focusKeyword", e.target.value)} placeholder="VD: cách phân biệt trầm hương" disabled={disabled} />
             </Field>
-            <Field label="Tiêu đề trên Google" optional hint="Để trống thì dùng tiêu đề bài. Web tự thêm “| An Chi Trầm Hương”." counter={{ value: values.metaTitle.length, max: LIMITS.metaTitle }}>
+            <Field label="Tiêu đề trên Google" optional hint="Để trống thì dùng tiêu đề bài. Web tự thêm “| Trầm Hương An Chi”." counter={{ value: values.metaTitle.length, max: LIMITS.metaTitle }}>
               <Input value={values.metaTitle} onChange={(e) => set("metaTitle", e.target.value)} placeholder={values.title} disabled={disabled} />
             </Field>
             <Field label="Mô tả trên Google" optional hint={`${LIMITS.descMin}–${LIMITS.descMax} ký tự. Để trống thì dùng tóm tắt.`} counter={{ value: values.metaDescription.length, max: LIMITS.descMax }}>
@@ -37,7 +37,7 @@ export function SeoTab({ values, set, noindex, onNoindex, disabled, siteUrl, pat
             <div className="rounded-lg border border-line bg-paper p-3" aria-label="Xem trước kết quả trên Google">
               <p className="text-xs text-ink-3">Xem trước trên Google</p>
               <p className="mt-1 truncate text-xs text-ink-2">{siteUrl}{pathPrefix}{values.slug || "..."}</p>
-              <p className="truncate text-base font-medium text-info">{title || "Tiêu đề bài"} | An Chi Trầm Hương</p>
+              <p className="truncate text-base font-medium text-info">{title || "Tiêu đề bài"} | Trầm Hương An Chi</p>
               <p className="line-clamp-2 text-sm text-ink-2">{desc ? desc.slice(0, LIMITS.descMax) : "Mô tả sẽ hiện ở đây."}</p>
             </div>
           </div>

@@ -1,12 +1,16 @@
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+import { OrderCleanupModal, toastCleanup, type CleanupResult } from "../components/order/OrderCleanupModal";
+import { confirmDialog } from "../components/ui/Modal";
+import { showToast } from "../components/ui/Toast";
 import { RowActions } from "../components/RowActions";
 import { DataTable, PageHeader, Pagination, td, tdMoney, th } from "../components/ui/Page";
 import { Select } from "../components/ui/Select";
 import { EmptyState, ErrorState, TableSkeleton, Tag } from "../components/ui/States";
-import { api } from "../lib/api";
+import { api, errorMessage } from "../lib/api";
 import { formatDateTime, formatVnd } from "../lib/format";
 import { PlusIcon } from "../components/icons";
-import { ButtonLink } from "../components/ui/Button";
+import { Button, ButtonLink } from "../components/ui/Button";
 import { useAuth } from "../lib/auth";
 import { options, orderStatus, paymentMethod, paymentStatus, salesChannel } from "../lib/labels";
 import type { OrderRow } from "../lib/types";
@@ -26,20 +30,61 @@ const views: { key: keyof OrderCounts | ""; label: string }[] = [
   { key: "", label: "Tất cả" },
 ];
 import { SearchBox } from "./ProductsPage";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 export function OrdersPage() {
   const { can } = useAuth();
   const query = useQueryState(["q", "status", "channel", "view"] as const);
   const counts = useOrderCounts();
   const { state, slow, reload } = useLoad(() => api.list<OrderRow>(`/orders?${query.toQuery({ limit: 20 })}`), [query.toQuery()]);
+  const canDelete = can("orders", "delete");
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [cleaning, setCleaning] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  // Đổi trang hoặc bộ lọc thì bỏ chọn, để không xoá nhầm đơn đã khuất
+  useEffect(() => setSelected(new Set()), [query.toQuery()]);
+
+  const rows = state.status === "ready" ? state.data.data : [];
+  const allChecked = rows.length > 0 && rows.every((o) => selected.has(o.id));
+  const toggle = (id: string, on: boolean) => setSelected((prev) => { const next = new Set(prev); if (on) next.add(id); else next.delete(id); return next; });
+  const toggleAll = (on: boolean) => setSelected(on ? new Set(rows.map((o) => o.id)) : new Set());
+
+  async function deleteSelected() {
+    const picked = rows.filter((o) => selected.has(o.id));
+    const paid = picked.filter((o) => o.paidVnd > 0).length;
+    const ok = await confirmDialog({
+      title: `Xoá ${picked.length} đơn`,
+      desc: `Xoá hẳn ${picked.map((o) => o.code).slice(0, 5).join(", ")}${picked.length > 5 ? "…" : ""}. Đơn đang giữ kho được trả hàng về kho.${paid ? ` ${paid} đơn đã thu tiền sẽ biến mất khỏi báo cáo doanh thu.` : ""} Không hoàn tác được.`,
+      confirmLabel: `Xoá ${picked.length} đơn`,
+      danger: true,
+    });
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      toastCleanup(await api.post<CleanupResult>("/orders/cleanup", { ids: picked.map((o) => o.id) }));
+      setSelected(new Set());
+      reload();
+    } catch (err) {
+      showToast("Chưa xoá được đơn", { type: "error", desc: errorMessage(err) });
+    } finally {
+      setDeleting(false);
+    }
+  }
 
   return (
     <>
       <PageHeader
         title="Đơn hàng"
         desc="Đơn web vào tự động. Đơn Shopee, TikTok, khách giới thiệu nhập tay để trừ kho và tính lợi nhuận."
-        actions={can("orders", "edit") && <ButtonLink to="/orders/new"><PlusIcon size={18} /> Nhập đơn</ButtonLink>}
+        actions={
+          <>
+            <ExcelButtons path="orders" title="đơn hàng" module="orders" onImported={reload} />
+            {canDelete && <Button variant="outline" onClick={() => setCleaning(true)}>Dọn dẹp</Button>}
+            {can("orders", "edit") && <ButtonLink to="/orders/new"><PlusIcon size={18} /> Nhập đơn</ButtonLink>}
+          </>
+        }
       />
+      {cleaning && <OrderCleanupModal open onClose={() => setCleaning(false)} onDone={reload} />}
       <nav aria-label="Lọc theo việc cần làm" className="-mx-1 mb-3 flex gap-1 overflow-x-auto px-1 pb-1">
         {views.map(({ key, label }) => {
           const active = query.values.view === key;
@@ -77,9 +122,21 @@ export function OrdersPage() {
         ))}
       {state.status === "ready" && state.data.data.length > 0 && (
         <>
+          {selected.size > 0 && (
+            <div className="mb-3 flex flex-wrap items-center gap-3 rounded-md bg-paper-2 px-3 py-2 text-sm" aria-live="polite">
+              <span>Đã chọn {selected.size} đơn</span>
+              <Button variant="danger" size="sm" onClick={deleteSelected} loading={deleting}>Xoá {selected.size} đơn</Button>
+              <Button variant="text" size="sm" onClick={() => setSelected(new Set())} disabled={deleting}>Bỏ chọn</Button>
+            </div>
+          )}
           <DataTable
             head={
               <tr>
+                {canDelete && (
+                  <th className={`${th} w-10`}>
+                    <input type="checkbox" aria-label="Chọn mọi đơn trong trang" checked={allChecked} onChange={(e) => toggleAll(e.target.checked)} className="size-4.5 accent-wood" />
+                  </th>
+                )}
                 <th className={th}>Mã đơn</th>
                 <th className={th}>Khách hàng</th>
                 <th className={`${th} text-right`}>Tổng tiền</th>
@@ -91,6 +148,11 @@ export function OrdersPage() {
           >
             {state.data.data.map((order) => (
               <tr key={order.id} className="hover:bg-paper">
+                {canDelete && (
+                  <td className={td}>
+                    <input type="checkbox" aria-label={`Chọn đơn ${order.code}`} checked={selected.has(order.id)} onChange={(e) => toggle(order.id, e.target.checked)} className="size-4.5 accent-wood" />
+                  </td>
+                )}
                 <td className={td}>
                   <Link to={`/orders/${order.id}`} className="font-medium hover:text-wood">{order.code}</Link>
                   <span className="block text-xs whitespace-nowrap text-ink-3">{formatDateTime(order.createdAt)} · {salesChannel[order.channel].label}{order.externalCode ? ` · ${order.externalCode}` : ""}</span>

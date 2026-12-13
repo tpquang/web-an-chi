@@ -1,6 +1,6 @@
 ---
 name: anchi-brand
-description: Nhận diện thương hiệu An Chi Trầm Hương gồm nguyên tắc, màu gỗ, hai họ chữ, logo, giọng văn tiếng Việt và sự trung thực về sản phẩm. Dùng khi viết nhãn nút, câu báo lỗi, tiêu đề, mô tả sản phẩm, nội dung giao diện, thiết kế ảnh OG, hoặc khi phải quyết định giao diện mà chưa có quy tắc nào nói tới.
+description: Nhận diện thương hiệu Trầm Hương An Chi gồm nguyên tắc, màu gỗ, hai họ chữ, logo, giọng văn tiếng Việt và sự trung thực về sản phẩm. Dùng khi viết nhãn nút, câu báo lỗi, tiêu đề, mô tả sản phẩm, nội dung giao diện, thiết kế ảnh OG, hoặc khi phải quyết định giao diện mà chưa có quy tắc nào nói tới.
 ---
 
 # An Chi Brand
@@ -60,7 +60,7 @@ Nhẹ nhàng, thư giãn, gần gũi với người trẻ (yêu cầu chủ shop
 
 | Phần | Giá trị |
 |---|---|
-| Tên | An Chi Trầm Hương |
+| Tên | Trầm Hương An Chi (chủ shop chốt 12/2026, trước đó viết "An Chi Trầm Hương"). Logo giữ chữ "AN CHI" lớn và dòng "TRẦM HƯƠNG" nhỏ. Tên hiển thị trên web còn lấy từ CMS > Thông tin cửa hàng |
 | Phần cốt lõi | Trang sản phẩm: ảnh, giá, xuất xứ, cách dùng |
 | Hành động chính | Thêm vào giỏ, đặt hàng |
 | Nhóm khách chính | 22–30 tuổi và 31–45 tuổi, chi tiết ở mục 6 |

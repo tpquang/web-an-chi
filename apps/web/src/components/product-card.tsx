@@ -4,6 +4,8 @@ import { productHref } from "@/lib/links";
 import { CardAddButton } from "./card-add-button";
 import { ProductImage } from "./product-image";
 import { Price } from "./ui/price";
+import { Tag } from "./ui/tag";
+import { notOrderableLabel } from "@/lib/product-status";
 
 // Bấm vào thẻ mở trang sản phẩm (link tên sản phẩm phủ cả thẻ bằng after:), nút tròn góc dưới thêm ngay vào giỏ.
 // Không có nhãn hết hàng: kho 0 vẫn đặt được, đơn thành đơn chờ chuẩn bị
@@ -26,9 +28,16 @@ export function ProductCard({ product, priority }: { product: Product; priority?
             {product.name}
           </Link>
         </h3>
-        <div className="mt-auto flex items-end justify-between gap-2 pt-2">
+        <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-2">
+          {/* Sắp ra mắt, tạm ngừng: chưa nhận đặt nên không có nút thêm vào giỏ, nhãn thay chỗ nút */}
           <Price value={product.priceVnd} compareAt={product.compareAtPriceVnd} />
-          <CardAddButton slug={product.slug} name={product.name} />
+          {notOrderableLabel(product.status) ? (
+            <span className="pb-1">
+              <Tag tone="wood">{notOrderableLabel(product.status)}</Tag>
+            </span>
+          ) : (
+            <CardAddButton slug={product.slug} name={product.name} />
+          )}
         </div>
       </div>
     </article>

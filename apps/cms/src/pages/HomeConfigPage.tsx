@@ -9,7 +9,7 @@ import { PageHeader, Panel } from "../components/ui/Page";
 import { ErrorState, Skeleton, Tag } from "../components/ui/States";
 import { showToast } from "../components/ui/Toast";
 import { api } from "../lib/api";
-import { publishStatus } from "../lib/labels";
+import { productStatus, publishStatus, type Tone } from "../lib/labels";
 import type { FeaturedSummary, HomeBanner, HomeConfig, HomeLink } from "../lib/types";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
@@ -64,7 +64,7 @@ export function HomeConfigPage() {
     run(async () => {
       const saved = await api.put<HomeConfig>("/home", toInput(values!));
       setValues(toValues(saved));
-      showToast("Đã lưu trang chủ.", { desc: "Website cập nhật trong khoảng một phút." });
+      showToast("Đã lưu trang chủ.", { desc: "Website cập nhật sau vài giây." });
     }, "Chưa lưu được trang chủ");
   }
 
@@ -125,8 +125,8 @@ export function HomeConfigPage() {
           <Panel title="Đang nổi bật">
             {featured.state.status === "ready" ? (
               <div className="flex flex-col gap-6 text-sm">
-                <FeaturedList title="Sản phẩm" to="/products" limit={featured.state.data.limit.products} items={featured.state.data.products.map((p) => ({ id: p.id, name: p.name, status: p.status, to: `/products/${p.id}` }))} />
-                <FeaturedList title="Bài viết" to="/posts" limit={featured.state.data.limit.posts} items={featured.state.data.posts.map((p) => ({ id: p.id, name: p.title, status: p.status, to: `/posts/${p.id}` }))} />
+                <FeaturedList title="Sản phẩm" to="/products" limit={featured.state.data.limit.products} items={featured.state.data.products.map((p) => ({ id: p.id, name: p.name, tag: p.status === "ACTIVE" ? null : productStatus[p.status], to: `/products/${p.id}` }))} />
+                <FeaturedList title="Bài viết" to="/posts" limit={featured.state.data.limit.posts} items={featured.state.data.posts.map((p) => ({ id: p.id, name: p.title, tag: p.status === "PUBLISHED" ? null : publishStatus[p.status], to: `/posts/${p.id}` }))} />
               </div>
             ) : (
               <Skeleton className="h-40" />
@@ -138,7 +138,8 @@ export function HomeConfigPage() {
   );
 }
 
-type Item = { id: string; name: string; status: keyof typeof publishStatus; to: string };
+// tag: nhãn trạng thái khi món đó chưa hiện hoặc chưa bán được trên trang chủ, null khi bình thường
+type Item = { id: string; name: string; tag: { label: string; tone: Tone } | null; to: string };
 
 function FeaturedList({ title, to, limit, items }: { title: string; to: string; limit: number; items: Item[] }) {
   return (
@@ -151,7 +152,7 @@ function FeaturedList({ title, to, limit, items }: { title: string; to: string; 
           {items.map((item) => (
             <li key={item.id} className="flex items-center justify-between gap-2">
               <Link to={item.to} className="min-h-11 py-2.5 hover:text-wood">{item.name}</Link>
-              {item.status !== "PUBLISHED" && <Tag tone={publishStatus[item.status].tone}>{publishStatus[item.status].label}</Tag>}
+              {item.tag && <Tag tone={item.tag.tone}>{item.tag.label}</Tag>}
             </li>
           ))}
         </ul>

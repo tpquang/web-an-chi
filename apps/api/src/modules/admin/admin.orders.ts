@@ -5,7 +5,8 @@ import type { StaffContext } from "../../lib/auth.js";
 import { prisma } from "../../lib/prisma.js";
 import { getStore, holdHours } from "../../lib/store.js";
 import { optionalText, pageQuery } from "../../lib/text.js";
-import { amountDue, cancelOrder, logEvent, markRefunded, recordPayment, suggestedRefund, TRANSITIONS, transition, type Actor } from "../orders/order-flow.js";
+import { HttpError } from "../../middleware/errors.js";
+import { amountDue, cancelOrder, deleteOrder, logEvent, markRefunded, recordPayment, suggestedRefund, TRANSITIONS, transition, type Actor } from "../orders/order-flow.js";
 import { convertPreorder, convertPreorderInput } from "../orders/orders.preorder.js";
 
 // Quản lý đơn ở CMS: danh sách theo việc cần làm, chi tiết kèm lịch sử, nút hành động theo trạng thái.
@@ -77,6 +78,41 @@ adminOrdersRouter.get("/orders", async (req, res) => {
 });
 
 // Số đơn mỗi tab, cho tab danh sách, menu và khối việc cần làm ở tổng quan
+// Dọn dẹp hàng loạt: theo danh sách id (chọn nhiều ở CMS) hoặc theo trạng thái và ngày tạo trước một ngày.
+// dryRun chỉ đếm. Mỗi đơn một transaction, đơn lỗi không chặn đơn khác. Tối đa 500 đơn mỗi lần
+const CLEANUP_MAX = 500;
+const cleanupInput = z.union([
+  z.object({ ids: z.array(z.string().min(1)).min(1, "Chọn ít nhất một đơn.").max(CLEANUP_MAX), dryRun: z.boolean().default(false) }),
+  z.object({
+    statuses: z.array(z.enum(OrderStatus)).min(1, "Chọn ít nhất một trạng thái."),
+    before: z.iso.date("Chọn ngày."),
+    dryRun: z.boolean().default(false),
+  }),
+]);
+
+adminOrdersRouter.post("/orders/cleanup", async (req, res) => {
+  const input = cleanupInput.parse(req.body);
+  const where: Prisma.OrderWhereInput =
+    "ids" in input ? { id: { in: input.ids } } : { status: { in: input.statuses }, createdAt: { lt: new Date(`${input.before}T00:00:00+07:00`) } };
+  const total = await prisma.order.count({ where });
+  if (input.dryRun) return void res.json({ data: { total } });
+  const orders = await prisma.order.findMany({ where, select: { id: true, code: true }, orderBy: { createdAt: "asc" }, take: CLEANUP_MAX });
+  const failed: { code: string; message: string }[] = [];
+  for (const order of orders) {
+    try {
+      await prisma.$transaction((tx) => deleteOrder(tx, order.id));
+    } catch (error) {
+      failed.push({ code: order.code, message: error instanceof HttpError ? error.message : "Lỗi không rõ, thử lại sau." });
+    }
+  }
+  res.json({ data: { deleted: orders.length - failed.length, failed, remaining: Math.max(0, total - orders.length) } });
+});
+
+adminOrdersRouter.delete("/orders/:id", async (req, res) => {
+  await prisma.$transaction((tx) => deleteOrder(tx, req.params.id));
+  res.status(204).end();
+});
+
 adminOrdersRouter.get("/orders/counts", async (_req, res) => {
   const views = Object.keys(VIEWS) as View[];
   const counts = await prisma.$transaction(views.map((view) => prisma.order.count({ where: VIEWS[view] })));

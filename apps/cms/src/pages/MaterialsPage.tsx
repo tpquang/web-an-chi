@@ -19,12 +19,15 @@ import { formatQty, loadMaterials, materialKinds, type MaterialRow } from "../li
 import { loadTextureRows, textureUrl, UploadModal, type TextureRow } from "./BeadTexturesPage";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
+import { useAuth } from "../lib/auth";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 type Values = { name: string; group: MaterialGroup; markupPct: number | null; kind: MaterialKind; unit: string; unitsPerKg: number | null; beadMaterial: string | null; note: string };
 
 const kindLabel = (kind: MaterialKind) => materialKinds.find((k) => k.value === kind)?.label ?? kind;
 
 export function MaterialsPage() {
+  const canDelete = useAuth().can("inventory", "delete");
   const { state, slow, reload } = useLoad(loadMaterials, []);
   const [editing, setEditing] = useState<{ id: string | null; values: Values } | null>(null);
   const [adjusting, setAdjusting] = useState<MaterialRow | null>(null);
@@ -76,7 +79,7 @@ export function MaterialsPage() {
   }
 
   async function handleDelete(m: MaterialRow) {
-    if (!(await confirmDialog({ title: "Xoá nguyên liệu", desc: `Xoá "${m.name}"?`, confirmLabel: "Xoá nguyên liệu", danger: true }))) return;
+    if (!(await confirmDialog({ title: "Xoá nguyên liệu", desc: `Xoá "${m.name}". Công thức sản phẩm và đợt nhập chưa nhập kho có nguyên liệu này sẽ bỏ dòng đó. Còn hàng trong kho thì phải kiểm kho về 0 trước.`, confirmLabel: "Xoá nguyên liệu", danger: true }))) return;
     try {
       await api.delete(`/materials/${m.id}`);
       showToast("Đã xoá nguyên liệu.");
@@ -92,7 +95,7 @@ export function MaterialsPage() {
       <PageHeader
         title="Nguyên liệu thô"
         desc={<>Hàng nhập về: hạt trầm, charm để xâu vòng, nụ, hộp, túi, thiệp để đóng gói. Tồn kho tăng khi nhập kho một <Link to="/business" className="text-wood underline-offset-4 hover:underline">đợt nhập</Link>, giảm khi <Link to="/packing" className="text-wood underline-offset-4 hover:underline">đóng gói</Link> hoặc ghi hao hụt.</>}
-        actions={<Button onClick={() => open()}><PlusIcon size={18} /> Thêm nguyên liệu</Button>}
+        actions={<><ExcelButtons path="materials" title="nguyên liệu" module="inventory" onImported={reload} /><Button onClick={() => open()}><PlusIcon size={18} /> Thêm nguyên liệu</Button></>}
       />
       {state.status === "loading" && <div className={slow ? "" : "invisible"}><TableSkeleton rows={4} /></div>}
       {state.status === "error" && <ErrorState title="Chưa tải được nguyên liệu" desc={state.error} onRetry={reload} />}
@@ -132,7 +135,7 @@ export function MaterialsPage() {
                   )}
                   <div className="inline-flex items-center gap-1 align-middle">
                     <Button variant="text" size="sm" className="mr-3" onClick={() => setAdjusting(m)}>Hao hụt, kiểm kê</Button>
-                    <RowActions name={m.name} onEdit={() => open(m)} onDelete={() => handleDelete(m)} />
+                    <RowActions name={m.name} onEdit={() => open(m)} onDelete={!canDelete ? undefined : () => handleDelete(m)} />
                   </div>
                 </td>
               </tr>

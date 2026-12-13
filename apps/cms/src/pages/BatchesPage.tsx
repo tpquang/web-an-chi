@@ -10,10 +10,13 @@ import { loadMaterials, loadRecipes } from "../lib/inventory";
 import { formatDate, formatVnd } from "../lib/format";
 import { batchStatus } from "../lib/labels";
 import { useLoad } from "../lib/use-load";
+import { useAuth } from "../lib/auth";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 type Batch = BatchInput & { id: string; createdAt: string; supplier: { id: string; name: string } | null };
 
 export function BatchesPage() {
+  const canDelete = useAuth().can("batches", "delete");
   const { state, slow, reload } = useLoad(() => api.get<Batch[]>("/batches"), []);
   const materials = useLoad(loadMaterials, []);
   const recipes = useLoad(loadRecipes, []);
@@ -30,7 +33,7 @@ export function BatchesPage() {
       <PageHeader
         title="Đợt nhập hàng"
         desc="Nhập nguyên liệu thô, trừ hao hụt, quy đổi ra thành phẩm và tính lợi nhuận nếu bán hết. Chi phí vận hành ban đầu không tính ở đây."
-        actions={<ButtonLink to="/business/new"><PlusIcon size={18} /> Thêm đợt nhập</ButtonLink>}
+        actions={<><ExcelButtons path="batches" title="đợt nhập" module="batches" onImported={reload} /><ButtonLink to="/business/new"><PlusIcon size={18} /> Thêm đợt nhập</ButtonLink></>}
       />
       {state.status === "loading" && <div className={slow ? "" : "invisible"}><TableSkeleton rows={3} /></div>}
       {state.status === "error" && <ErrorState title="Chưa tải được đợt nhập" desc={state.error} onRetry={reload} />}
@@ -66,10 +69,11 @@ export function BatchesPage() {
                     editTo={`/business/${batch.id}`}
                     editLabel={batch.status === "RECEIVED" ? "Xem" : "Sửa"}
                     onDelete={
-                      batch.status === "RECEIVED"
+                      !canDelete
                         ? undefined
                         : async () => {
-                            if (await confirmDelete({ what: "đợt nhập", name: batch.name, path: `/batches/${batch.id}` })) reload();
+                            const desc = batch.status === "RECEIVED" ? `Xoá "${batch.name}". Đợt đã nhập kho: kho trừ lại đúng số nguyên liệu đã cộng (sổ kho ghi dòng điều chỉnh). Nếu nguyên liệu đã dùng hết hoặc đã đóng gói thì không xoá được.` : undefined;
+                            if (await confirmDelete({ what: "đợt nhập", name: batch.name, desc, path: `/batches/${batch.id}` })) reload();
                           }
                     }
                   />

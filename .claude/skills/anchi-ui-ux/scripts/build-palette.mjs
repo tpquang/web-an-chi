@@ -40,7 +40,7 @@ header{padding:32px 16px;display:flex;gap:24px;align-items:center;flex-wrap:wrap
 .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}.s i{display:block;height:56px;border-radius:6px;border:1px solid var(--l)}.s b{display:block;font-size:13px;margin-top:6px}.s code{font-size:12px;color:var(--m)}
 .demo{border:1px solid var(--l);border-radius:8px;padding:20px}.demo h4{margin:0;font-size:24px;font-weight:600}.demo p{margin:4px 0 16px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.b{padding:10px 16px;border-radius:6px;font-weight:500}.tag{padding:2px 8px;border-radius:4px;font-size:12px;font-weight:600}
 </style></head><body>
-<header><img src="../../../apps/web/public/brand/logo-sample.jpeg" alt="Logo mẫu An Chi Trầm Hương"><div><h1>Bảng màu An Chi</h1><p>Màu chính: gỗ sẫm ${light['wood-700'].toUpperCase()}. Sáng là theme gốc, lần đầu vào trang theo cài đặt thiết bị.</p></div></header>
+<header><img src="../../../apps/web/public/brand/logo-sample.jpeg" alt="Logo mẫu Trầm Hương An Chi"><div><h1>Bảng màu An Chi</h1><p>Màu chính: gỗ sẫm ${light['wood-700'].toUpperCase()}. Sáng là theme gốc, lần đầu vào trang theo cài đặt thiết bị.</p></div></header>
 <div class="ramp">${ramp.map(([n, v]) => `<div style="background:${v};color:${n >= 500 ? light.paper : light.ink}"><b>${n}</b><br>${v.toUpperCase()}</div>`).join('')}</div>
 <div class="ts">${theme('Theme sáng', light, (k) => resolve(light[k]))}${theme('Theme tối', dark, (k) => dark[k])}</div>
 </body></html>

@@ -15,12 +15,14 @@ import { dayToIso, formatVnd, isoToDay, todayDay } from "../lib/format";
 import { useLoad } from "../lib/use-load";
 import { useQueryState } from "../lib/use-query-state";
 import { useSubmit } from "../lib/use-submit";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 type Values = { day: string; category: string; amountVnd: number | null; note: string };
 const FALLBACK_CATEGORIES = ["Khấu hao", "Mặt bằng", "Lương", "Quảng cáo", "Phí sàn", "Vận chuyển", "Bao bì ship", "Khác"];
 
 // Chi phí phát sinh theo tháng: mặt bằng, lương, quảng cáo, khấu hao... trừ vào lợi nhuận ròng
 export function ExpensesPage() {
+  const canDelete = useAuth().can("finance", "delete");
   const { can } = useAuth();
   const editable = can("finance", "edit");
   const query = useQueryState(["month"] as const);
@@ -76,7 +78,7 @@ export function ExpensesPage() {
       <PageHeader
         title="Chi phí phát sinh"
         desc="Mặt bằng, lương, quảng cáo, khấu hao máy móc... Tính vào tháng của ngày phát sinh và trừ vào lợi nhuận ròng. Khấu hao gắn với đợt nhập thì nhập ở đợt nhập, bỏ chọn chia vào giá vốn."
-        actions={editable && <Button onClick={() => open()}><PlusIcon size={18} /> Thêm chi phí</Button>}
+        actions={<><ExcelButtons path="expenses" title="chi phí" module="finance" onImported={reload} />{editable && <Button onClick={() => open()}><PlusIcon size={18} /> Thêm chi phí</Button>}</>}
       />
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <div className="w-44"><Select ariaLabel="Tháng" value={month} onChange={(m) => query.set({ month: m })} options={monthOptions()} /></div>
@@ -97,7 +99,7 @@ export function ExpensesPage() {
               </td>
               <td className={`${td} text-ink-2`}>{e.note}</td>
               <td className={tdMoney}>{formatVnd(e.amountVnd)}</td>
-              <td className={td}>{editable && <RowActions name={`${e.category} ${formatVnd(e.amountVnd)}`} onEdit={() => open(e)} onDelete={() => remove(e)} />}</td>
+              <td className={td}>{editable && <RowActions name={`${e.category} ${formatVnd(e.amountVnd)}`} onEdit={() => open(e)} onDelete={!canDelete ? undefined : () => remove(e)} />}</td>
             </tr>
           ))}
         </DataTable>

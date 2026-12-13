@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
+import { GiftsPanel } from "../components/gifts/GiftsPanel";
 import { Button } from "../components/ui/Button";
 import { Field, NumberInput } from "../components/ui/Field";
 import { DataTable, PageHeader, td, tdMoney, th } from "../components/ui/Page";
@@ -11,6 +12,7 @@ import { formatQty, loadMaterials } from "../lib/inventory";
 import { materialGroup } from "../lib/labels";
 import type { ProductRow } from "../lib/types";
 import { useLoad } from "../lib/use-load";
+import { useQueryState } from "../lib/use-query-state";
 
 // Kiểm kho: nhập số đếm thực tế, lưu thì ghi phần chênh vào sổ kho (cộng hoặc trừ) kèm lý do.
 // Dùng cho hàng hoàn, đơn huỷ đã gửi đi, hao hụt, vật tư tiêu hao như hộp ship, dây đã dùng
@@ -18,7 +20,34 @@ const REASONS = ["Kiểm kho định kỳ", "Hàng hoàn về", "Đơn huỷ", "
 
 type Row = { kind: "materials" | "products"; id: string; name: string; group: string; unit: string; stock: number };
 
+const TABS = [
+  { key: "", label: "Đếm kho" },
+  { key: "gifts", label: "Hàng tặng" },
+] as const;
+
+// Hai thẻ: đếm kho và hàng tặng. Thẻ đang xem nằm trên URL (?tab=gifts)
 export function StocktakePage() {
+  const query = useQueryState(["tab"] as const);
+  const tab = query.values.tab === "gifts" ? "gifts" : "";
+  const tabs = (
+    <nav aria-label="Phần của kiểm kho" className="-mx-1 mb-4 flex gap-1 overflow-x-auto px-1 pb-1">
+      {TABS.map((t) => (
+        <button
+          key={t.key || "count"}
+          type="button"
+          aria-pressed={tab === t.key}
+          onClick={() => query.set({ tab: t.key || null })}
+          className={`inline-flex min-h-10 flex-none items-center rounded-sm px-3 text-sm whitespace-nowrap transition-colors duration-(--d-fast) ${tab === t.key ? "bg-wood-soft font-medium text-wood" : "text-ink-2 hover:bg-paper-2 hover:text-ink"}`}
+        >
+          {t.label}
+        </button>
+      ))}
+    </nav>
+  );
+  return tab === "gifts" ? <GiftsPanel tabs={tabs} /> : <StockCount tabs={tabs} />;
+}
+
+function StockCount({ tabs }: { tabs: ReactNode }) {
   const { can } = useAuth();
   const editable = can("inventory", "edit");
   const data = useLoad(async () => {
@@ -69,6 +98,7 @@ export function StocktakePage() {
         desc="Đếm thực tế rồi nhập vào cột Số đếm. Chỉ dòng có số khác tồn kho mới được ghi. Cộng khi hàng hoàn về, trừ khi hao hụt hoặc đã dùng vật tư."
         actions={editable && <Button onClick={save} loading={saving} disabled={changes.length === 0}>Lưu {changes.length > 0 ? `${changes.length} thay đổi` : ""}</Button>}
       />
+      {tabs}
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="w-48"><Select ariaLabel="Lọc nhóm" value={filter} onChange={setFilter} options={[{ value: "", label: "Mọi nhóm" }, ...groups.map((g) => ({ value: g, label: g }))]} /></div>
         <div className="w-72"><Field label="Lý do ghi sổ"><Select value={reason} onChange={setReason} options={REASONS.map((r) => ({ value: r, label: r }))} disabled={saving} /></Field></div>

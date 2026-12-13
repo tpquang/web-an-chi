@@ -3,7 +3,8 @@ import { api, getToken, setToken } from "./api";
 
 // Cùng danh sách mục với apps/api/src/lib/permissions.ts
 export type PermissionKey = "dashboard" | "orders" | "products" | "inventory" | "batches" | "finance" | "posts" | "home" | "inbox";
-export type Level = "none" | "view" | "edit";
+export type Level = "none" | "view" | "edit" | "delete";
+const rank: Record<Level, number> = { none: 0, view: 1, edit: 2, delete: 3 };
 export type Permissions = Record<PermissionKey, Level>;
 export type Staff = { id: string; email: string; name: string; role: "OWNER" | "SALES"; permissions: Permissions };
 
@@ -11,7 +12,7 @@ type Auth = {
   signedIn: boolean;
   staff: Staff | null;
   isOwner: boolean;
-  // Xem được mục này không; edit thì có quyền sửa
+  // Có quyền ở mức này không (mức cao gồm mức thấp): view xem, edit sửa, delete xoá
   can: (key: PermissionKey, level?: Level) => boolean;
   login: (email: string, password: string) => Promise<void>;
   devLogin: () => Promise<void>;
@@ -49,7 +50,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!staff) return false;
       if (staff.role === "OWNER") return true;
       const have = staff.permissions?.[key] ?? "none";
-      return level === "view" ? have !== "none" : have === "edit";
+      return rank[have] >= rank[level];
     },
     async login(email, password) {
       const { token } = await api.post<{ token: string }>("/login", { email, password });

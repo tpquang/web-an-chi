@@ -22,7 +22,7 @@ export async function GET() {
     `> ${site.description} Bán online, giao hàng toàn quốc.`,
     "",
     "## Trang chính",
-    ...(shown("about") ? [line("Giới thiệu", aboutHref, "nguồn gốc, nguyên tắc bán hàng, giao hàng và đổi trả")] : []),
+    ...(shown("about") ? [line("Giới thiệu", aboutHref, "nguồn gốc trầm Phúc Trạch, tinh thần vừa tầm, giao hàng và đổi trả")] : []),
     ...(shown("products") ? [line("Tất cả sản phẩm", productsHref)] : []),
     ...(shown("bracelet") ? [line("Tự thiết kế vòng tay", braceletHref, "chọn từng hạt trầm và charm")] : []),
     "",

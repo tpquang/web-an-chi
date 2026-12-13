@@ -11,6 +11,7 @@ import { api } from "../lib/api";
 import { useAuth, type Level, type PermissionKey, type Permissions } from "../lib/auth";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 type Role = "OWNER" | "SALES";
 type StaffRow = { id: string; email: string; name: string; role: Role; active: boolean; permissions: Permissions };
@@ -32,6 +33,7 @@ const LEVELS: { value: Level; label: string }[] = [
   { value: "none", label: "Không" },
   { value: "view", label: "Xem" },
   { value: "edit", label: "Sửa" },
+  { value: "delete", label: "Xoá" },
 ];
 const SALES_DEFAULT: Permissions = { dashboard: "view", orders: "edit", products: "edit", inventory: "none", batches: "none", finance: "none", posts: "edit", home: "none", inbox: "edit" };
 
@@ -66,17 +68,17 @@ export function StaffPage() {
 
   const v = editing?.values;
   const summary = (p: Permissions) => {
-    const edit = MODULES.filter((m) => p[m.key] === "edit").length;
-    const view = MODULES.filter((m) => p[m.key] === "view").length;
-    return `Sửa ${edit} mục, chỉ xem ${view} mục`;
+    const count = (level: Level) => MODULES.filter((m) => p[m.key] === level).length;
+    const del = count("delete");
+    return `${del ? `Xoá ${del} mục, ` : ""}Sửa ${count("edit")} mục, chỉ xem ${count("view")} mục`;
   };
 
   return (
     <>
       <PageHeader
         title="Tài khoản, phân quyền"
-        desc="Mỗi người một tài khoản. Quyền đặt theo từng mục: Không, Xem hoặc Sửa. Nghỉ việc thì khoá tài khoản, lịch sử vẫn giữ."
-        actions={<Button onClick={() => open()}><PlusIcon size={18} /> Tạo tài khoản</Button>}
+        desc="Mỗi người một tài khoản. Quyền đặt theo từng mục: Không, Xem, Sửa hoặc Xoá. Nghỉ việc thì khoá tài khoản, lịch sử vẫn giữ."
+        actions={<><ExcelButtons path="staff" title="tài khoản nhân viên" module="dashboard" importable={false} /><Button onClick={() => open()}><PlusIcon size={18} /> Tạo tài khoản</Button></>}
       />
       {state.status === "loading" && <div className={slow ? "" : "invisible"}><TableSkeleton rows={3} /></div>}
       {state.status === "error" && <ErrorState title="Chưa tải được tài khoản" desc={state.error} onRetry={reload} />}
@@ -168,7 +170,7 @@ export function StaffPage() {
                     </tbody>
                   </table>
                 </div>
-                <p className="text-xs text-ink-3">Xem: mở được trang, không sửa được. Sửa: thêm, sửa, xoá. Quản lý tài khoản chỉ dành cho chủ shop.</p>
+                <p className="text-xs text-ink-3">Xem: mở được trang, không sửa được. Sửa: thêm và sửa. Xoá: thêm, sửa, xoá và dọn dẹp. Quản lý tài khoản chỉ dành cho chủ shop.</p>
               </fieldset>
             )}
             <Switch checked={v.active} onChange={(x) => set("active", x)} label="Cho phép đăng nhập" disabled={submitting} />

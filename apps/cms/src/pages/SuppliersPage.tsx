@@ -11,6 +11,8 @@ import { api, errorMessage } from "../lib/api";
 import { formatCode, loadSuppliers, supplierPortalUrl, type Supplier } from "../lib/suppliers";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
+import { useAuth } from "../lib/auth";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 type Values = { name: string; phone: string; code: string; active: boolean; note: string };
 
@@ -29,6 +31,7 @@ async function copyInvite(s: { name: string; code: string }) {
 }
 
 export function SuppliersPage() {
+  const canDelete = useAuth().can("batches", "delete");
   const { state, slow, reload } = useLoad(loadSuppliers, []);
   const [editing, setEditing] = useState<{ id: string | null; values: Values } | null>(null);
   const { submitting, errors, setErrors, run } = useSubmit();
@@ -79,9 +82,12 @@ export function SuppliersPage() {
           </>
         }
         actions={
-          <Button onClick={() => open()}>
-            <PlusIcon size={18} /> Thêm nhà cung cấp
-          </Button>
+          <>
+            <ExcelButtons path="suppliers" title="nhà cung cấp" module="batches" onImported={reload} />
+            <Button onClick={() => open()}>
+              <PlusIcon size={18} /> Thêm nhà cung cấp
+            </Button>
+          </>
         }
       />
       {state.status === "loading" && (
@@ -122,7 +128,7 @@ export function SuppliersPage() {
               </td>
               <td className={`${td} text-right tabular-nums`}>{s._count.batches}</td>
               <td className={td}>
-                <RowActions name={s.name} onEdit={() => open(s)} onDelete={() => handleDelete(s)} />
+                <RowActions name={s.name} onEdit={() => open(s)} onDelete={!canDelete ? undefined : () => handleDelete(s)} />
               </td>
             </tr>
           ))}

@@ -7,7 +7,7 @@ import { HttpError } from "../../middleware/errors.js";
 
 export const adminSuppliersRouter = Router();
 
-const supplierInput = z.object({
+export const supplierInput = z.object({
   name: z.string().trim().min(2, "Nhập tên nhà cung cấp.").max(120),
   phone: optionalText,
   note: optionalText,

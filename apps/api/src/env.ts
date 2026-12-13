@@ -23,6 +23,10 @@ const schema = z.object({
   // Đăng nhập Google cho khách (OAuth client loại Web application). Thiếu một trong hai thì tính năng tự tắt
   GOOGLE_CLIENT_ID: z.string().trim().optional().transform((v) => v || undefined),
   GOOGLE_CLIENT_SECRET: z.string().trim().optional().transform((v) => v || undefined),
+  // Báo web xoá cache ngay khi CMS lưu. WEB_URL là địa chỉ nội bộ của Next (vd http://127.0.0.1:3100),
+  // REVALIDATE_SECRET giống hệt biến cùng tên ở web. Thiếu một trong hai thì web tự làm mới sau 60 giây
+  WEB_URL: z.string().trim().optional().transform((v) => v?.replace(/\/+$/, "") || undefined),
+  REVALIDATE_SECRET: z.string().trim().optional().transform((v) => v || undefined),
 });
 
 export const env = schema.parse(process.env);

@@ -11,10 +11,12 @@ import { Select } from "../components/ui/Select";
 import { EmptyState, ErrorState, TableSkeleton, Tag } from "../components/ui/States";
 import { api } from "../lib/api";
 import { formatVnd } from "../lib/format";
-import { options, publishStatus, type PublishStatus } from "../lib/labels";
+import { options, productStatus } from "../lib/labels";
 import type { Category, ProductRow } from "../lib/types";
 import { useLoad } from "../lib/use-load";
 import { useQueryState } from "../lib/use-query-state";
+import { useAuth } from "../lib/auth";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 export function SearchBox({ value, onSearch, label }: { value: string; onSearch: (value: string) => void; label: string }) {
   const [text, setText] = useState(value);
@@ -34,6 +36,7 @@ export function SearchBox({ value, onSearch, label }: { value: string; onSearch:
 }
 
 export function ProductsPage() {
+  const canDelete = useAuth().can("products", "delete");
   const query = useQueryState(["q", "status", "category"] as const);
   const categories = useLoad(() => api.get<Category[]>("/categories"), []);
   const { state, slow, reload } = useLoad(() => api.list<ProductRow>(`/products?${query.toQuery({ limit: 20 })}`), [query.toQuery()]);
@@ -43,8 +46,9 @@ export function ProductsPage() {
     ...(categories.state.status === "ready" ? categories.state.data.map((c) => ({ value: c.id, label: c.name })) : []),
   ];
 
-  async function remove(id: string, name: string) {
-    const desc = `"${name}" sẽ bị xoá khỏi website. Đơn cũ vẫn giữ tên và giá lúc đặt. Nếu chỉ tạm ngừng bán, bạn nên chuyển trạng thái sang "Đã ẩn".`;
+  async function remove(id: string, name: string, packRuns: number) {
+    const packed = packRuns > 0 ? ` ${packRuns} lần đóng gói trong lịch sử bị xoá theo, sổ kho vẫn giữ.` : "";
+    const desc = `"${name}" sẽ bị xoá khỏi website. Đơn cũ vẫn giữ tên và giá lúc đặt.${packed} Nếu chỉ tạm ngừng bán, bạn nên chuyển trạng thái sang "Tạm ngừng" hoặc "Nháp".`;
     if (await confirmDelete({ what: "sản phẩm", name, desc, path: `/products/${id}` })) reload();
   }
 
@@ -53,9 +57,12 @@ export function ProductsPage() {
       <PageHeader
         title="Sản phẩm"
         actions={
-          <ButtonLink to="/products/new">
-            <PlusIcon size={18} /> Thêm sản phẩm
-          </ButtonLink>
+          <>
+            <ExcelButtons path="products" title="sản phẩm" module="products" onImported={reload} />
+            <ButtonLink to="/products/new">
+              <PlusIcon size={18} /> Thêm sản phẩm
+            </ButtonLink>
+          </>
         }
       />
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -65,7 +72,7 @@ export function ProductsPage() {
             ariaLabel="Lọc theo trạng thái"
             value={query.values.status}
             onChange={(status) => query.set({ status })}
-            options={[{ value: "", label: "Mọi trạng thái" }, ...options(publishStatus)]}
+            options={[{ value: "", label: "Mọi trạng thái" }, ...options(productStatus)]}
           />
         </div>
         <div className="sm:w-56">
@@ -109,7 +116,7 @@ export function ProductsPage() {
                 <td className={`${tdMoney} ${product.stock === 0 ? "text-err" : ""}`}>{product.stock}</td>
                 <td className={td}>
                   <span className="flex flex-wrap gap-1">
-                    <Tag tone={publishStatus[product.status as PublishStatus].tone}>{publishStatus[product.status as PublishStatus].label}</Tag>
+                    <Tag tone={productStatus[product.status].tone}>{productStatus[product.status].label}</Tag>
                     <NoindexTag noindex={product.noindex} />
                   </span>
                 </td>
@@ -117,7 +124,7 @@ export function ProductsPage() {
                   <FeaturedToggle kind="products" id={product.id} name={product.name} checked={product.featured} onChange={reload} />
                 </td>
                 <td className={`${td} text-right`}>
-                  <RowActions name={product.name} editTo={`/products/${product.id}`} onDelete={product._count?.packRuns ? undefined : () => remove(product.id, product.name)} />
+                  <RowActions name={product.name} editTo={`/products/${product.id}`} onDelete={!canDelete ? undefined : () => remove(product.id, product.name, product._count?.packRuns ?? 0)} />
                 </td>
               </tr>
             ))}

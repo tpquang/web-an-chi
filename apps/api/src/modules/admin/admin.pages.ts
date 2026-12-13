@@ -16,6 +16,8 @@ export const RESERVED_PAGE_SLUGS = new Set([
   "chinh-sach-bao-mat", "chu-de", "countdown", "dang-ky", "dang-nhap", "danh-muc", "don-hang", "gio-hang",
   "gioi-thieu", "nha-cung-cap", "san-pham", "tai-khoan", "thanh-toan", "thiet-ke-vong-tay", "tra-cuu-don-hang",
   "brand", "data", "models", "van-ban",
+  // Link ngắn chuyển sang mạng xã hội, khai báo ở redirects của apps/web/next.config.ts
+  "facebook", "zalo",
 ]);
 
 // Nút cuối trang dẫn tới trang trong site, link ngoài https, số điện thoại, email, hoặc "#chat" để mở khung chat với shop
@@ -26,7 +28,7 @@ const ctaHref = z
   .transform((value) => (value ? value : null))
   .refine((value) => value === null || value === "#chat" || /^(\/(?!\/)|https:\/\/|tel:|mailto:)/.test(value), "Link nút cần bắt đầu bằng /, https://, tel:, mailto: hoặc là #chat.");
 
-const pageInput = z
+export const pageInput = z
   .object({
     title: z.string().trim().min(3, "Tiêu đề cần ít nhất 3 ký tự.").max(160),
     slug: slugField.refine((slug) => !RESERVED_PAGE_SLUGS.has(slug), "Đường dẫn này website đã dùng. Bạn chọn slug khác."),

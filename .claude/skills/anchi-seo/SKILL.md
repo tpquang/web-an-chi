@@ -26,7 +26,7 @@ Tình trạng hiện tại của website ghi ở [docs/web/seo/checklist.md](../
 - Không tồn tại → 404 thật. BE lỗi hoặc quá tải → 500. Coi lỗi là không tồn tại sẽ khiến Google bỏ index trang đang tốt, nên loader chỉ trả null khi BE trả 404, lỗi khác ném tiếp.
 - Không để trang lỗi trả 200 kèm câu báo lỗi, đó là soft 404. Không thêm `loading.tsx` cho route động vì nó stream sớm với status 200.
 - Sản phẩm ngừng bán hẳn → 308 về danh mục gần nhất hoặc 410, không dồn về trang chủ. Hết hàng tạm thời vẫn trả 200, ghi `OutOfStock`.
-- Chuyển hướng dùng 308, không 307, không redirect bằng JS.
+- Chuyển hướng dùng 308, không 307, không redirect bằng JS. Ngoại lệ: link ngắn ra trang ngoài như `/zalo`, `/facebook` (`redirects` trong `apps/web/next.config.ts`, 12/2026) dùng 307, vì trình duyệt nhớ 308 mãi và đổi đích sau này sẽ không ăn. Link ngắn mới thì thêm slug vào `RESERVED_PAGE_SLUGS`.
 
 ## 3. URL và từ khoá
 

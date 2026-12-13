@@ -1,12 +1,19 @@
-import { ProductType, PublishStatus, type Prisma } from "../generated/prisma/client.js";
+import { ProductStatus, ProductType, type Prisma } from "../generated/prisma/client.js";
 import { braceletRules } from "../modules/bracelet/bracelet.service.js";
 
-// Sản phẩm khách mua được: đã đăng, có giá, không phải hàng phát sinh nội bộ như hộp ship
-export const sellableProduct = {
-  status: PublishStatus.PUBLISHED,
+// Sản phẩm hiện trên web: đã đăng (sắp ra mắt, đang bán, tạm ngừng), có giá, không phải hàng phát sinh nội bộ như hộp ship
+export const visibleProduct = {
+  status: { in: [ProductStatus.COMING_SOON, ProductStatus.ACTIVE, ProductStatus.PAUSED] },
   priceVnd: { gt: 0 },
   type: { not: ProductType.SUPPLY },
 } satisfies Prisma.ProductWhereInput;
+
+// Lỗi dòng báo giá của sản phẩm đang hiện nhưng chưa cho vào giỏ. Đang bán thì null
+export function notOrderableReason(status: ProductStatus) {
+  if (status === ProductStatus.COMING_SOON) return "COMING_SOON" as const;
+  if (status === ProductStatus.PAUSED) return "PAUSED" as const;
+  return null;
+}
 
 // Làm tròn lên bội 1.000đ để giá bán gọn
 export const roundPrice = (vnd: number) => Math.ceil(vnd / 1000) * 1000;

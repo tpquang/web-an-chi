@@ -5,7 +5,7 @@ import type { CartItem } from "./cart";
 export type QuoteLine = {
   slug: string;
   quantity: number;
-  problem: "UNAVAILABLE" | "OUT_OF_STOCK" | "NOT_ENOUGH" | null;
+  problem: "UNAVAILABLE" | "COMING_SOON" | "PAUSED" | "OUT_OF_STOCK" | "NOT_ENOUGH" | null;
   lineTotalVnd: number;
   product: {
     id: string;

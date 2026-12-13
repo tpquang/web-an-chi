@@ -33,7 +33,7 @@ export function SeoPagesPage() {
     if (!editing) return;
     run(async () => {
       await api.put(`/seo-pages/${editing.page.key}`, editing.values);
-      showToast(`Đã lưu SEO trang ${editing.page.label}.`, { desc: "Website cập nhật trong khoảng một phút." });
+      showToast(`Đã lưu SEO trang ${editing.page.label}.`, { desc: "Website cập nhật sau vài giây." });
       setEditing(null);
       reload();
     }, "Chưa lưu được cài đặt SEO");

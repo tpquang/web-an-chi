@@ -13,6 +13,7 @@ import { formatDateTime, formatVnd } from "../lib/format";
 import { formatQty, loadRecipes, type RecipeRow } from "../lib/inventory";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 type Run = { id: string; quantity: number; unitCostVnd: number; note: string | null; createdAt: string; undoneAt: string | null; product: { name: string } };
 
@@ -63,7 +64,7 @@ export function PackingPage() {
 
   return (
     <>
-      <PageHeader title="Đóng gói" desc="Chọn sản phẩm và số lượng: kho nguyên liệu trừ theo cấu thành, tồn kho thành phẩm bán trên web cộng thêm." />
+      <PageHeader title="Đóng gói" desc="Chọn sản phẩm và số lượng: kho nguyên liệu trừ theo cấu thành, tồn kho thành phẩm bán trên web cộng thêm." actions={<ExcelButtons path="pack-runs" title="lịch sử đóng gói" module="inventory" importable={false} />} />
       {recipes.state.status === "loading" && <div className={recipes.slow ? "" : "invisible"}><TableSkeleton rows={3} /></div>}
       {recipes.state.status === "error" && <ErrorState title="Chưa tải được công thức" desc={recipes.state.error} onRetry={recipes.reload} />}
       {recipes.state.status === "ready" && list.length === 0 && (

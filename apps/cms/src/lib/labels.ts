@@ -1,4 +1,6 @@
 export type PublishStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
+// Trạng thái bán của sản phẩm, khớp enum ProductStatus ở API. Bài viết, trang dùng PublishStatus
+export type ProductStatus = "DRAFT" | "COMING_SOON" | "ACTIVE" | "PAUSED";
 export type OrderStatus = "PREORDER" | "PENDING" | "CONFIRMED" | "SHIPPING" | "COMPLETED" | "CANCELLED" | "RETURNED";
 export type CancelActor = "CUSTOMER" | "STAFF" | "SYSTEM";
 export type OrderEventType = "CREATED" | "STATUS" | "PAYMENT" | "REFUND" | "NOTE";
@@ -20,6 +22,14 @@ export const publishStatus: Record<PublishStatus, { label: string; tone: Tone }>
   DRAFT: { label: "Bản nháp", tone: "neutral" },
   PUBLISHED: { label: "Đang hiện", tone: "ok" },
   ARCHIVED: { label: "Đã ẩn", tone: "warn" },
+};
+
+// Nháp ẩn khỏi web; Sắp ra mắt, Tạm ngừng hiện trên web nhưng chưa cho vào giỏ; Đang bán cho vào giỏ
+export const productStatus: Record<ProductStatus, { label: string; tone: Tone }> = {
+  DRAFT: { label: "Nháp", tone: "neutral" },
+  COMING_SOON: { label: "Sắp ra mắt", tone: "info" },
+  ACTIVE: { label: "Đang bán", tone: "ok" },
+  PAUSED: { label: "Tạm ngừng", tone: "warn" },
 };
 
 export const productType: Record<ProductType, { label: string; tone: Tone }> = {

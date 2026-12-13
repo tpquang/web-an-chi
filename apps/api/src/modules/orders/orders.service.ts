@@ -9,7 +9,7 @@ import {
 } from "../../generated/prisma/client.js";
 import { notifyNewOrder } from "../../lib/notify.js";
 import { prisma } from "../../lib/prisma.js";
-import { sellableProduct } from "../../lib/pricing.js";
+import { notOrderableReason, visibleProduct } from "../../lib/pricing.js";
 import { applyStock, stockNeeds, unitCosts, withLiveStock, type StockItem } from "../../lib/stock.js";
 import { depositFor, getStore, holdHours, isPreLaunch, preorderOn, shippingFee } from "../../lib/store.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -85,7 +85,8 @@ function mergeItems(items: CartItems) {
   return [...merged.values()];
 }
 
-type LineProblem = "UNAVAILABLE" | "OUT_OF_STOCK" | "NOT_ENOUGH";
+// COMING_SOON, PAUSED: sản phẩm sắp ra mắt hoặc tạm ngừng, vẫn hiện trên web nhưng chưa nhận đặt kể cả đặt chờ
+type LineProblem = "UNAVAILABLE" | "COMING_SOON" | "PAUSED" | "OUT_OF_STOCK" | "NOT_ENOUGH";
 
 export async function quoteCart(items: CartItems) {
   const wanted = mergeItems(items);
@@ -93,7 +94,7 @@ export async function quoteCart(items: CartItems) {
   const [products, beads, store] = await Promise.all([
     prisma.product
       .findMany({
-        where: { slug: { in: wanted.filter((item) => !item.design).map((item) => item.slug) }, ...sellableProduct },
+        where: { slug: { in: wanted.filter((item) => !item.design).map((item) => item.slug) }, ...visibleProduct },
         include: { images: { orderBy: { position: "asc" }, take: 1 }, category: { select: { name: true } } },
       })
       .then((rows) => withLiveStock(prisma, rows)),
@@ -134,7 +135,11 @@ export async function quoteCart(items: CartItems) {
     }
     const found = bySlug.get(slug);
     if (!found) return { slug, quantity, problem: "UNAVAILABLE" as LineProblem, product: null, lineTotalVnd: 0, design: null };
-    const problem: LineProblem | null = found.stock === 0 ? "OUT_OF_STOCK" : quantity > found.stock ? "NOT_ENOUGH" : null;
+    const problem: LineProblem | null =
+      notOrderableReason(found.status) ??
+      (found.stock === 0 ? "OUT_OF_STOCK"
+      : quantity > found.stock ? "NOT_ENOUGH"
+      : null);
     return {
       slug,
       quantity,
@@ -147,8 +152,9 @@ export async function quoteCart(items: CartItems) {
         unitPriceVnd: found.priceVnd,
         stock: found.stock,
       },
-      // Món hết hàng không cộng vào tổng để khách thấy đúng số sẽ trả sau khi xoá nó
-      lineTotalVnd: problem === "OUT_OF_STOCK" ? 0 : found.priceVnd * quantity,
+      // Hết hàng, sắp ra mắt, tạm ngừng không cộng vào tổng để khách thấy đúng số sẽ trả sau khi xoá món đó.
+      // Thiếu hàng vẫn tính vì cả đơn thành đơn chờ chuẩn bị
+      lineTotalVnd: problem === null || problem === "NOT_ENOUGH" ? found.priceVnd * quantity : 0,
       design: null,
     };
   });

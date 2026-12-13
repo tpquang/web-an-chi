@@ -100,7 +100,7 @@ export const storeInput = storeSchema.extend({
 
 // Dùng khi chưa có cấu hình trong database, để đặt hàng vẫn tính được phí giao
 const fallback: Store = {
-  name: "An Chi Trầm Hương",
+  name: "Trầm Hương An Chi",
   phone: "",
   email: "",
   address: "",

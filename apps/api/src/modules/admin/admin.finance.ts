@@ -23,7 +23,7 @@ export const EXPENSE_CATEGORIES = ["Khấu hao", "Mặt bằng", "Lương", "Qu�
 
 // ---- Chi phí phát sinh
 
-const expenseInput = z.object({
+export const expenseInput = z.object({
   spentAt: z.iso.date("Chọn ngày phát sinh.").transform((value) => new Date(`${value}T12:00:00+07:00`)),
   category: z.string().trim().min(1, "Chọn hoặc nhập nhóm chi phí.").max(60),
   amountVnd: z.number().int().positive("Số tiền phải lớn hơn 0.").max(2_000_000_000),
@@ -64,7 +64,7 @@ adminFinanceRouter.delete("/expenses/:id", async (req, res) => {
 // Doanh thu tính đơn đã xác nhận trở đi, bỏ đơn chờ và đơn huỷ. Giá vốn lấy theo giá vốn lưu trên từng dòng đơn.
 // Lợi nhuận gộp = tiền hàng - giá vốn.
 // Lợi nhuận ròng = lợi nhuận gộp - phí sàn + (ship thu khách - ship thực trả) - chi phí phát sinh - chi phí khác của đợt nhập
-//   + tiền giữ lại của đơn huỷ, hoàn - ship thực trả và phí sàn của đơn huỷ, hoàn.
+//   + tiền giữ lại của đơn huỷ, hoàn - ship thực trả và phí sàn của đơn huỷ, hoàn - giá vốn hàng tặng (theo ngày tặng).
 // Chi phí khác của đợt nhập (khấu hao...) không chia vào giá vốn, tính vào tháng nhận hàng và báo tỉ lệ % trên doanh thu.
 // Tiền đã thu tính theo ngày nhận tiền nhập tay, không theo ngày đặt.
 // Đơn huỷ và đơn hoàn hàng không vào doanh thu, nhưng tiền shop giữ lại (cọc giữ khi huỷ, ship khách chịu khi hoàn)
@@ -89,6 +89,7 @@ type Bucket = {
   voidOrders: number;
   keptVnd: number;
   lostVnd: number;
+  giftVnd: number;
 };
 const empty = (): Bucket => ({
   orders: 0,
@@ -103,9 +104,10 @@ const empty = (): Bucket => ({
   voidOrders: 0,
   keptVnd: 0,
   lostVnd: 0,
+  giftVnd: 0,
 });
 const net = (b: Bucket) =>
-  b.revenueVnd - b.costVnd - b.platformFeeVnd + b.shippingVnd - b.shippingCostVnd - b.expensesVnd - b.batchOtherVnd + b.keptVnd - b.lostVnd;
+  b.revenueVnd - b.costVnd - b.platformFeeVnd + b.shippingVnd - b.shippingCostVnd - b.expensesVnd - b.batchOtherVnd + b.keptVnd - b.lostVnd - b.giftVnd;
 const pct = (part: number, whole: number) => (whole > 0 ? Math.round((part / whole) * 1000) / 10 : null);
 
 adminFinanceRouter.get("/reports/profit", async (req, res) => {
@@ -113,7 +115,7 @@ adminFinanceRouter.get("/reports/profit", async (req, res) => {
   const range = monthRange(from, to)!;
   // Lọc theo dòng sản phẩm hoặc kênh thì chi phí chung không chia được, nên không trừ
   const whole = !categoryId && !channel;
-  const [orders, expenses, batchExtras, paid, byChannel, voided] = await Promise.all([
+  const [orders, expenses, batchExtras, paid, byChannel, voided, gifts] = await Promise.all([
     prisma.order.findMany({
       where: { status: { in: COUNTED }, createdAt: range, ...(channel ? { channel } : {}) },
       select: {
@@ -158,6 +160,8 @@ adminFinanceRouter.get("/reports/profit", async (req, res) => {
           },
           select: { createdAt: true, paidVnd: true, refundVnd: true, shippingCostVnd: true, platformFeeVnd: true },
         }),
+    // Hàng tặng là chi phí chung, như chi phí phát sinh
+    whole ? prisma.gift.findMany({ where: { givenAt: range }, select: { givenAt: true, costVnd: true } }) : Promise.resolve([]),
   ]);
 
   const months = new Map<string, Bucket>();
@@ -207,6 +211,7 @@ adminFinanceRouter.get("/reports/profit", async (req, res) => {
     const label = `Đợt nhập: ${e.label}`;
     expenseByCategory.set(label, (expenseByCategory.get(label) ?? 0) + e.amountVnd);
   }
+  for (const g of gifts) months.get(monthKey(g.givenAt))!.giftVnd += g.costVnd;
   for (const o of paid) months.get(monthKey(o.paidAt!))!.collectedVnd += o.totalVnd;
   for (const o of voided) {
     const bucket = months.get(monthKey(o.createdAt))!;

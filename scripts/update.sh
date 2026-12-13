@@ -37,6 +37,24 @@ if [ "$(swapon --noheadings | wc -l)" -eq 0 ] && [ "$(awk '/MemTotal/ {print $2}
   swapon /swapfile
   grep -q '^/swapfile ' /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
+# Ghi KEY=VALUE vào file .env: có rồi thì thay, chưa có thì thêm cuối file
+set_env() {
+  local file="$1" key="$2" value="$3"
+  if grep -q "^${key}=" "$file"; then
+    sed -i "s#^${key}=.*#${key}=${value}#" "$file"
+  else
+    [ -n "$(tail -c1 "$file")" ] && echo >> "$file"
+    echo "${key}=${value}" >> "$file"
+  fi
+}
+# API báo web xoá cache ngay khi CMS lưu: mã bí mật sinh một lần, dùng chung cho .env của API và web
+# (deploy.sh viết lại apps/web/.env mỗi lần chạy nên lấy mã từ apps/api/.env)
+REVALIDATE_SECRET="$(sed -n 's/^REVALIDATE_SECRET=//p' apps/api/.env)"
+[ -n "$REVALIDATE_SECRET" ] || REVALIDATE_SECRET="$(openssl rand -hex 32)"
+set_env apps/api/.env REVALIDATE_SECRET "$REVALIDATE_SECRET"
+set_env apps/api/.env WEB_URL "http://127.0.0.1:${WEB_PORT}"
+set_env apps/web/.env REVALIDATE_SECRET "$REVALIDATE_SECRET"
+
 # Giới hạn bộ nhớ Node để build không chiếm hết RAM
 export NODE_OPTIONS="--max-old-space-size=1536"
 

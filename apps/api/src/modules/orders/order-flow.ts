@@ -257,3 +257,13 @@ export async function expireUnpaidOrders(now = new Date()) {
   }
   return cancelled;
 }
+
+// Xoá hẳn đơn (CMS, cần quyền Xoá ở mục Đơn hàng). Đơn đang giữ kho thì trả kho trước; sổ kho giữ dòng bán
+// và dòng trả "Xoá đơn <mã>" nên tồn kho vẫn khớp. Dòng đơn, lịch sử đơn xoá theo; đơn biến mất khỏi báo cáo
+export async function deleteOrder(tx: Tx, id: string) {
+  await lock(tx, id);
+  const order = await tx.order.findUniqueOrThrow({ where: { id } });
+  if (holdsStock(order.status)) await returnOrderStock(tx, order.id, `Xoá đơn ${order.code}`);
+  await tx.order.delete({ where: { id } });
+  return order;
+}

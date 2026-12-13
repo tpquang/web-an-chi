@@ -20,17 +20,20 @@ import { analyzeSeo } from "../lib/seo-check";
 import type { ContentPage, ContentPageRow } from "../lib/types";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
+import { useAuth } from "../lib/auth";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 // Trang tự soạn: bảo hành, chính sách đại lý, cộng tác viên... Web hiện ở /<slug>, khung nội dung theo
 // anchi-seo page-blueprints.md mục "Trang nội dung tự soạn"
 const SITE_URL = (import.meta.env.VITE_SITE_URL as string | undefined) ?? "";
 
 export function ContentPagesPage() {
+  const canDelete = useAuth().can("posts", "delete");
   const { state, slow, reload } = useLoad(() => api.get<ContentPageRow[]>("/pages"), []);
 
   return (
     <>
-      <PageHeader title="Trang nội dung" actions={<ButtonLink to="/pages/new"><PlusIcon size={18} /> Tạo trang</ButtonLink>} />
+      <PageHeader title="Trang nội dung" actions={<><ExcelButtons path="pages" title="trang nội dung" module="posts" onImported={reload} /><ButtonLink to="/pages/new"><PlusIcon size={18} /> Tạo trang</ButtonLink></>} />
       <p className="mb-4 max-w-[70ch] text-sm text-ink-2">
         Trang như bảo hành, chính sách đại lý, cộng tác viên. Bật “Hiện ở cuối trang” để có link trong footer website.
       </p>
@@ -54,7 +57,7 @@ export function ContentPagesPage() {
                 <RowActions
                   name={page.title}
                   editTo={`/pages/${page.id}`}
-                  onDelete={async () => {
+                  onDelete={!canDelete ? undefined : async () => {
                     const desc = `Xoá "${page.title}"? Link /${page.slug} sẽ trả 404. Muốn tạm gỡ thì chuyển trạng thái sang "Đã ẩn".`;
                     if (await confirmDelete({ what: "trang", name: page.title, desc, path: `/pages/${page.id}` })) reload();
                   }}
@@ -99,6 +102,7 @@ const formatOptions = [
 ];
 
 export function ContentPageFormPage() {
+  const canDelete = useAuth().can("posts", "delete");
   const { id } = useParams();
   const navigate = useNavigate();
   const isNew = !id;
@@ -128,7 +132,7 @@ export function ContentPageFormPage() {
         navigate(`/pages/${created.id}`, { replace: true });
       } else {
         await api.put(`/pages/${id}`, values);
-        showToast("Đã lưu trang.", { desc: values.status === "PUBLISHED" ? "Website cập nhật trong khoảng một phút." : undefined });
+        showToast("Đã lưu trang.", { desc: "Website cập nhật sau vài giây." });
       }
     }, "Chưa lưu được trang");
   }
@@ -238,7 +242,7 @@ export function ContentPageFormPage() {
           </Panel>
           <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
             <Button type="submit" loading={submitting}>Lưu trang</Button>
-            {!isNew && <Button variant="text" onClick={handleDelete} disabled={submitting} className="text-err">Xoá trang</Button>}
+            {!isNew && canDelete && <Button variant="text" onClick={handleDelete} disabled={submitting} className="text-err">Xoá trang</Button>}
           </div>
         </div>
       </div>

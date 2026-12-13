@@ -6,6 +6,7 @@ import { aboutHref, accountHref, orderLookupHref, policyHref, privacyHref } from
 import { staticPageMeta } from "@/lib/page-seo";
 import { PRIVACY_EFFECTIVE_LABEL } from "@/lib/privacy";
 import { formatVnd, site } from "@/lib/site";
+import { CUSTOM_LEAD_TIME, customDepositPercent, warrantyHref } from "@/lib/terms";
 
 // Chính sách mua hàng: điều khoản khách đồng ý khi đăng nhập, tạo tài khoản hoặc lần đầu thêm vào giỏ (lib/consent.ts).
 // Tiêu đề, mô tả sửa ở CMS > Cài đặt SEO. Phí giao, thời gian giao, đổi trả, cọc lấy từ CMS > Thông tin cửa hàng
@@ -22,6 +23,7 @@ export default async function PolicyPage() {
   const shopName = store.name || site.name;
   const { flatFeeVnd, freeFromVnd, eta } = store.shipping;
   const holdHours = store.paymentHoldHours ?? 24;
+  const customDeposit = customDepositPercent(store);
   // Cọc chỉ áp dụng khi shop có tài khoản nhận chuyển khoản
   const deposit = store.deposit?.enabled && store.bank ? store.deposit : null;
   const depositWhen = deposit
@@ -44,7 +46,7 @@ export default async function PolicyPage() {
     <PageFrame>
       <PageHeader
         title="Chính sách mua hàng"
-        desc={`Hiệu lực từ ngày ${PRIVACY_EFFECTIVE_LABEL}. Những điều bạn và ${shopName} cùng thống nhất khi mua hàng trên website: đặt hàng, thanh toán, giao hàng, đổi trả và cách shop dùng thông tin của bạn.`}
+        desc={`Hiệu lực từ ngày ${PRIVACY_EFFECTIVE_LABEL}. Những điều bạn và ${shopName} cùng thống nhất khi mua hàng trên website: đặt hàng, thanh toán, giao hàng, đổi trả, bảo hành và cách shop dùng thông tin của bạn.`}
         crumbs={[
           { name: "Trang chủ", href: "/" },
           { name: "Chính sách mua hàng", href: policyHref },
@@ -151,13 +153,55 @@ export default async function PolicyPage() {
                 : ""}
               Phí giao hiện rõ ở bước đặt hàng trước khi bạn đặt.
             </li>
-            <li>Khi nhận, bạn kiểm tra hộp còn nguyên và đúng sản phẩm. Hộp móp, rách hoặc thiếu hàng thì chụp ảnh và báo shop ngay trong ngày nhận.</li>
+            <li>
+              <strong className="font-semibold">Hàng có sẵn</strong> (nụ trầm, nhang có tăm 38cm, dụng cụ xông trầm): đóng gói kín đáo, chống ẩm và chống gãy
+              vỡ, bàn giao đơn vị vận chuyển nhanh chóng sau khi shop xác nhận đơn.
+            </li>
+            <li>
+              <strong className="font-semibold">Hàng đặt theo yêu cầu</strong> (vòng trầm tốc tự thiết kế, mix charm): shop nhận đặt và hoàn thiện trong{" "}
+              {CUSTOM_LEAD_TIME} tuỳ mẫu và độ chi tiết phối hạt, charm.
+              {customDeposit
+                ? ` Với đơn thiết kế riêng, shop nhận cọc trước ${customDeposit}% giá trị đơn hàng để tuyển hạt và chế tác chỉn chu; phần còn lại thanh toán khi nhận hàng.`
+                : ""}
+            </li>
+            <li>
+              <strong className="font-semibold">Sản phẩm sắp ra mắt</strong> (ghi “Sắp ra mắt” ở trang sản phẩm, như nhang không tăm): chưa mở bán, shop chưa
+              nhận đặt. Shop sẽ thông báo ngay khi mẻ hàng hoàn thiện.
+            </li>
+            <li>
+              Khi nhận, bạn kiểm tra hộp còn nguyên và đúng sản phẩm. Bạn quay video lúc mở gói hàng; hộp móp, rách, thiếu hàng hay sản phẩm hư hỏng thì báo shop
+              ngay để shop xử lý nhanh.
+            </li>
           </Bullets>
         </Section>
 
         <Section title="Đổi trả" id="doi-tra">
-          {store.returnPolicy ? <p>{store.returnPolicy}</p> : <p>Sản phẩm lỗi, giao sai hoặc thiếu, shop đổi hoặc hoàn tiền cho bạn.</p>}
-          <p className="mt-3">Để đổi trả, bạn gọi hoặc nhắn shop kèm mã đơn hàng và ảnh sản phẩm.</p>
+          {/* Thời hạn đổi trả lấy từ CMS > Thông tin cửa hàng, cùng câu Product schema đọc số ngày */}
+          {store.returnPolicy && <p>{store.returnPolicy}</p>}
+          <p className="mt-3 font-semibold">Shop đổi hoặc trả miễn phí khi:</p>
+          <Bullets>
+            <li>Sản phẩm giao sai mẫu, sai kích thước (như chiều dài nhang 38cm, size nụ 38mm × 14mm hoặc số hạt, charm vòng đã chốt).</li>
+            <li>Sản phẩm gãy vỡ, móp méo do vận chuyển, hoặc có dấu hiệu ẩm mốc ngay khi mở hộp.</li>
+          </Bullets>
+          <p className="mt-3">Bạn vui lòng quay video lúc mở gói hàng để shop xử lý nhanh chóng.</p>
+          <p className="mt-3 font-semibold">Không áp dụng đổi trả:</p>
+          <Bullets>
+            <li>Nụ trầm, nhang trầm đã qua sử dụng, đã đốt (trừ lỗi chất lượng do nhà sản xuất).</li>
+            <li>Vòng trầm tốc hoặc dụng cụ bị biến dạng, phai màu, xước bề mặt do tiếp xúc nước, hoá chất, nhiệt độ cao hoặc bảo quản sai hướng dẫn.</li>
+            <li>Vòng tay thiết kế riêng, mix charm theo số đo và phối mẫu cá nhân đã xác nhận (trừ khi có lỗi từ phía shop).</li>
+          </Bullets>
+          <p className="mt-3">Để đổi trả, bạn gọi hoặc nhắn shop kèm mã đơn hàng và video, ảnh sản phẩm.</p>
+        </Section>
+
+        <Section title="Bảo hành" id="bao-hanh">
+          <p>
+            Dụng cụ xông trầm được đổi mới khi nứt vỡ do đóng gói, vận chuyển. Vòng trầm tốc được hỗ trợ thay dây, xâu lại và tư vấn làm sạch, sấy mát, vò hạt
+            khi vòng bị dính ẩm. Phạm vi, chi phí và cách gửi yêu cầu ở{" "}
+            <Link href={warrantyHref} className={link}>
+              Chính sách bảo hành
+            </Link>
+            .
+          </p>
         </Section>
 
         <Section title="Huỷ đơn" id="huy-don">

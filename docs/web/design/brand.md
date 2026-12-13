@@ -1,10 +1,10 @@
-# Thương hiệu An Chi Trầm Hương
+# Thương hiệu Trầm Hương An Chi
 
 Quy tắc dùng ở skill `anchi-brand`. Đây là hiện trạng tài sản thương hiệu.
 
 | Tài sản | Trạng thái |
 |---|---|
-| Tên | An Chi Trầm Hương |
+| Tên | Trầm Hương An Chi |
 | Logo | Vector ở [design/logo](../../../design/logo/), vẽ lại từ [logo-sample.jpeg](../../../apps/web/public/brand/logo-sample.jpeg) |
 | Màu | Đã chốt: gỗ sẫm `#5A3B26`, xem [palette.html](palette.html) |
 | Font | Cormorant SC cho tiêu đề, thương hiệu, giá và chữ trong logo; Be Vietnam Pro cho nội dung |

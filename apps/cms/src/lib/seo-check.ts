@@ -1,7 +1,7 @@
 import { plain, slugify } from "./format";
 
 // Chấm SEO bài viết kiểu Yoast, theo quy tắc trong .claude/skills/anchi-seo:
-// title cả hậu tố ~65 ký tự (hậu tố " | An Chi Trầm Hương" nên phần riêng ≤ 45), description 120–158,
+// title cả hậu tố ~65 ký tự (hậu tố " | Trầm Hương An Chi" nên phần riêng ≤ 45), description 120–158,
 // đúng một H1 (tiêu đề bài), từ khoá có trong H1, title, description, slug, đoạn đầu, ảnh có alt.
 export const LIMITS = { metaTitle: 45, descMin: 120, descMax: 158, minWords: 600, densityMin: 0.5, densityMax: 2.5 } as const;
 

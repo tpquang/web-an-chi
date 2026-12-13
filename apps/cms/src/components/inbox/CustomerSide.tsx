@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { api, errorMessage } from "../../lib/api";
+import { useAuth } from "../../lib/auth";
+import { confirmDelete } from "../RowActions";
+import { Button } from "../ui/Button";
 import { formatDate, formatVnd } from "../../lib/format";
 import { conversationStatus, type ConversationDetail, type ConversationRow, type ConversationStatus } from "../../lib/inbox";
 import { orderStatus } from "../../lib/labels";
@@ -13,10 +16,12 @@ type Props = {
   conversation: ConversationDetail;
   staff: { id: string; name: string }[];
   onUpdated: (row: ConversationRow) => void;
+  onDeleted: () => void;
 };
 
 // Thông tin khách, phân công, trạng thái, thẻ và ghi chú nội bộ. Lưu ngay khi đổi
-export function CustomerSide({ conversation, staff, onUpdated }: Props) {
+export function CustomerSide({ conversation, staff, onUpdated, onDeleted }: Props) {
+  const canDelete = useAuth().can("inbox", "delete");
   const [tags, setTags] = useState(conversation.tags.join(", "));
   const [note, setNote] = useState(conversation.note ?? "");
   useEffect(() => {
@@ -61,6 +66,19 @@ export function CustomerSide({ conversation, staff, onUpdated }: Props) {
         <Field label="Ghi chú nội bộ" hint="Khách không thấy.">
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} onBlur={() => note !== (conversation.note ?? "") && patch({ note })} rows={3} />
         </Field>
+        {canDelete && (
+          <Button
+            variant="text"
+            size="sm"
+            className="self-start text-err"
+            onClick={async () => {
+              const desc = `Xoá cuộc trò chuyện với "${conversation.name ?? "khách"}" cùng mọi tin nhắn. Khách nhắn lại thì thành cuộc mới.`;
+              if (await confirmDelete({ what: "hội thoại", name: conversation.name ?? "khách", desc, path: `/inbox/conversations/${conversation.id}` })) onDeleted();
+            }}
+          >
+            Xoá hội thoại
+          </Button>
+        )}
       </section>
 
       <section aria-labelledby="khach" className="flex flex-col gap-2 border-t border-line pt-4 text-sm">

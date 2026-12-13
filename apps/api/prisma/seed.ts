@@ -13,10 +13,18 @@ import {
   PrismaClient,
   PageFormat,
   Product3DModel,
+  ProductStatus,
   ProductType,
   PublishStatus,
   type Prisma,
 } from "../src/generated/prisma/client.js";
+
+// Trạng thái sản phẩm trong file seed cũ (trước khi có ProductStatus 12/2026)
+function legacyProductStatus(status: SampleData["products"][number]["status"] = "ACTIVE") {
+  if (status === "PUBLISHED") return ProductStatus.ACTIVE;
+  if (status === "ARCHIVED") return ProductStatus.DRAFT;
+  return ProductStatus[status];
+}
 
 // Nạp dữ liệu seed chuẩn trong sample-data.json + sample-media/ vào database: sản phẩm, bài viết, đợt nhập chép từ
 // production bằng scripts/pull-seed.sh (prisma/export-seed.ts), kèm danh mục, nguyên liệu, nhà cung cấp, chủ đề, ảnh
@@ -45,7 +53,8 @@ type SampleData = {
     slug: string;
     category: string;
     type: keyof typeof ProductType;
-    status?: keyof typeof PublishStatus;
+    // Trạng thái bán. File chép trước 12/2026 còn PUBLISHED, ARCHIVED: đọc như ACTIVE, DRAFT (legacyProductStatus)
+    status?: keyof typeof ProductStatus | "PUBLISHED" | "ARCHIVED";
     model3d?: keyof typeof Product3DModel;
     summary?: string;
     description?: string;
@@ -130,6 +139,7 @@ const prisma = new PrismaClient({
 async function resetAll() {
   await prisma.$transaction([
     prisma.stockMovement.deleteMany(),
+    prisma.gift.deleteMany(),
     prisma.packRun.deleteMany(),
     prisma.purchaseBatch.deleteMany(),
     prisma.supplier.deleteMany(),
@@ -213,7 +223,7 @@ async function main() {
   }
 
   const productIds = new Map<string, string>();
-  for (const { category, components = [], images = [], type, status = "PUBLISHED", model3d, previousSlug, ...product } of sample.products) {
+  for (const { category, components = [], images = [], type, status, model3d, previousSlug, ...product } of sample.products) {
     if (previousSlug && previousSlug !== product.slug) {
       const [old, taken] = await Promise.all([
         prisma.product.findUnique({ where: { slug: previousSlug }, select: { id: true } }),
@@ -228,7 +238,7 @@ async function main() {
     const gallery = images.map((image, position) => ({ url: image.url, alt: image.alt ?? null, position }));
     const categoryId = categoryIds.get(category);
     if (!categoryId) throw new Error(`Sản phẩm ${product.slug} thuộc danh mục chưa khai báo: ${category}`);
-    const data = { ...seo(product), type: ProductType[type], status: PublishStatus[status], model3d: model3d ? Product3DModel[model3d] : null, categoryId };
+    const data = { ...seo(product), type: ProductType[type], status: legacyProductStatus(status), model3d: model3d ? Product3DModel[model3d] : null, categoryId };
     // Tồn kho chỉ tăng qua đóng gói, seed lại không đụng tới tồn kho đang có
     const { id } = await prisma.product.upsert({
       where: { slug: product.slug },

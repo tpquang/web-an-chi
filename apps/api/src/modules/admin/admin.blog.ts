@@ -11,7 +11,7 @@ export const adminBlogRouter = Router();
 
 // ---- Chủ đề bài viết
 
-const postCategoryInput = z.object({
+export const postCategoryInput = z.object({
   name: z.string().trim().min(2).max(120),
   slug: slugField,
   description: optionalText,
@@ -57,7 +57,7 @@ adminBlogRouter.delete("/post-categories/:id", async (req, res) => {
 
 // ---- Bài viết
 
-const postInput = z.object({
+export const postInput = z.object({
   title: z.string().trim().min(5).max(160),
   slug: slugField,
   excerpt: optionalText,
@@ -79,7 +79,7 @@ const postInput = z.object({
   productIds: z.array(z.string()).max(3, "Tối đa 3 sản phẩm liên quan.").default([]),
 });
 
-function postData(input: z.infer<typeof postInput>) {
+export function postData(input: z.infer<typeof postInput>) {
   const { productIds, publishedAt, ...rest } = input;
   return {
     ...rest,

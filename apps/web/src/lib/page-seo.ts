@@ -9,7 +9,7 @@ const noOg = { ogTitle: null, ogDescription: null, ogImageUrl: null };
 
 export const PAGE_SEO_DEFAULTS = {
   home: {
-    title: "Trầm hương tự nhiên Phúc Trạch, Hương Khê | An Chi Trầm Hương",
+    title: "Trầm hương tự nhiên Phúc Trạch, Hương Khê | Trầm Hương An Chi",
     description:
       "Nhang trầm, nụ trầm và vòng tay trầm hương tự nhiên từ vùng Phúc Trạch, Hương Khê, Hà Tĩnh. Ghi rõ thành phần, kích thước, cách dùng. Giao hàng toàn quốc.",
     absoluteTitle: true,
@@ -35,15 +35,15 @@ export const PAGE_SEO_DEFAULTS = {
   bracelet: {
     title: "Tự thiết kế vòng tay trầm hương",
     description:
-      "Chọn từng hạt trầm tốc, trầm sánh, trầm chìm nước, charm bạc, vàng và hạt đá, xếp vòng 3D theo cỡ cổ tay, xem giá ngay và đặt hàng tại An Chi Trầm Hương.",
+      "Chọn từng hạt trầm tốc, trầm sánh, trầm chìm nước, charm bạc, vàng và hạt đá, xếp vòng 3D theo cỡ cổ tay, xem giá ngay và đặt hàng tại Trầm Hương An Chi.",
     absoluteTitle: false,
     noindex: false,
     ...noOg,
   },
   about: {
-    title: "Giới thiệu An Chi Trầm Hương",
+    title: "Về chúng tôi | Trầm Hương An Chi",
     description:
-      "An Chi Trầm Hương bán nụ trầm, nhang trầm và vòng tay trầm hương. Mỗi món ghi rõ quy cách, cách dùng; không hứa công dụng chữa bệnh hay tâm linh.",
+      "Trầm Hương An Chi làm nụ trầm, nhang trầm từ bột trầm Phúc Trạch (Hương Khê, Hà Tĩnh) và keo bời lời, cùng vòng trầm tốc gỗ mộc. Giá vừa tầm, dùng mỗi ngày.",
     absoluteTitle: true,
     noindex: false,
     ...noOg,
@@ -51,7 +51,7 @@ export const PAGE_SEO_DEFAULTS = {
   policy: {
     title: "Chính sách mua hàng",
     description:
-      "Điều khoản mua hàng tại An Chi Trầm Hương: tài khoản, đặt hàng và xác nhận, giá, thanh toán, giao hàng, đổi trả, huỷ đơn, thông tin shop thu thập và cách khiếu nại.",
+      "Điều khoản mua hàng tại Trầm Hương An Chi: tài khoản, đặt hàng và xác nhận, giá, thanh toán, giao hàng, đổi trả, huỷ đơn, thông tin shop thu thập và cách khiếu nại.",
     absoluteTitle: false,
     noindex: false,
     ...noOg,
@@ -59,7 +59,7 @@ export const PAGE_SEO_DEFAULTS = {
   privacy: {
     title: "Chính sách bảo mật dữ liệu cá nhân",
     description:
-      "An Chi Trầm Hương thu thông tin nào khi bạn tạo tài khoản, đặt hàng, nhắn tin; dùng để làm gì, chia sẻ với ai, lưu bao lâu và cách bạn xem, sửa, xoá dữ liệu.",
+      "Trầm Hương An Chi thu thông tin nào khi bạn tạo tài khoản, đặt hàng, nhắn tin; dùng để làm gì, chia sẻ với ai, lưu bao lâu và cách bạn xem, sửa, xoá dữ liệu.",
     absoluteTitle: false,
     noindex: false,
     ...noOg,

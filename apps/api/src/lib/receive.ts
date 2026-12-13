@@ -40,3 +40,28 @@ export async function receiveBatch(tx: Prisma.TransactionClient, id: string) {
   await syncCustomPrices(tx);
   return tx.purchaseBatch.update({ where: { id: batch.id }, data: { status: BatchStatus.RECEIVED, receivedAt: new Date() }, include: batchInclude });
 }
+
+// Xoá đợt nhập. Đợt nháp xoá thẳng. Đợt đã nhập kho thì trừ lại đúng số đã cộng của từng nguyên liệu (ghi ADJUST),
+// tính ngược giá vốn bình quân; kho không còn đủ (đã bán, đã đóng gói) thì báo lỗi, không xoá.
+// Dòng sổ kho cũ của đợt vẫn giữ, chỉ mất liên kết tới đợt
+export async function deleteBatch(tx: Prisma.TransactionClient, id: string) {
+  const batch = await tx.purchaseBatch.findUniqueOrThrow({ where: { id }, include: batchInclude });
+  if (batch.status === BatchStatus.RECEIVED) {
+    const extrasVnd = batch.extras.filter((e) => e.allocate).reduce((sum, e) => sum + e.amountVnd, 0);
+    for (const cost of batchMaterialCosts(batch.lines, extrasVnd, batch.writeOffs)) {
+      if (cost.received <= 0) continue;
+      const material = await tx.material.findUniqueOrThrow({ where: { id: cost.materialId } });
+      const left = material.stock - cost.received;
+      if (left < 0) {
+        throw new HttpError(409, `"${material.name}" chỉ còn ${material.stock} ${material.unit} trong kho, ít hơn ${cost.received} đã nhập ở đợt này nên không trừ lại được. Kiểm kho rồi thử lại.`, "NOT_ENOUGH_STOCK");
+      }
+      const avgCostVnd = left === 0 ? material.avgCostVnd : Math.max(0, (material.stock * material.avgCostVnd - cost.received * cost.unitCostVnd) / left);
+      await tx.material.update({ where: { id: material.id }, data: { stock: left, avgCostVnd } });
+      await tx.stockMovement.create({
+        data: { type: MovementType.ADJUST, materialId: material.id, quantity: -cost.received, unitCostVnd: cost.unitCostVnd, note: `Xoá đợt nhập ${batch.name}` },
+      });
+    }
+  }
+  await tx.purchaseBatch.delete({ where: { id } });
+  if (batch.status === BatchStatus.RECEIVED) await syncCustomPrices(tx);
+}

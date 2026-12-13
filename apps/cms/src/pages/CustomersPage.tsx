@@ -15,18 +15,21 @@ import { useLoad } from "../lib/use-load";
 import { useQueryState } from "../lib/use-query-state";
 import { useSubmit } from "../lib/use-submit";
 import { SearchBox } from "./ProductsPage";
+import { useAuth } from "../lib/auth";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 // Xoá hồ sơ: đơn cũ vẫn giữ tên, số điện thoại, địa chỉ lúc đặt để đối soát
 const deleteDesc = (name: string) =>
   `Xoá hồ sơ và tài khoản đăng nhập của "${name}". Đơn hàng cũ vẫn giữ thông tin giao hàng lúc đặt. Dùng khi khách yêu cầu xoá dữ liệu cá nhân.`;
 
 export function CustomersPage() {
+  const canDelete = useAuth().can("orders", "delete");
   const query = useQueryState(["q"] as const);
   const { state, slow, reload } = useLoad(() => api.list<CustomerRow>(`/customers?${query.toQuery({ limit: 20 })}`), [query.toQuery()]);
 
   return (
     <>
-      <PageHeader title="Khách hàng" desc="Khách được tạo tự động khi đặt hàng, nhận diện theo số điện thoại." />
+      <PageHeader title="Khách hàng" desc="Khách được tạo tự động khi đặt hàng, nhận diện theo số điện thoại." actions={<ExcelButtons path="customers" title="khách hàng" module="orders" onImported={reload} />} />
       <div className="mb-4">
         <SearchBox label="Tìm theo tên hoặc số điện thoại" value={query.values.q} onSearch={(q) => query.set({ q })} />
       </div>
@@ -50,7 +53,7 @@ export function CustomersPage() {
                   <RowActions
                     name={customer.name}
                     editTo={`/customers/${customer.id}`}
-                    onDelete={async () => {
+                    onDelete={!canDelete ? undefined : async () => {
                       if (await confirmDelete({ what: "khách hàng", name: customer.name, desc: deleteDesc(customer.name), path: `/customers/${customer.id}` })) reload();
                     }}
                   />
@@ -68,6 +71,7 @@ export function CustomersPage() {
 type Editing = { name: string; phone: string; email: string; address: string };
 
 export function CustomerDetailPage() {
+  const canDelete = useAuth().can("orders", "delete");
   const { id } = useParams();
   const navigate = useNavigate();
   const { state, slow, reload } = useLoad(() => api.get<Customer>(`/customers/${id}`), [id]);
@@ -117,9 +121,11 @@ export function CustomerDetailPage() {
             <Button variant="outline" onClick={() => setResetting("")}>
               {customer.hasPassword ? "Đặt lại mật khẩu" : "Tạo mật khẩu"}
             </Button>
-            <Button variant="text" className="text-err" onClick={remove}>
-              Xoá khách hàng
-            </Button>
+            {canDelete && (
+              <Button variant="text" className="text-err" onClick={remove}>
+                Xoá khách hàng
+              </Button>
+            )}
           </>
         }
       />

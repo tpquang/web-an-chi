@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { ConversationList } from "../components/inbox/ConversationList";
 import { CustomerSide } from "../components/inbox/CustomerSide";
 import { QuickRepliesModal } from "../components/inbox/QuickRepliesModal";
@@ -10,6 +10,7 @@ import { api, errorMessage } from "../lib/api";
 import type { ChatMessage, ConversationDetail, ConversationRow } from "../lib/inbox";
 import { subscribeInbox } from "../lib/inbox-stream";
 import { useQueryState } from "../lib/use-query-state";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 type Detail = { conversation: ConversationDetail; messages: ChatMessage[] };
 type Reply = { title: string; body: string };
@@ -24,6 +25,7 @@ export function InboxPage() {
   const [staff, setStaff] = useState<{ id: string; name: string }[]>([]);
   const [replies, setReplies] = useState<Reply[]>([]);
   const [managing, setManaging] = useState(false);
+  const navigate = useNavigate();
 
   const loadList = useCallback(async () => {
     try {
@@ -75,7 +77,13 @@ export function InboxPage() {
   return (
     <div className="-m-4 grid h-[calc(100dvh-120px)] md:-m-8 md:h-dvh md:grid-cols-[300px_1fr] xl:grid-cols-[300px_1fr_300px] [&>*]:min-h-0 [&>*]:min-w-0">
       <div className={`border-r border-line bg-surface ${id ? "hidden md:flex" : "flex"} flex-col`}>
-        <div className="border-b border-line px-4 pt-4 pb-2"><h1 className="font-serif text-2xl font-medium">Hộp thư</h1></div>
+        <div className="border-b border-line px-4 pt-4 pb-2">
+          <h1 className="font-serif text-2xl font-medium">Hộp thư</h1>
+          <div className="mt-2 flex flex-wrap gap-1">
+            <ExcelButtons path="inbox" title="hội thoại" module="inbox" importable={false} size="sm" labels={{ export: "Xuất hội thoại", import: "" }} />
+            <ExcelButtons path="inbox/quick-replies" title="câu trả lời mẫu" module="inbox" size="sm" labels={{ export: "Xuất câu mẫu", import: "Nhập câu mẫu" }} onImported={() => api.get<Reply[]>("/inbox/quick-replies").then(setReplies)} />
+          </div>
+        </div>
         {error && <div className="p-3"><ErrorState title="Chưa tải được hội thoại" desc={error} onRetry={loadList} /></div>}
         <ConversationList rows={rows} selectedId={id} view={view} q={query.values.q} onView={(v) => query.set({ view: v === "all" ? null : v })} onSearch={(q) => query.set({ q })} query={new URLSearchParams(Object.entries(query.values).filter(([, v]) => v)).toString()} />
       </div>
@@ -92,7 +100,16 @@ export function InboxPage() {
             onSent={(m) => setDetail((d) => (d && !d.messages.some((x) => x.id === m.id) ? { ...d, messages: [...d.messages, m] } : d))}
           />
           <div className="flex max-h-[40%] min-h-0 flex-col border-t border-line bg-surface xl:max-h-none xl:border-t-0 xl:border-l">
-            <CustomerSide conversation={detail.conversation} staff={staff} onUpdated={mergeRow} />
+            <CustomerSide
+              conversation={detail.conversation}
+              staff={staff}
+              onUpdated={mergeRow}
+              onDeleted={() => {
+                setDetail(null);
+                navigate({ pathname: "/inbox", search: window.location.search });
+                loadList();
+              }}
+            />
           </div>
         </div>
       )}

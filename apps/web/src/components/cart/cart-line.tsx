@@ -12,6 +12,8 @@ import { QuantityInput } from "../ui/quantity-input";
 
 function problemText(line: QuoteLine) {
   if (line.problem === "UNAVAILABLE") return "Món này shop không còn bán nữa. Bạn xoá khỏi giỏ để đặt hàng nhé.";
+  if (line.problem === "COMING_SOON") return "Món này sắp ra mắt, shop chưa nhận đặt. Bạn xoá khỏi giỏ để đặt các món còn lại nhé.";
+  if (line.problem === "PAUSED") return "Món này shop đang tạm ngừng nhận đặt. Bạn xoá khỏi giỏ để đặt các món còn lại nhé.";
   if (line.problem === "OUT_OF_STOCK") return "Sản phẩm đã hết hàng. Bạn xoá khỏi giỏ để đặt hàng.";
   if (line.problem === "NOT_ENOUGH") return `Shop chỉ còn ${line.product?.stock} sản phẩm. Bạn giảm số lượng để đặt hàng.`;
   return null;

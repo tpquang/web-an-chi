@@ -14,11 +14,12 @@ import { ErrorState, Skeleton } from "../components/ui/States";
 import { showToast } from "../components/ui/Toast";
 import { api, errorMessage } from "../lib/api";
 import { slugify } from "../lib/format";
-import { options, product3dModels, productType, publishStatus, type ProductType, type PublishStatus } from "../lib/labels";
+import { options, product3dModels, productStatus, productType, type ProductStatus, type ProductType } from "../lib/labels";
 import type { Category, Product } from "../lib/types";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
 import { ModelUploadModal } from "../components/ModelUploadModal";
+import { useAuth } from "../lib/auth";
 
 type Values = Omit<Product, "id" | "specs" | "images" | "priceVnd" | "modelFile"> & {
   priceVnd: number | null;
@@ -37,6 +38,7 @@ function toValues({ modelFile: _file, ...product }: Product): Values {
 }
 
 export function ProductFormPage() {
+  const canDelete = useAuth().can("products", "delete");
   const { id } = useParams();
   const navigate = useNavigate();
   const isNew = !id;
@@ -75,7 +77,7 @@ export function ProductFormPage() {
         navigate(`/products/${created.id}`, { replace: true });
       } else {
         await api.put(`/products/${id}`, body);
-        showToast("Đã lưu sản phẩm.", { desc: "Website cập nhật trong khoảng một phút." });
+        showToast("Đã lưu sản phẩm.", { desc: "Website cập nhật sau vài giây." });
       }
     }, "Chưa lưu được sản phẩm");
   }
@@ -83,7 +85,7 @@ export function ProductFormPage() {
   async function handleDelete() {
     const ok = await confirmDialog({
       title: "Xoá sản phẩm",
-      desc: `"${values.name}" sẽ bị xoá khỏi website. Đơn cũ vẫn giữ tên và giá lúc đặt. Nếu chỉ tạm ngừng bán, bạn nên chuyển trạng thái sang "Đã ẩn".`,
+      desc: `"${values.name}" sẽ bị xoá khỏi website. Đơn cũ vẫn giữ tên và giá lúc đặt. Còn hàng trong kho thì phải kiểm kho về 0 trước. Nếu chỉ tạm ngừng bán, bạn nên chuyển trạng thái sang "Tạm ngừng" hoặc "Nháp".`,
       confirmLabel: "Xoá sản phẩm",
       danger: true,
     });
@@ -171,7 +173,7 @@ export function ProductFormPage() {
           {!isNew && id && <RecipePanel productId={id} priceVnd={values.priceVnd ?? 0} />}
           <Panel title="SEO">
             <div className="flex flex-col gap-4">
-              <Field label="Tiêu đề trên Google" optional hint={'Để trống thì dùng tên sản phẩm. Website tự thêm " | An Chi Trầm Hương".'} counter={{ value: (values.metaTitle ?? "").length, max: 45 }}><Input {...text("metaTitle")} placeholder={values.name} /></Field>
+              <Field label="Tiêu đề trên Google" optional hint={'Để trống thì dùng tên sản phẩm. Website tự thêm " | Trầm Hương An Chi".'} counter={{ value: (values.metaTitle ?? "").length, max: 45 }}><Input {...text("metaTitle")} placeholder={values.name} /></Field>
               <Field label="Mô tả trên Google" optional hint="120–158 ký tự." counter={{ value: (values.metaDescription ?? "").length, max: 158 }}><Textarea {...text("metaDescription")} rows={3} /></Field>
               <IndexSwitch noindex={values.noindex} onChange={(v) => set("noindex", v)} disabled={submitting} />
               {!values.noindex && (values.images.length === 0 || !values.description) && <p className="text-sm text-warn">Sản phẩm chưa có ảnh hoặc mô tả nên web tạm ẩn khỏi Google cho tới khi đủ.</p>}
@@ -196,7 +198,7 @@ export function ProductFormPage() {
           <Panel title="Bán hàng">
             <div className="flex flex-col gap-4">
               <div data-field="type"><Field label="Loại sản phẩm" hint={values.type === "SUPPLY" ? "Dùng nội bộ như hộp ship, không hiện trên web." : values.type === "CUSTOM" ? "Giá tự tính theo bảng giá hạt khi đóng gói xong." : "Để giá 0 nếu chưa định giá, sản phẩm sẽ chưa hiện trên web."}><Select value={values.type} onChange={(v) => set("type", v as ProductType)} options={options(productType)} disabled={submitting} /></Field></div>
-              <div data-field="status"><Field label="Trạng thái"><Select value={values.status} onChange={(v) => set("status", v as PublishStatus)} options={options(publishStatus)} disabled={submitting} /></Field></div>
+              <div data-field="status"><Field label="Trạng thái"><Select value={values.status} onChange={(v) => set("status", v as ProductStatus)} options={options(productStatus)} disabled={submitting} /></Field></div>
               <div data-field="categoryId"><Field label="Danh mục" error={errors.categoryId ? "Bạn chọn một danh mục." : undefined}><Select value={values.categoryId || null} onChange={(v) => set("categoryId", v)} options={categoryOptions} placeholder="Chọn danh mục" disabled={submitting} /></Field></div>
               <div data-field="priceVnd"><Field label="Giá bán" error={errors.priceVnd ? "Bạn nhập giá bán." : undefined}><MoneyInput value={values.priceVnd} onChange={(v) => set("priceVnd", v)} disabled={submitting} /></Field></div>
               <div data-field="compareAtPriceVnd"><Field label="Giá trước đây" optional hint="Chỉ nhập khi đã thực sự bán ở giá này." error={errors.compareAtPriceVnd}><MoneyInput value={values.compareAtPriceVnd} onChange={(v) => set("compareAtPriceVnd", v)} disabled={submitting} /></Field></div>
@@ -221,7 +223,7 @@ export function ProductFormPage() {
           </Panel>
           <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
             <Button type="submit" loading={submitting}>{isNew ? "Thêm sản phẩm" : "Lưu sản phẩm"}</Button>
-            {!isNew && <Button variant="text" onClick={handleDelete} disabled={submitting} className="text-err">Xoá sản phẩm</Button>}
+            {!isNew && canDelete && <Button variant="text" onClick={handleDelete} disabled={submitting} className="text-err">Xoá sản phẩm</Button>}
           </div>
         </div>
       </div>

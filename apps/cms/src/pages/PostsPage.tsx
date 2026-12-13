@@ -14,15 +14,18 @@ import type { Category, PostRow } from "../lib/types";
 import { useLoad } from "../lib/use-load";
 import { useQueryState } from "../lib/use-query-state";
 import { SearchBox } from "./ProductsPage";
+import { useAuth } from "../lib/auth";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 export function PostsPage() {
+  const canDelete = useAuth().can("posts", "delete");
   const query = useQueryState(["q", "status", "category"] as const);
   const topics = useLoad(() => api.get<Category[]>("/post-categories"), []);
   const { state, slow, reload } = useLoad(() => api.list<PostRow>(`/posts?${query.toQuery({ limit: 20 })}`), [query.toQuery()]);
 
   return (
     <>
-      <PageHeader title="Bài viết" actions={<ButtonLink to="/posts/new"><PlusIcon size={18} /> Viết bài mới</ButtonLink>} />
+      <PageHeader title="Bài viết" actions={<><ExcelButtons path="posts" title="bài viết" module="posts" onImported={reload} /><ButtonLink to="/posts/new"><PlusIcon size={18} /> Viết bài mới</ButtonLink></>} />
       <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
         <SearchBox label="Tìm theo tiêu đề" value={query.values.q} onSearch={(q) => query.set({ q })} />
         <div className="sm:w-48">
@@ -59,7 +62,7 @@ export function PostsPage() {
                   <RowActions
                     name={post.title}
                     editTo={`/posts/${post.id}`}
-                    onDelete={async () => {
+                    onDelete={!canDelete ? undefined : async () => {
                       const desc = `Xoá "${post.title}"? Link bài sẽ trả 404. Nếu chỉ tạm gỡ, bạn nên chuyển trạng thái sang "Đã ẩn".`;
                       if (await confirmDelete({ what: "bài viết", name: post.title, desc, path: `/posts/${post.id}` })) reload();
                     }}

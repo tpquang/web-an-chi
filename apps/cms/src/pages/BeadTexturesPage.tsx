@@ -7,6 +7,7 @@ import { showToast } from "../components/ui/Toast";
 import { api, errorMessage, publicUrl } from "../lib/api";
 import { ACCEPT, centerCrop, checkTexture, clampCrop, exportTexture, MAX_INPUT_MB, MIN_CROP, renderCrop, TEXTURE_SIDE, type CheckResult, type Crop } from "../lib/bead-texture";
 import { useLoad } from "../lib/use-load";
+import { useAuth } from "../lib/auth";
 
 // three.js chỉ nạp khi mở hộp tải ảnh
 const BeadPreview = lazy(() => import("../components/BeadPreview").then((m) => ({ default: m.BeadPreview })));
@@ -25,6 +26,7 @@ export const loadTextureRows = () => api.get<TextureRow[]>("/bead-textures");
 const date = (iso: string) => new Date(iso).toLocaleDateString("vi-VN");
 
 export function BeadTexturesPage() {
+  const canDelete = useAuth().can("products", "delete");
   const { state, slow, reload } = useLoad(loadTextureRows, []);
   const [editing, setEditing] = useState<TextureRow | null>(null);
 
@@ -68,7 +70,7 @@ export function BeadTexturesPage() {
               </td>
               <td className={`${td} text-right whitespace-nowrap`}>
                 <Button variant="secondary" size="sm" onClick={() => setEditing(row)}>{row.texture ? "Thay ảnh" : "Tải ảnh vân"}</Button>
-                {row.texture && <Button variant="text" size="sm" className="ml-4 text-err" onClick={() => remove(row)}>Xoá</Button>}
+                {row.texture && canDelete && <Button variant="text" size="sm" className="ml-4 text-err" onClick={() => remove(row)}>Xoá</Button>}
               </td>
             </tr>
           ))}

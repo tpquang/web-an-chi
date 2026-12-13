@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { PublishStatus, type Prisma } from "../../generated/prisma/client.js";
-import { sellableProduct as sellable } from "../../lib/pricing.js";
+import { visibleProduct as sellable } from "../../lib/pricing.js";
 import { withLiveStock } from "../../lib/stock.js";
 import { pageQuery } from "../../lib/text.js";
 import { prisma } from "../../lib/prisma.js";

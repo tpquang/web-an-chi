@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
+import { confirmDialog } from "../components/ui/Modal";
 import { OrderActions } from "../components/order/OrderActions";
 import { OrderPayment } from "../components/order/OrderPayment";
 import { OrderTimeline } from "../components/order/OrderTimeline";
@@ -9,7 +10,7 @@ import { Field, Input, MoneyInput } from "../components/ui/Field";
 import { DataTable, PageHeader, Panel, td, tdMoney, th } from "../components/ui/Page";
 import { ErrorState, Skeleton, Tag } from "../components/ui/States";
 import { showToast } from "../components/ui/Toast";
-import { api } from "../lib/api";
+import { api, errorMessage } from "../lib/api";
 import { useAuth } from "../lib/auth";
 import { formatDateTime, formatVnd } from "../lib/format";
 import { orderStatus, salesChannel } from "../lib/labels";
@@ -25,6 +26,9 @@ export function OrderDetailPage() {
   const { state, slow, reload } = useLoad(() => api.get<Order>(`/orders/${id}`), [id]);
   const { can } = useAuth();
   const editable = can("orders", "edit");
+  const canDelete = can("orders", "delete");
+  const navigate = useNavigate();
+  const [deleting, setDeleting] = useState(false);
 
   if (state.status === "error") return <ErrorState title="Chưa tải được đơn hàng" desc={state.error} onRetry={reload} />;
   if (state.status === "loading") return <Skeleton className={`h-96 ${slow ? "" : "invisible"}`} />;
@@ -38,11 +42,34 @@ export function OrderDetailPage() {
   const cancelled = order.customerHistory.CANCELLED ?? 0;
   const delivered = order.customerHistory.COMPLETED ?? 0;
 
+  // Xoá hẳn đơn: API trả kho nếu đơn đang giữ hàng. Đơn đã thu tiền thì cảnh báo mất khỏi báo cáo
+  async function remove() {
+    const paid = order.paidVnd > 0 ? ` Đơn đã thu ${formatVnd(order.paidVnd)}, xoá thì khoản này biến mất khỏi báo cáo doanh thu.` : "";
+    const ok = await confirmDialog({
+      title: `Xoá đơn ${order.code}`,
+      desc: `Xoá hẳn đơn cùng dòng hàng và lịch sử. Hàng đang giữ cho đơn được trả về kho.${paid} Không hoàn tác được. Chỉ muốn dừng đơn thì dùng Huỷ đơn.`,
+      confirmLabel: "Xoá đơn",
+      danger: true,
+    });
+    if (!ok) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/orders/${order.id}`);
+      showToast(`Đã xoá đơn ${order.code}.`);
+      refreshOrderCounts();
+      navigate("/orders");
+    } catch (err) {
+      showToast("Chưa xoá được đơn", { type: "error", desc: errorMessage(err) });
+      setDeleting(false);
+    }
+  }
+
   return (
     <>
       <PageHeader
         title={`Đơn ${order.code}`}
         back={{ to: "/orders", label: "Danh sách đơn hàng" }}
+        actions={canDelete && <Button variant="text" className="text-err" onClick={remove} loading={deleting}>Xoá đơn</Button>}
         desc={
           <span className="flex flex-wrap items-center gap-2">
             Đặt lúc {formatDateTime(order.createdAt)} <Tag tone={salesChannel[order.channel].tone}>{salesChannel[order.channel].label}</Tag>{" "}

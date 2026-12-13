@@ -19,6 +19,12 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  // Link ngắn in lên bao bì, danh thiếp. Chuyển tạm (307) vì trình duyệt nhớ 308 mãi, đổi trang Zalo, Facebook sau này
+  // thì khách cũ vẫn bị đưa về link cũ. Thêm link ngắn mới thì thêm slug vào RESERVED_PAGE_SLUGS (apps/api admin.pages.ts)
+  redirects: async () => [
+    { source: "/zalo", destination: "https://zalo.me/25831658046762596", permanent: false },
+    { source: "/facebook", destination: "https://www.facebook.com/profile.php?id=61596529257738", permanent: false },
+  ],
   // Mỗi lần build trên VPS có mã riêng (scripts/update.sh đặt). Tab đang mở bản cũ bấm sang trang khác
   // sẽ tải lại hẳn trang thay vì ghép JS mới với HTML cũ
   // start.cmd lan đặt LAN_HOST để máy khác trong mạng tải được JS lúc chạy dev

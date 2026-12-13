@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { PublishStatus, type Prisma } from "../../generated/prisma/client.js";
+import { visibleProduct } from "../../lib/pricing.js";
 import { pageQuery } from "../../lib/text.js";
 import { prisma } from "../../lib/prisma.js";
 import { HttpError } from "../../middleware/errors.js";
@@ -77,7 +78,8 @@ blogRouter.get("/posts/:slug", async (req, res) => {
     include: {
       category: { select: { name: true, slug: true } },
       products: {
-        where: { status: PublishStatus.PUBLISHED },
+        // Sản phẩm trong bài: chỉ món đang hiện trên web
+        where: visibleProduct,
         include: productInclude,
         take: 3,
       },

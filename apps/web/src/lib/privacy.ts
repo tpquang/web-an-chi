@@ -1,7 +1,7 @@
 // Phiên bản chính sách bảo mật (ngày hiệu lực), trùng với PRIVACY_VERSION ở apps/api/src/lib/privacy.ts. Sửa một bên thì sửa cả hai:
 // API dùng số này để biết khách đã đồng ý bản hiện hành chưa, trang /chinh-sach-bao-mat hiện ngày hiệu lực
-export const PRIVACY_VERSION = "2026-11-30";
-export const PRIVACY_EFFECTIVE_LABEL = "30/11/2026";
+export const PRIVACY_VERSION = "2026-12-13";
+export const PRIVACY_EFFECTIVE_LABEL = "13/12/2026";
 
 // Bảng dữ liệu thu thập ở trang chính sách bảo mật. Thêm ô nhập, cookie, dịch vụ bên ngoài mới thì thêm dòng ở đây trước khi chạy
 export const COLLECTED_DATA = [

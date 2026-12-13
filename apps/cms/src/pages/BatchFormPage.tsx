@@ -19,6 +19,7 @@ import { loadSuppliers } from "../lib/suppliers";
 import { batchStatus } from "../lib/labels";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
+import { useAuth } from "../lib/auth";
 
 type Saved = BatchInput & { id: string; receivedAt: string | null; supplier: { id: string; name: string } | null };
 
@@ -38,6 +39,7 @@ const toIso = (text: string) => {
 };
 
 export function BatchFormPage() {
+  const canDelete = useAuth().can("batches", "delete");
   const { id } = useParams();
   const navigate = useNavigate();
   const isNew = !id;
@@ -113,7 +115,8 @@ export function BatchFormPage() {
   }
 
   async function handleDelete() {
-    if (!(await confirmDialog({ title: "Xoá đợt nhập", desc: `Xoá "${values.name}"?`, confirmLabel: "Xoá đợt nhập", danger: true }))) return;
+    const desc = locked ? `Xoá "${values.name}". Đợt đã nhập kho: kho trừ lại đúng số nguyên liệu đã cộng (sổ kho ghi dòng điều chỉnh). Nếu nguyên liệu đã dùng hết hoặc đã đóng gói thì không xoá được.` : `Xoá "${values.name}"?`;
+    if (!(await confirmDialog({ title: "Xoá đợt nhập", desc, confirmLabel: "Xoá đợt nhập", danger: true }))) return;
     try {
       await api.delete(`/batches/${id}`);
       showToast("Đã xoá đợt nhập.");
@@ -212,9 +215,10 @@ export function BatchFormPage() {
               <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
                 <Button type="submit" loading={submitting}>Lưu đợt nhập</Button>
                 {!isNew && <Button variant="outline" onClick={handleReceive} disabled={submitting}>Nhập kho</Button>}
-                {!isNew && <Button variant="text" onClick={handleDelete} disabled={submitting} className="text-err">Xoá đợt nhập</Button>}
+                {!isNew && canDelete && <Button variant="text" onClick={handleDelete} disabled={submitting} className="text-err">Xoá đợt nhập</Button>}
               </div>
             )}
+            {locked && canDelete && <Button variant="text" onClick={handleDelete} className="text-err">Xoá đợt nhập</Button>}
           </div>
         </div>
       </div>

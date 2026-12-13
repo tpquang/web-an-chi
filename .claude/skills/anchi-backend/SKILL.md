@@ -25,14 +25,17 @@ Nghiệp vụ hiện tại (đặt hàng, kho, tài khoản, chat) mô tả ở 
 ## 3. Phân quyền CMS
 
 - Quyền xét theo đoạn đầu đường dẫn admin qua `PERMISSION_MODULES` trong `src/lib/permissions.ts`. Thêm route admin với đoạn đầu mới thì **phải** thêm đoạn đó vào đúng module, nếu không route mở cho mọi nhân viên.
-- GET cần `view`, còn lại cần `edit`. Mục chạm tiền nhận về, tài khoản ngân hàng, nhân viên: chỉ chủ shop.
+- GET cần `view`, DELETE và route dọn dẹp hàng loạt (đặt tên kết thúc `/cleanup`) cần `delete`, còn lại cần `edit`. Mục chạm tiền nhận về, tài khoản ngân hàng, nhân viên: chỉ chủ shop.
+- Xoá (12/2026, chủ shop chốt: mọi mục trong CMS xoá được): không xoá ngầm làm lệch kho hay tiền. Mục còn tồn kho thì bắt kiểm kho về 0 trước; mục đã cộng hoặc trừ kho (đơn giữ hàng, đợt đã nhập) thì trả ngược trong cùng transaction và ghi sổ kho có ghi chú "Xoá …". Dòng sổ kho do hệ thống sinh không xoá riêng. Nút xoá ở CMS chỉ hiện khi `can(mục, "delete")`, hộp xác nhận nói rõ thứ bị xoá theo.
 - CMS ẩn menu theo cùng danh sách, nhưng ẩn menu không thay được kiểm quyền ở API.
+- Excel (12/2026): mục mới trong CMS thì thêm mẫu ở `src/lib/excel/templates/` và vào `EXCEL_TEMPLATES` (`admin.excel.ts`). Nhập phải đi qua schema zod và hàm tạo của route tạo mới (export ra từ file route), không ghi thẳng bảng theo lối riêng. Cột tham chiếu dùng slug hoặc tên, không dùng id.
 
 ## 4. Tiền, kho, giá vốn
 
 - Tiền bán, tiền thu, phí: số nguyên VND (`Int`). Giá vốn bình quân được phép `Float` vì chia theo đơn vị; làm tròn khi hiển thị, không làm tròn khi cộng dồn.
 - Giá, phí giao, tiền cọc, tổng đơn luôn tính ở server. Client gửi số dự kiến để API so (`expectedTotalVnd`), không gửi số để API tin.
 - Mọi thay đổi `Material.stock` hoặc `Product.stock` nằm trong `prisma.$transaction` và ghi một dòng `StockMovement` cùng transaction. Trừ kho có điều kiện (`stock >= n`) để hai request đồng thời không bán quá.
+- Sản phẩm hiện ở web lọc bằng `visibleProduct`, còn đặt được hay không xét bằng `notOrderableReason` (cả hai ở `src/lib/pricing.ts`). Không tự viết điều kiện `status` sản phẩm ở route công khai (12/2026: Nháp, Sắp ra mắt, Đang bán, Tạm ngừng).
 - Đơn lưu ảnh chụp lúc đặt: tên, đơn giá, giá vốn (`OrderItem.unitCostVnd`), thiết kế vòng. Báo cáo lợi nhuận đọc từ ảnh chụp, không đọc giá hiện tại.
 - Đợt nhập đã nhập kho thì khoá. Muốn sửa thì điều chỉnh bằng `ADJUST`, không sửa ngược lịch sử.
 - Công thức chia chi phí đợt nhập có hai bản: `apps/api/src/lib/inventory.ts` và `apps/cms/src/lib/batch.ts`. Sửa một bên thì sửa bên kia trong cùng thay đổi.
@@ -57,6 +60,7 @@ Nghiệp vụ hiện tại (đặt hàng, kho, tài khoản, chat) mô tả ở 
 - Biến môi trường mới khai báo trong `src/env.ts` (zod) và `.env.example` có comment. Tính năng cần khoá ngoài (Google, cổng thanh toán) phải tự tắt khi thiếu biến, không làm API chết.
 - Rate limiter và `chat-bus` nằm trong bộ nhớ: API chỉ chạy **một** tiến trình. Muốn chạy nhiều tiến trình thì chuyển sang Postgres hoặc Redis trước.
 - Việc định kỳ đặt trong `src/jobs.ts`, chạy lại nhiều lần không sai.
+- Web giữ dữ liệu API 60 giây. Request ghi thành công dưới `/admin` tự báo web xoá cache (middleware trong `admin.routes.ts` gọi `scheduleRevalidate` ở `src/lib/revalidate.ts`). Route ngoài `/admin` mà đổi nội dung web hiển thị thì tự gọi `scheduleRevalidate()`.
 
 ## 8. Kiểm tra
 

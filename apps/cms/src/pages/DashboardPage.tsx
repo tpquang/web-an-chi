@@ -115,7 +115,11 @@ function ProfitBody({ data }: { data: ProfitReport }) {
         <Stat label="Doanh thu tiền hàng" value={formatVnd(total.revenueVnd)} delta={delta((m) => m.revenueVnd)} />
         <Stat label={`Lợi nhuận gộp · ${pct(total.grossMarginPct)}`} value={formatVnd(total.grossProfitVnd)} delta={delta((m) => m.grossProfitVnd)} />
         <Stat label="Lợi nhuận ròng" value={formatVnd(total.netProfitVnd)} delta={delta((m) => m.netProfitVnd)} tone={total.netProfitVnd < 0 ? "err" : undefined} />
-        <Stat label="Chi phí phát sinh" value={formatVnd(total.expensesVnd + total.batchOtherVnd)} hint={`Khấu hao, chi phí khác đợt nhập: ${pct(total.batchOtherPct)} doanh thu`} />
+        <Stat
+          label="Chi phí phát sinh"
+          value={formatVnd(total.expensesVnd + total.batchOtherVnd + total.giftVnd)}
+          hint={`${total.giftVnd > 0 ? `Hàng tặng ${formatVnd(total.giftVnd)}. ` : ""}Khấu hao, chi phí khác đợt nhập: ${pct(total.batchOtherPct)} doanh thu`}
+        />
         <Stat
           label="Số đơn"
           value={total.orders.toLocaleString("vi-VN")}
@@ -160,7 +164,10 @@ function ProfitBody({ data }: { data: ProfitReport }) {
                 <td className={tdMoney}>{formatVnd(m.revenueVnd)}</td>
                 <td className={tdMoney}>{formatVnd(m.costVnd)}</td>
                 <td className={tdMoney}>{formatVnd(m.platformFeeVnd)}</td>
-                <td className={tdMoney}>{formatVnd(m.expensesVnd + m.batchOtherVnd)}</td>
+                <td className={tdMoney}>
+                  {formatVnd(m.expensesVnd + m.batchOtherVnd + m.giftVnd)}
+                  {m.giftVnd > 0 && <span className="block text-[13px] text-ink-3">tặng {formatVnd(m.giftVnd)}</span>}
+                </td>
                 <td className={`${tdMoney} font-medium ${m.netProfitVnd < 0 ? "text-err" : ""}`}>{formatVnd(m.netProfitVnd)}</td>
                 {data.includesSharedCosts && (
                   <td className={tdMoney}>

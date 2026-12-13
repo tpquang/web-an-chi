@@ -14,6 +14,8 @@ import { slugify } from "../lib/format";
 import type { Category } from "../lib/types";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
+import { useAuth } from "../lib/auth";
+import { ExcelButtons } from "../components/ExcelDialog";
 
 // Danh mục sản phẩm và chủ đề bài viết có cùng dạng, chỉ khác vài trường
 const kinds = {
@@ -25,6 +27,7 @@ type Values = { name: string; slug: string; description: string; guide: string; 
 const empty: Values = { name: "", slug: "", description: "", guide: "", position: 0, metaTitle: "", metaDescription: "", noindex: false, ogTitle: "", ogDescription: "", ogImageUrl: "" };
 
 export function TaxonomyPage({ kind }: { kind: keyof typeof kinds }) {
+  const canDelete = useAuth().can(kind === "categories" ? "products" : "posts", "delete");
   const config = kinds[kind];
   const { state, slow, reload } = useLoad(() => api.get<Category[]>(`/${kind}`), [kind]);
   const [editing, setEditing] = useState<{ id: string | null; values: Values } | null>(null);
@@ -75,7 +78,7 @@ export function TaxonomyPage({ kind }: { kind: keyof typeof kinds }) {
   const v = editing?.values;
   return (
     <>
-      <PageHeader title={config.title} actions={<Button onClick={() => open()}><PlusIcon size={18} /> Thêm {config.one}</Button>} />
+      <PageHeader title={config.title} actions={<><ExcelButtons path={kind} title={config.title.toLowerCase()} module={kind === "categories" ? "products" : "posts"} onImported={reload} /><Button onClick={() => open()}><PlusIcon size={18} /> Thêm {config.one}</Button></>} />
       {state.status === "loading" && <div className={slow ? "" : "invisible"}><TableSkeleton rows={4} /></div>}
       {state.status === "error" && <ErrorState title={`Chưa tải được ${config.one}`} desc={state.error} onRetry={reload} />}
       {state.status === "ready" && state.data.length === 0 && (
@@ -89,7 +92,7 @@ export function TaxonomyPage({ kind }: { kind: keyof typeof kinds }) {
               <td className={td}><button type="button" onClick={() => open(item)} className="min-h-11 text-left font-medium hover:text-wood">{item.name}</button> <NoindexTag noindex={item.noindex} /></td>
               <td className={`${td} text-ink-3`}>{config.urlPrefix}{item.slug}</td>
               <td className={`${td} text-right tabular-nums`}>{item._count?.[config.countKey] ?? 0}</td>
-              <td className={td}><RowActions name={item.name} onEdit={() => open(item)} onDelete={() => handleDelete(item)} /></td>
+              <td className={td}><RowActions name={item.name} onEdit={() => open(item)} onDelete={!canDelete ? undefined : () => handleDelete(item)} /></td>
             </tr>
           ))}
         </DataTable>

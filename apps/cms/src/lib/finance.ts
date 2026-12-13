@@ -25,6 +25,8 @@ export type MonthRow = Money & {
   voidOrders: number;
   keptVnd: number;
   lostVnd: number;
+  // Giá vốn hàng tặng trong tháng (Kiểm kho > Hàng tặng), trừ vào lợi nhuận ròng
+  giftVnd: number;
   netProfitVnd: number;
   batchOtherPct: number | null;
   breakEven: BreakEven | null;
@@ -81,8 +83,8 @@ export async function downloadOrdersCsv(q: { from: string; to: string; channel?:
 
 // Bảng lợi nhuận theo tháng đang xem ra CSV, dựng ngay ở trình duyệt
 export function downloadProfitCsv(report: ProfitReport) {
-  const head = ["Tháng", "Đơn", "Doanh thu", "Giá vốn", "Lợi nhuận gộp", "Phí sàn", "Ship thu khách", "Ship thực trả", "Chi phí phát sinh", "Chi phí khác đợt nhập", "Đơn huỷ, hoàn", "Tiền giữ lại", "Tiền mất", "Lợi nhuận ròng", "Tiền đã thu"];
-  const row = (label: string, m: MonthRow) => [label, m.orders, m.revenueVnd, m.costVnd, m.grossProfitVnd, m.platformFeeVnd, m.shippingVnd, m.shippingCostVnd, m.expensesVnd, m.batchOtherVnd, m.voidOrders, m.keptVnd, m.lostVnd, m.netProfitVnd, m.collectedVnd];
+  const head = ["Tháng", "Đơn", "Doanh thu", "Giá vốn", "Lợi nhuận gộp", "Phí sàn", "Ship thu khách", "Ship thực trả", "Chi phí phát sinh", "Chi phí khác đợt nhập", "Hàng tặng", "Đơn huỷ, hoàn", "Tiền giữ lại", "Tiền mất", "Lợi nhuận ròng", "Tiền đã thu"];
+  const row = (label: string, m: MonthRow) => [label, m.orders, m.revenueVnd, m.costVnd, m.grossProfitVnd, m.platformFeeVnd, m.shippingVnd, m.shippingCostVnd, m.expensesVnd, m.batchOtherVnd, m.giftVnd, m.voidOrders, m.keptVnd, m.lostVnd, m.netProfitVnd, m.collectedVnd];
   const rows = [head, ...report.months.map((m) => row(m.month, m)), row("Tổng", report.total)];
   const csv = "﻿" + rows.map((r) => r.map((c) => (/[",\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(",")).join("\r\n");
   saveFile(new Blob([csv], { type: "text/csv;charset=utf-8" }), `loi-nhuan-${report.from}-${report.to}.csv`);

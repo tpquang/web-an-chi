@@ -7,11 +7,14 @@ import { hashPassword, verifyPassword } from "../../lib/password.js";
 import { prisma } from "../../lib/prisma.js";
 import { clientIp } from "../../lib/client-ip.js";
 import { failureLimiter } from "../../lib/rate-limit.js";
+import { scheduleRevalidate } from "../../lib/revalidate.js";
 import { HttpError } from "../../middleware/errors.js";
 import { adminBlogRouter } from "./admin.blog.js";
 import { adminBraceletRouter } from "./admin.bracelet.js";
 import { adminBusinessRouter } from "./admin.business.js";
+import { adminExcelRouter } from "./admin.excel.js";
 import { adminFinanceRouter } from "./admin.finance.js";
+import { adminGiftsRouter } from "./admin.gifts.js";
 import { adminCatalogRouter } from "./admin.catalog.js";
 import { adminHomeRouter } from "./admin.home.js";
 import { adminInboxRouter } from "./admin.inbox.js";
@@ -64,11 +67,18 @@ if (env.DEV_LOGIN === "on" && env.NODE_ENV !== "production") {
 adminRouter.use(requireAdmin);
 // Quyền theo ma trận, xét theo đoạn đầu của đường dẫn. Xem lib/permissions.ts
 adminRouter.use(requirePermission);
+// Lưu thành công ở CMS thì báo web bỏ cache, để bài nháp, sản phẩm ẩn biến mất ngay
+adminRouter.use((req, res, next) => {
+  if (req.method !== "GET" && req.method !== "HEAD") res.on("finish", () => { if (res.statusCode < 400) scheduleRevalidate(); });
+  next();
+});
 
 adminRouter.get("/me", (_req, res) => {
   res.json({ data: res.locals.staff as StaffContext, meta: { modules: PERMISSION_MODULES.map(({ key, label }) => ({ key, label })) } });
 });
 
+// Excel trước mọi router mục, để /<mục>/export.xlsx không lọt vào route /<mục>/:id
+adminRouter.use(adminExcelRouter);
 adminRouter.use(adminInboxRouter);
 adminRouter.use(adminHomeRouter);
 adminRouter.use(adminCatalogRouter);
@@ -82,6 +92,7 @@ adminRouter.use(adminMediaRouter);
 adminRouter.use(adminBusinessRouter);
 adminRouter.use(adminSuppliersRouter);
 adminRouter.use(adminInventoryRouter);
+adminRouter.use(adminGiftsRouter);
 adminRouter.use(adminFinanceRouter);
 adminRouter.use(adminStaffRouter);
 adminRouter.use(adminStoreRouter);

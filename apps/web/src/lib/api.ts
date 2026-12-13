@@ -2,6 +2,8 @@ import "server-only";
 
 const API_URL = process.env.API_URL ?? "http://localhost:4000";
 const REVALIDATE_SECONDS = 60;
+// Mọi fetch có cache mang thẻ này. CMS lưu xong thì API gọi /api/revalidate để xoá ngay, không chờ hết 60 giây
+export const API_CACHE_TAG = "api";
 // Quá thời gian này thì coi BE lỗi để trang trả 500 thay vì treo
 const TIMEOUT_MS = 8000;
 
@@ -27,6 +29,8 @@ export type Category = {
   _count?: { products: number };
 };
 
+export type ProductStatus = "COMING_SOON" | "ACTIVE" | "PAUSED";
+
 export type Product = {
   id: string;
   name: string;
@@ -40,6 +44,9 @@ export type Product = {
   stock: number;
   origin: string | null;
   featured: boolean;
+  // Web chỉ nhận sản phẩm đã đăng. ACTIVE cho vào giỏ; COMING_SOON, PAUSED hiện nhãn, chưa cho vào giỏ
+  // (API báo lỗi dòng COMING_SOON, PAUSED nếu món đó vẫn nằm trong giỏ). Đọc qua lib/product-status.ts
+  status: ProductStatus;
   model3d: Product3DModel | null;
   // File .glb tải lên từ CMS; updatedAt làm phiên bản trong link (productModelHref)
   modelFile: { updatedAt: string } | null;
@@ -158,7 +165,7 @@ type Options = { fresh?: boolean };
 async function get<T>(path: string, { fresh }: Options = {}): Promise<T | null> {
   const res = await fetch(`${API_URL}/api/v1${path}`, {
     signal: AbortSignal.timeout(TIMEOUT_MS),
-    ...(fresh ? { cache: "no-store" } : { next: { revalidate: REVALIDATE_SECONDS } }),
+    ...(fresh ? { cache: "no-store" } : { next: { revalidate: REVALIDATE_SECONDS, tags: [API_CACHE_TAG] } }),
   });
   if (res.status === 404) return null;
   if (!res.ok) throw new Error(`API ${path} responded ${res.status}`);

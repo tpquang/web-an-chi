@@ -1,5 +1,5 @@
 export const site = {
-  name: "An Chi Trầm Hương",
+  name: "Trầm Hương An Chi",
   shortName: "An Chi",
   description: "Trầm hương tự nhiên Hương Khê, Hà Tĩnh: nhang trầm, nụ trầm và vòng tay.",
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),

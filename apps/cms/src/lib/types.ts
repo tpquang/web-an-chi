@@ -1,4 +1,4 @@
-import type { OrderStatus, PaymentMethod, PaymentStatus, PublishStatus } from "./labels";
+import type { OrderStatus, PaymentMethod, PaymentStatus, ProductStatus, PublishStatus } from "./labels";
 
 export type Category = {
   id: string;
@@ -23,7 +23,7 @@ export type ProductRow = {
   slug: string;
   priceVnd: number;
   stock: number;
-  status: PublishStatus;
+  status: ProductStatus;
   featured: boolean;
   noindex: boolean;
   updatedAt: string;
@@ -52,7 +52,7 @@ export type Product = {
   modelFile?: { fileName: string; size: number; updatedAt: string } | null;
   shopeeUrl: string | null;
   tiktokUrl: string | null;
-  status: PublishStatus;
+  status: ProductStatus;
   metaTitle: string | null;
   metaDescription: string | null;
   // true: ẩn khỏi Google (noindex) và bỏ khỏi sitemap
@@ -209,7 +209,7 @@ export type HomeBanner = { eyebrow: string; title: string; text: string; imageId
 export type HomeSlide = { eyebrow: string; title: string; text: string; imageId: string | null; imageAlt: string; cta: HomeLink | null };
 export type HomeConfig = { banner: HomeBanner; slides: HomeSlide[] };
 export type FeaturedSummary = {
-  products: { id: string; name: string; status: PublishStatus }[];
+  products: { id: string; name: string; status: ProductStatus }[];
   posts: { id: string; title: string; status: PublishStatus }[];
   limit: { products: number; posts: number };
 };

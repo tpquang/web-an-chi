@@ -1,6 +1,6 @@
 import { Router } from "express";
 import { z } from "zod";
-import { MaterialGroup, MaterialKind, MovementType, ProductType, type Prisma } from "../../generated/prisma/client.js";
+import { BatchStatus, MaterialGroup, MaterialKind, MovementType, ProductType, type Prisma } from "../../generated/prisma/client.js";
 import { movingAverage } from "../../lib/inventory.js";
 import { customBraceletPrice } from "../../lib/pricing.js";
 import { prisma } from "../../lib/prisma.js";
@@ -12,7 +12,7 @@ export const adminInventoryRouter = Router();
 
 // ---- Nguyên liệu thô
 
-const materialInput = z
+export const materialInput = z
   .object({
     name: z.string().trim().min(2, "Nhập tên nguyên liệu, ví dụ Nụ trầm thô.").max(120),
     kind: z.enum(MaterialKind).default(MaterialKind.GENERAL),
@@ -56,12 +56,26 @@ adminInventoryRouter.put("/materials/:id", async (req, res) => {
   res.json({ data: await prisma.material.update({ where: { id: req.params.id }, data: materialInput.parse(req.body) }) });
 });
 
+// Còn hàng thì phải kiểm kho về 0 trước. Có trong đợt đã nhập kho thì xoá đợt đó trước (trừ lại kho).
+// Công thức sản phẩm, dòng của đợt nháp có nguyên liệu này bị xoá theo. Sổ kho giữ lại, mất liên kết
 adminInventoryRouter.delete("/materials/:id", async (req, res) => {
-  const material = await prisma.material.findUniqueOrThrow({ where: { id: req.params.id }, include: { _count: { select: { components: true, lines: true } } } });
-  if (material._count.components || material._count.lines) {
-    throw new HttpError(409, "Nguyên liệu đang có trong công thức sản phẩm hoặc đợt nhập, không xoá được.", "IN_USE");
-  }
-  await prisma.material.delete({ where: { id: material.id } });
+  await prisma.$transaction(async (tx) => {
+    const material = await tx.material.findUniqueOrThrow({ where: { id: req.params.id } });
+    if (material.stock !== 0) {
+      throw new HttpError(409, `"${material.name}" còn ${material.stock} ${material.unit} trong kho. Kiểm kho về 0 (ghi hao hụt hoặc tặng) rồi mới xoá.`, "HAS_STOCK");
+    }
+    const received = await tx.purchaseBatch.findMany({
+      where: { status: BatchStatus.RECEIVED, OR: [{ lines: { some: { materialId: material.id } } }, { writeOffs: { some: { materialId: material.id } } }] },
+      select: { name: true },
+    });
+    if (received.length > 0) {
+      throw new HttpError(409, `"${material.name}" có trong đợt đã nhập kho: ${received.map((b) => b.name).join(", ")}. Xoá các đợt đó trước.`, "IN_USE");
+    }
+    await tx.productComponent.deleteMany({ where: { materialId: material.id } });
+    await tx.purchaseLine.deleteMany({ where: { materialId: material.id } });
+    await tx.batchWriteOff.deleteMany({ where: { materialId: material.id } });
+    await tx.material.delete({ where: { id: material.id } });
+  });
   res.status(204).end();
 });
 
@@ -290,4 +304,31 @@ adminInventoryRouter.get("/movements", async (req, res) => {
     prisma.stockMovement.count({ where }),
   ]);
   res.json({ data, meta: { page, limit, total, totalPages: Math.max(1, Math.ceil(total / limit)) } });
+});
+
+// Dòng ghi tay (điều chỉnh, hao hụt, tặng) xoá được, kho trả ngược số lượng. Dòng do đơn, đợt nhập, đóng gói sinh ra
+// thì sửa ở nơi gốc để số liệu hai bên khớp
+export const MANUAL_MOVEMENTS: MovementType[] = [MovementType.ADJUST, MovementType.WRITE_OFF];
+
+adminInventoryRouter.delete("/movements/:id", async (req, res) => {
+  await prisma.$transaction(async (tx) => {
+    const movement = await tx.stockMovement.findUniqueOrThrow({ where: { id: req.params.id } });
+    if (movement.orderId) throw new HttpError(409, "Dòng này do đơn hàng sinh ra. Huỷ hoặc xoá đơn để trả kho.", "SYSTEM_MOVEMENT");
+    if (movement.batchId) throw new HttpError(409, "Dòng này do đợt nhập sinh ra. Xoá đợt nhập để trừ lại kho.", "SYSTEM_MOVEMENT");
+    if (movement.packRunId) throw new HttpError(409, "Dòng này do lần đóng gói sinh ra, không xoá riêng được.", "SYSTEM_MOVEMENT");
+    if (movement.giftId) throw new HttpError(409, "Dòng này thuộc một lần tặng. Xoá lần tặng ở Kiểm kho > Hàng tặng.", "SYSTEM_MOVEMENT");
+    if (!MANUAL_MOVEMENTS.includes(movement.type)) throw new HttpError(409, "Chỉ xoá được dòng ghi tay (điều chỉnh, hao hụt).", "SYSTEM_MOVEMENT");
+    const undo = -movement.quantity;
+    if (movement.materialId) {
+      const material = await tx.material.findUniqueOrThrow({ where: { id: movement.materialId } });
+      if (material.stock + undo < 0) throw new HttpError(409, `"${material.name}" chỉ còn ${material.stock} ${material.unit}, không trừ lại ${-undo} được.`, "NOT_ENOUGH_STOCK");
+      await tx.material.update({ where: { id: material.id }, data: { stock: { increment: undo } } });
+    } else if (movement.productId) {
+      const product = await tx.product.findUniqueOrThrow({ where: { id: movement.productId } });
+      if (product.stock + undo < 0) throw new HttpError(409, `"${product.name}" chỉ còn ${product.stock}, không trừ lại ${-undo} được.`, "NOT_ENOUGH_STOCK");
+      await tx.product.update({ where: { id: product.id }, data: { stock: { increment: undo } } });
+    }
+    await tx.stockMovement.delete({ where: { id: movement.id } });
+  });
+  res.status(204).end();
 });

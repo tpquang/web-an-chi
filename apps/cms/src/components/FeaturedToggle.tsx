@@ -13,7 +13,7 @@ export function FeaturedToggle({ kind, id, name, checked, onChange }: { kind: "p
     try {
       await api.patch(`/${kind}/${id}/featured`, { featured: !checked });
       onChange(!checked);
-      showToast(!checked ? "Đã đưa lên trang chủ." : "Đã bỏ khỏi trang chủ.", { desc: "Website cập nhật trong khoảng một phút." });
+      showToast(!checked ? "Đã đưa lên trang chủ." : "Đã bỏ khỏi trang chủ.", { desc: "Website cập nhật sau vài giây." });
     } catch (err) {
       showToast("Chưa đổi được", { type: "error", desc: errorMessage(err) });
     } finally {

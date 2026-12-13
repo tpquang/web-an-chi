@@ -80,7 +80,7 @@ Trần: thành phần giao diện 480ms; cảnh lớn 640ms; cuộn 1400ms. Vư�
 
 ## 5. Cuộn theo khối
 
-Hiện chỉ trang sản phẩm cuộn theo khối vừa khung hình, bằng `SnapPage`, `SnapSection` ở `apps/web/src/components/ui/snap.tsx`. Trang chủ cuộn và responsive bình thường (bỏ cuộn khối 11/2026). Không tự viết scroll-snap, parallax hay cuộn bằng code ở trang, và không đưa trang khác sang cuộn khối khi chủ shop chưa yêu cầu.
+Hiện không trang nào cuộn theo khối. `SnapPage`, `SnapSection` ở `apps/web/src/components/ui/snap.tsx` giữ lại để bật lại khi chủ shop yêu cầu. Trang chủ bỏ cuộn khối 11/2026, trang sản phẩm bỏ 12/2026 (chủ shop muốn bố cục, cuộn như bình thường, theo mẫu Shop của `anchi-ui-ux`). Không tự viết scroll-snap, parallax hay cuộn bằng code ở trang, và không đưa trang khác sang cuộn khối khi chủ shop chưa yêu cầu.
 
 - **Tốc độ chuyển khối:** trên máy tính có chuột (từ 960×640px), `lib/snap-scroll.ts` nhận bánh xe và phím (mũi tên, PageUp/PageDown, Space, Home/End) rồi cuộn sang khối kế tiếp trong `--d-scroll` với `--ease-in-out`. Hít của trình duyệt tắt (`html.snap-free`), vì CSS không cho chỉnh tốc độ.
 - Touchpad còn bắn quán tính sau khi nhấc tay: một cú vuốt chỉ sang một khối, phải ngừng 220ms mới nhận cú tiếp.

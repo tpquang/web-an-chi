@@ -17,6 +17,7 @@ import { options, publishStatus, type PublishStatus } from "../lib/labels";
 import type { Category, Post, ProductRow } from "../lib/types";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
+import { useAuth } from "../lib/auth";
 
 type Values = Omit<Post, "id">;
 const empty: Values = {
@@ -33,6 +34,7 @@ const seoValues = (v: Values) => ({
 });
 
 export function PostFormPage() {
+  const canDelete = useAuth().can("posts", "delete");
   const { id } = useParams();
   const navigate = useNavigate();
   const isNew = !id;
@@ -76,7 +78,7 @@ export function PostFormPage() {
       } else {
         const saved = await api.put<Post>(`/posts/${id}`, values);
         setValues((prev) => ({ ...prev, publishedAt: saved.publishedAt }));
-        showToast("Đã lưu bài viết.", { desc: values.status === "PUBLISHED" ? "Website cập nhật trong khoảng một phút." : undefined });
+        showToast("Đã lưu bài viết.", { desc: "Website cập nhật sau vài giây." });
       }
     }, "Chưa lưu được bài viết");
   }
@@ -172,7 +174,7 @@ export function PostFormPage() {
           </Panel>
           <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
             <Button type="submit" loading={submitting}>Lưu bài viết</Button>
-            {!isNew && <Button variant="text" onClick={handleDelete} disabled={submitting} className="text-err">Xoá bài viết</Button>}
+            {!isNew && canDelete && <Button variant="text" onClick={handleDelete} disabled={submitting} className="text-err">Xoá bài viết</Button>}
           </div>
         </div>
       </div>

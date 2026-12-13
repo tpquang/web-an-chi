@@ -8,7 +8,7 @@
 - [ ] Link gian hàng Shopee, TikTok Shop thật. Dữ liệu mẫu đang trỏ tới trang tìm kiếm của sàn
 - [ ] Tài khoản ngân hàng nhận chuyển khoản, cổng thanh toán online, đơn vị vận chuyển, phí giao theo vùng
 - [ ] Nội dung chính sách đổi trả, giao hàng, bảo mật
-- [ ] Câu chuyện và nguồn hàng thật cho trang `/gioi-thieu` (hiện chỉ nêu nguyên tắc)
+- [x] Câu chuyện và nguồn hàng thật cho trang `/gioi-thieu` (chủ shop gửi 12/2026)
 - [ ] Xác minh số điện thoại bằng OTP khi tạo tài khoản; hiện dùng mã đơn cũ để xác nhận chủ số
 - [ ] Nơi hosting và nơi lưu ảnh
 - [ ] Phí hộp quà, giấy bọc quà cho vòng tự thiết kế: hiện chưa tính, chỉ ghi "shop báo phí khi gọi xác nhận"

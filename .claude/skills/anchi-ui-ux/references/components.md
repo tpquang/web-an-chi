@@ -116,6 +116,8 @@ Dùng chủ yếu ở CMS: lịch khuyến mãi, lọc đơn hàng, lịch đăn
 
 Không mở popup chồng popup. Hành động căn phải, nút chính ngoài cùng. Popup xoá gồm nút giữ lại và nút `danger` nói rõ việc, ví dụ "Giữ lại" và "Xoá sản phẩm".
 
+Nhập, xuất Excel (12/2026): dùng `ExcelButtons` ở `components/ExcelDialog.tsx` đặt trong `actions` của `PageHeader`, trước nút primary. Popup xuất nói rõ xuất tất cả; popup nhập ba bước (file mẫu, chọn file tự kiểm, nhập khi 0 lỗi), khung kết quả giữ chiều cao tối thiểu.
+
 Chọn loại: popup cho việc ngắn cần quyết định, drawer cho nội dung dài cần vẫn thấy trang phía sau, như giỏ hàng.
 
 Web: `components/ui/modal.tsx` (11/2026). Dưới 720px là sheet trượt từ đáy, bo trên `rounded-t-3xl`; từ 720px là hộp giữa màn hình `md:max-w-md` (`wide`: `md:max-w-2xl`). Vào bằng `starting:` (mờ dần và trượt 24px, `--d-modal`), chỉ render khi mở. Form trong modal: nút phụ trái, nút chính phải.
