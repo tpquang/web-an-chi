@@ -46,7 +46,7 @@ Nội dung = `min(1180, cửa sổ − 2 × lề)`.
 | List | Lọc trong sheet | Lọc 3 cột, lưới 9 cột hoặc lọc trên đủ 12 cột |
 | Read | Một cột, cột phụ xuống dưới | Chính 8 cột, phụ 4 cột. Cột phụ tối thiểu 220px |
 | App (web) | Tóm tắt đơn lên trên hoặc dính đáy | Form 7 cột, tóm tắt đơn 5 cột |
-| CMS | Thanh menu ngang cuộn được | Sidebar 240px, phần còn lại co giãn, không giới hạn 1180 |
+| CMS | Thanh menu ngang cuộn được, nút sáng tối cạnh logo | Sidebar 240px, thu gọn còn icon (`md:w-16`) bằng nút ở thanh đầu trang, nhớ trong máy, đổi ngay không animate. Thanh đầu trang dính, cao `h-14`: nút thu gọn bên trái, nút sáng tối bên phải. Phần còn lại co giãn, không giới hạn 1180 |
 
 | Khối | XS, SM | MD | LG, XL |
 |---|---|---|---|

@@ -6,6 +6,7 @@ import { OrderPayment } from "../components/order/OrderPayment";
 import { OrderTimeline } from "../components/order/OrderTimeline";
 import { PreorderConvert } from "../components/PreorderConvert";
 import { Button } from "../components/ui/Button";
+import { TrashIcon } from "../components/icons";
 import { Field, Input, MoneyInput } from "../components/ui/Field";
 import { DataTable, PageHeader, Panel, td, tdMoney, th } from "../components/ui/Page";
 import { ErrorState, Skeleton, Tag } from "../components/ui/States";
@@ -69,7 +70,7 @@ export function OrderDetailPage() {
       <PageHeader
         title={`Đơn ${order.code}`}
         back={{ to: "/orders", label: "Danh sách đơn hàng" }}
-        actions={canDelete && <Button variant="text" className="text-err" onClick={remove} loading={deleting}>Xoá đơn</Button>}
+        actions={canDelete && <Button variant="outline" className="text-err" onClick={remove} loading={deleting}><TrashIcon size={18} /> Xoá đơn</Button>}
         desc={
           <span className="flex flex-wrap items-center gap-2">
             Đặt lúc {formatDateTime(order.createdAt)} <Tag tone={salesChannel[order.channel].tone}>{salesChannel[order.channel].label}</Tag>{" "}

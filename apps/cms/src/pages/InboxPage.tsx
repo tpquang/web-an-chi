@@ -75,7 +75,7 @@ export function InboxPage() {
   );
 
   return (
-    <div className="-m-4 grid h-[calc(100dvh-120px)] md:-m-8 md:h-dvh md:grid-cols-[300px_1fr] xl:grid-cols-[300px_1fr_300px] [&>*]:min-h-0 [&>*]:min-w-0">
+    <div className="-m-4 grid h-[calc(100dvh-120px)] md:-m-8 md:h-[calc(100dvh---spacing(14))] md:grid-cols-[300px_1fr] xl:grid-cols-[300px_1fr_300px] [&>*]:min-h-0 [&>*]:min-w-0">
       <div className={`border-r border-line bg-surface ${id ? "hidden md:flex" : "flex"} flex-col`}>
         <div className="border-b border-line px-4 pt-4 pb-2">
           <h1 className="font-serif text-2xl font-medium">Hộp thư</h1>

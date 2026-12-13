@@ -2,8 +2,8 @@ import type { SVGProps } from "react";
 
 type P = SVGProps<SVGSVGElement> & { size?: number };
 
-// Khung 24, nét 1.5, đầu tròn, currentColor
-function Icon({ children, size = 20, ...props }: P) {
+// Khung 24, nét 1.5, đầu tròn, currentColor. shrink-0: nằm trong hàng flex chữ dài thì icon không bị bóp mất
+function Icon({ children, size = 20, className, ...props }: P) {
   return (
     <svg
       width={size}
@@ -16,6 +16,7 @@ function Icon({ children, size = 20, ...props }: P) {
       strokeLinejoin="round"
       aria-hidden
       focusable="false"
+      className={className ? `shrink-0 ${className}` : "shrink-0"}
       {...props}
     >
       {children}
@@ -210,6 +211,28 @@ export const SeoIcon = (p: P) => (
     <path d="M8 9h8M8 12.5h4" />
     <circle cx="16.5" cy="16.5" r="2.5" />
     <path d="m18.5 18.5 2 2" />
+  </Icon>
+);
+// Mặt tiền cửa hàng có mái hiên: thông tin cửa hàng
+export const StoreIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M4.5 9.5V19a1 1 0 0 0 1 1h13a1 1 0 0 0 1-1V9.5" />
+    <path d="M3.5 6.5 5 4h14l1.5 2.5v1a2.5 2.5 0 0 1-4.25 1.8 2.5 2.5 0 0 1-4.25 0 2.5 2.5 0 0 1-4.25 0A2.5 2.5 0 0 1 3.5 7.5z" />
+    <path d="M10 20v-5h4v5" />
+  </Icon>
+);
+// Nhà xưởng: nhà cung cấp
+export const FactoryIcon = (p: P) => (
+  <Icon {...p}>
+    <path d="M3.5 20V10l5 3V10l5 3V10l5 3V5.5h2V20z" />
+    <path d="M3.5 20h17M8 16.5h1.5M12 16.5h1.5M16 16.5h1.5" />
+  </Icon>
+);
+// Khung có cột trái: thu gọn, mở rộng menu bên
+export const SidebarIcon = (p: P) => (
+  <Icon {...p}>
+    <rect x="3.5" y="4.5" width="17" height="15" rx="2" />
+    <path d="M9.5 4.5v15" />
   </Icon>
 );
 

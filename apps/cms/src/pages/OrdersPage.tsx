@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { OrderCleanupModal, toastCleanup, type CleanupResult } from "../components/order/OrderCleanupModal";
 import { confirmDialog } from "../components/ui/Modal";
 import { showToast } from "../components/ui/Toast";
-import { RowActions } from "../components/RowActions";
+import { confirmDelete, RowActions } from "../components/RowActions";
 import { DataTable, PageHeader, Pagination, td, tdMoney, th } from "../components/ui/Page";
 import { Select } from "../components/ui/Select";
 import { EmptyState, ErrorState, TableSkeleton, Tag } from "../components/ui/States";
@@ -48,6 +48,21 @@ export function OrdersPage() {
   const allChecked = rows.length > 0 && rows.every((o) => selected.has(o.id));
   const toggle = (id: string, on: boolean) => setSelected((prev) => { const next = new Set(prev); if (on) next.add(id); else next.delete(id); return next; });
   const toggleAll = (on: boolean) => setSelected(on ? new Set(rows.map((o) => o.id)) : new Set());
+
+  // Xoá một đơn ngay trên dòng: API trả hàng về kho nếu đơn đang giữ hàng
+  async function deleteOne(order: OrderRow) {
+    const paid = order.paidVnd > 0 ? ` Đơn đã thu ${formatVnd(order.paidVnd)}, xoá thì khoản này biến mất khỏi báo cáo doanh thu.` : "";
+    const done = await confirmDelete({
+      what: "đơn",
+      name: order.code,
+      desc: `Xoá hẳn đơn ${order.code} cùng dòng hàng và lịch sử. Hàng đang giữ cho đơn được trả về kho.${paid} Không hoàn tác được. Chỉ muốn dừng đơn thì mở đơn và chọn Huỷ đơn.`,
+      path: `/orders/${order.id}`,
+    });
+    if (done) {
+      setSelected((prev) => { const next = new Set(prev); next.delete(order.id); return next; });
+      reload();
+    }
+  }
 
   async function deleteSelected() {
     const picked = rows.filter((o) => selected.has(o.id));
@@ -172,7 +187,7 @@ export function OrdersPage() {
                     {orderFlags(order).map((flag) => <Tag key={flag.label} tone={flag.tone}>{flag.label}</Tag>)}
                   </span>
                 </td>
-                <td className={td}><RowActions name={order.code} editTo={`/orders/${order.id}`} editLabel="Xem" /></td>
+                <td className={td}><RowActions name={`đơn ${order.code}`} editTo={`/orders/${order.id}`} editLabel="Xem" onDelete={canDelete ? () => deleteOne(order) : undefined} /></td>
               </tr>
             ))}
           </DataTable>

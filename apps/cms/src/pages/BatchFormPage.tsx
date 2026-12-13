@@ -209,7 +209,7 @@ export function BatchFormPage() {
         </fieldset>
 
         <div className="xl:col-span-4">
-          <div className="flex flex-col gap-4 xl:sticky xl:top-8">
+          <div className="flex flex-col gap-4 xl:sticky xl:top-20">
             <BatchSummary batch={values} result={result} />
             {!locked && (
               <div className="flex flex-col gap-2 sm:flex-row xl:flex-col">
