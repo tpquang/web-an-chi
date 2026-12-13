@@ -57,7 +57,7 @@
   /* Chữ trong logo luôn là Cormorant SC (web: next/font gắn --next-logo) */
   --logo: var(--next-logo, "Cormorant SC"), "Times New Roman", serif;
   /* Chữ viết tay cho dòng trích dẫn (web: next/font/local gắn --next-quote) */
-  --quote: var(--next-quote, "Dancing Script"), var(--serif);
+  --quote: "SVN Buinton", var(--next-quote, "Dancing Script"), var(--serif); /* SVN Buinton tự host ở apps/web/public/fonts, chưa có file thì Dancing Script */
   --sans: var(--next-sans, "Be Vietnam Pro"), system-ui, -apple-system, "Segoe UI", sans-serif;
 
   /* Khung trang */

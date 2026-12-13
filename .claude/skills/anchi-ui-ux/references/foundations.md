@@ -6,7 +6,7 @@
 |---|---|---|---|
 | `--serif` | `font-serif` | Libertinus Serif 400, 600 (thử từ 12/2026) | Tiêu đề, thương hiệu, giá tiền |
 | `--logo` | `font-logo` | Cormorant SC 400 | Chỉ chữ "AN CHI" trong logo |
-| `--quote` | `font-quote` | Dancing Script 400 (chữ viết tay, Google Fonts) | Chỉ dòng trích dẫn: tiêu đề slide trang chủ (banner trang chủ giữ `font-serif`), tóm tắt đầu bài viết, trích dẫn `> ` trong bài và `<blockquote>`, lời nhắn trên thiệp. Không dùng cho nút, giá, nội dung dài; line-height từ 1.2 để dấu tiếng Việt không chạm dòng trên |
+| `--quote` | `font-quote` | SVN Buinton (tự host `apps/web/public/fonts/svn-buinton.woff2`, khai `@font-face` trong `globals.css`), thiếu file thì Dancing Script 400 | Chỉ dòng trích dẫn: tiêu đề slide trang chủ (banner trang chủ giữ `font-serif`), tóm tắt đầu bài viết, trích dẫn `> ` trong bài và `<blockquote>`, lời nhắn trên thiệp. Không dùng cho nút, giá, nội dung dài; line-height từ 1.2 để dấu tiếng Việt không chạm dòng trên |
 | `--sans` | `font-sans` | Be Vietnam Pro 400–600 | Nội dung, form, nút, bảng |
 
 Web nạp bằng `next/font/google`, gắn biến `--next-serif`, `--next-logo`, `--next-sans` lên `<html>`. CMS nạp Be Vietnam Pro và cũng dùng serif cho tiêu đề thương hiệu.

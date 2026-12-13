@@ -2,6 +2,15 @@
 @import "../../../../design/tailwind-theme.css";
 @import "../../../../design/tokens.css";
 
+/* Chữ trích dẫn SVN Buinton, tự host. Thiếu file thì trình duyệt dùng Dancing Script kế tiếp trong --quote */
+@font-face {
+  font-family: "SVN Buinton";
+  src: url("/fonts/svn-buinton.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
 /* ---------- Trang cuộn theo khối (components/ui/snap.tsx) ----------
    Chỉ bật khi trang có .snap-page, dùng :has nên HTML server đã đúng ngay, không nháy khi hydrate.
    Tailwind không có scroll-timeline nên viết CSS riêng. Quy tắc ở skill anchi-motion */

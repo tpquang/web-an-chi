@@ -15,7 +15,7 @@ Sản phẩm thiếu ảnh hoặc mô tả tự `noindex` trên web, không cầ
 
 ## Trích dẫn trong bài viết
 
-Đoạn có mọi dòng bắt đầu bằng `> ` là trích dẫn (nút "Trích dẫn" trên thanh công cụ), web hiện bằng chữ viết tay Dancing Script, căn giữa. Dùng cho một câu ngắn đáng nhớ, không dùng cho cả đoạn dài.
+Đoạn có mọi dòng bắt đầu bằng `> ` là trích dẫn (nút "Trích dẫn" trên thanh công cụ), web hiện bằng chữ viết tay SVN Buinton, căn giữa. Dùng cho một câu ngắn đáng nhớ, không dùng cho cả đoạn dài.
 
 ## Liên kết trong bài viết
 

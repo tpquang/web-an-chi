@@ -7,6 +7,12 @@ import { BrandLogo } from "./brand-mark";
 import { MarketplaceLinks } from "./marketplace-links";
 import { PageFrame } from "./ui/layout";
 
+// Zalo OA và fanpage đi qua redirect /zalo, /facebook (next.config.ts) để đổi link chỉ sửa một chỗ
+const socialLinks = [
+  { href: "/zalo", label: "Zalo Official Account" },
+  { href: "/facebook", label: "Fanpage Facebook" },
+];
+
 // minimal: giỏ và thanh toán không có link dẫn ra ngoài theo anchi-growth luật 4
 // pages: trang tự soạn bật "Hiện ở cuối trang" trong CMS, nối sau các link cố định
 export function SiteFooter({ store, pages = [], minimal }: { store: Store | null; pages?: Pick<ContentPageLink, "title" | "slug">[]; minimal?: boolean }) {
@@ -46,16 +52,32 @@ export function SiteFooter({ store, pages = [], minimal }: { store: Store | null
               ))}
             </ul>
           </nav>
-          {!minimal && store && (store.shopeeUrl || store.tiktokUrl) && (
-            <div>
-              <p className="font-serif text-lg">An Chi trên sàn thương mại</p>
-              <MarketplaceLinks
-                shopeeUrl={store.shopeeUrl}
-                tiktokUrl={store.tiktokUrl}
-                medium="footer"
-                content="gian-hang"
-                className="mt-3"
-              />
+          {!minimal && (
+            <div className="flex flex-col gap-8">
+              <div>
+                <p className="font-serif text-lg">Kết nối với An Chi</p>
+                <ul className="mt-2 flex flex-col">
+                  {socialLinks.map((item) => (
+                    <li key={item.href}>
+                      <a href={item.href} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center hover:text-wood">
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {store && (store.shopeeUrl || store.tiktokUrl) && (
+                <div>
+                  <p className="font-serif text-lg">An Chi trên sàn thương mại</p>
+                  <MarketplaceLinks
+                    shopeeUrl={store.shopeeUrl}
+                    tiktokUrl={store.tiktokUrl}
+                    medium="footer"
+                    content="gian-hang"
+                    className="mt-3"
+                  />
+                </div>
+              )}
             </div>
           )}
         </div>
