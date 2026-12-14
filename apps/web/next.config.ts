@@ -18,7 +18,11 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
-  headers: async () => [{ source: "/:path*", headers: securityHeaders }],
+  headers: async () => [
+    { source: "/:path*", headers: securityHeaders },
+    // File Word mẫu cho tải ở trang tự soạn: khách tìm thấy qua trang chứa nó, không để Google index riêng file
+    { source: "/van-ban/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex" }] },
+  ],
   // Link ngắn in lên bao bì, danh thiếp. Chuyển tạm (307) vì trình duyệt nhớ 308 mãi, đổi trang Zalo, Facebook sau này
   // thì khách cũ vẫn bị đưa về link cũ. Thêm link ngắn mới thì thêm slug vào RESERVED_PAGE_SLUGS (apps/api admin.pages.ts)
   redirects: async () => [

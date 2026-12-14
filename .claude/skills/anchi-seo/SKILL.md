@@ -43,7 +43,7 @@ Tình trạng hiện tại của website ghi ở [docs/web/seo/checklist.md](../
 ## 4. Metadata
 
 - Mỗi trang công khai: title riêng, description 120–158 ký tự cắt theo ranh giới từ, canonical tuyệt đối.
-- Title cả hậu tố không quá khoảng 65 ký tự. Không lặp tên site khi tên trang trùng tên site.
+- Title cả hậu tố không quá khoảng 65 ký tự. Không lặp tên site khi tên trang trùng tên site. `pageMeta` tự gộp khoảng trắng thừa, bỏ đuôi "| An Chi", "| Trầm Hương An Chi" người soạn gõ ở CMS, và không gắn hậu tố khi title đã chứa tên site (12/2026).
 - Đúng một H1 trong HTML server, chứa cụm từ khoá, cùng chủ đề với title.
 - Ảnh OG 1200×630. Sản phẩm có ảnh thì dùng ảnh sản phẩm.
 - Trang riêng tư như giỏ, thanh toán, tra cứu đơn: `noindex`. Page `'use client'` không export được metadata, nên tách page server và component client.
@@ -67,13 +67,14 @@ Tình trạng hiện tại của website ghi ở [docs/web/seo/checklist.md](../
 
 - JSON-LD đi qua một helper `safeJsonLd` để escape `<`: tên sản phẩm chứa `</script>` có thể thành XSS.
 - Dùng đúng loại: Organization, WebSite, Product kèm Offer, BreadcrumbList, Article.
-- Product chỉ xuất khi trang được index (có ảnh và mô tả): Google báo lỗi Product thiếu ảnh. `sameAs` của Organization lấy từ CMS > Thông tin cửa hàng, bỏ link tìm kiếm trên sàn.
+- Product chỉ xuất khi trang được index (có ảnh và mô tả): Google báo lỗi Product thiếu ảnh. `sameAs` của Organization gồm Zalo OA, fanpage (`site.socialProfiles`) và link ở CMS > Thông tin cửa hàng; `shopProfileUrl` bỏ link tìm kiếm và link trang chủ sàn ("https://shopee.vn/"), footer và nút mua trên sàn cũng lọc như vậy. Có địa chỉ thì trang chủ khai `["Organization", "Store"]`, địa chỉ tách thôn, xã, tỉnh bằng `postalAddressLd`.
 - `price`, `priceCurrency`, `availability` khớp đúng thứ hiển thị. Chỉ thêm `aggregateRating`, `review` khi có đánh giá thật hiển thị trên trang.
 - FAQPage và SearchAction không còn đem lại rich result cho site thường. Chỉ giữ khi nội dung hiển thị thật và có ích.
 
 ## 8. Nội dung
 
 - Hub và vệ tinh: mỗi chủ đề một trang hub, liên kết hai chiều với bài và sản phẩm. Không để trang mồ côi.
+- Không đặt link tới trang trả 404 hay trang rỗng: menu, hàng danh mục, hàng chủ đề ẩn danh mục chưa có sản phẩm, chủ đề chưa có bài (`hasProducts`, `hasPosts`); link "Chính sách bảo hành" chỉ hiện khi trang `bao-hanh` đã đăng (`getWarrantyHref`).
 - Chủ đề chưa có bài tới giờ đăng chưa vào sitemap và dùng noindex. Bài hẹn giờ chỉ xuất hiện trong các khối liên quan sau giờ đăng. Trong nội dung bài, chỉ chèn liên kết nội bộ tới URL đã đăng.
 - Viết phần chỉ An Chi có: ảnh thật, nguồn hàng, kinh nghiệm dùng. Mỗi sản phẩm một mô tả riêng, không chép từ nhà cung cấp.
 - Không viết nội dung hứa công dụng chữa bệnh hay tâm linh, theo [anchi-brand](../anchi-brand/SKILL.md).

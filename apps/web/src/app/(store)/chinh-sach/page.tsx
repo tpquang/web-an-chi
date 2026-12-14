@@ -6,7 +6,7 @@ import { aboutHref, accountHref, orderLookupHref, policyHref, privacyHref } from
 import { staticPageMeta } from "@/lib/page-seo";
 import { PRIVACY_EFFECTIVE_LABEL } from "@/lib/privacy";
 import { formatVnd, site } from "@/lib/site";
-import { CUSTOM_LEAD_TIME, customDepositPercent, warrantyHref } from "@/lib/terms";
+import { CUSTOM_LEAD_TIME, customDepositPercent, getWarrantyHref } from "@/lib/terms";
 
 // Chính sách mua hàng: điều khoản khách đồng ý khi đăng nhập, tạo tài khoản hoặc lần đầu thêm vào giỏ (lib/consent.ts).
 // Tiêu đề, mô tả sửa ở CMS > Cài đặt SEO. Phí giao, thời gian giao, đổi trả, cọc lấy từ CMS > Thông tin cửa hàng
@@ -19,7 +19,7 @@ export function generateMetadata() {
 const link = "underline underline-offset-4 hover:text-wood";
 
 export default async function PolicyPage() {
-  const store = await getStore();
+  const [store, warrantyHref] = await Promise.all([getStore(), getWarrantyHref()]);
   const shopName = store.name || site.name;
   const { flatFeeVnd, freeFromVnd, eta } = store.shipping;
   const holdHours = store.paymentHoldHours ?? 24;
@@ -196,11 +196,19 @@ export default async function PolicyPage() {
         <Section title="Bảo hành" id="bao-hanh">
           <p>
             Dụng cụ xông trầm được đổi mới khi nứt vỡ do đóng gói, vận chuyển. Vòng trầm tốc được hỗ trợ thay dây, xâu lại và tư vấn làm sạch, sấy mát, vò hạt
-            khi vòng bị dính ẩm. Phạm vi, chi phí và cách gửi yêu cầu ở{" "}
-            <Link href={warrantyHref} className={link}>
-              Chính sách bảo hành
-            </Link>
-            .
+            khi vòng bị dính ẩm.
+            {warrantyHref ? (
+              <>
+                {" "}
+                Phạm vi, chi phí và cách gửi yêu cầu ở{" "}
+                <Link href={warrantyHref} className={link}>
+                  Chính sách bảo hành
+                </Link>
+                .
+              </>
+            ) : (
+              " Cần bảo hành, bạn gọi hoặc nhắn shop kèm mã đơn hàng và ảnh sản phẩm."
+            )}
           </p>
         </Section>
 

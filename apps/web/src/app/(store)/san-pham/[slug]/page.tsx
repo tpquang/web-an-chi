@@ -19,7 +19,7 @@ import { categoryHref, policyHref, postHref, productHref, productModelHref } fro
 import { notFoundOrRedirect } from "@/lib/redirect";
 import { absoluteImage, absoluteUrl, pageMeta, parseDayRange, safeJsonLd } from "@/lib/seo";
 import { formatDate, formatVnd, site } from "@/lib/site";
-import { warrantyHref } from "@/lib/terms";
+import { getWarrantyHref } from "@/lib/terms";
 import { notOrderableLabel } from "@/lib/product-status";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -59,9 +59,10 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ProductPage({ params }: Props) {
   const product = await loadProduct((await params).slug);
-  const [related, store] = await Promise.all([
+  const [related, store, warrantyHref] = await Promise.all([
     getProducts({ category: product.category.slug, exclude: product.slug, limit: 4 }),
     getStore(),
+    getWarrantyHref(),
   ]);
 
   const url = absoluteUrl(productHref(product.slug));
@@ -269,11 +270,16 @@ export default async function ProductPage({ params }: Props) {
               Chi tiết ở{" "}
               <Link href={`${policyHref}#doi-tra`} className="underline underline-offset-4 hover:text-wood">
                 Chính sách mua hàng
-              </Link>{" "}
-              và{" "}
-              <Link href={warrantyHref} className="underline underline-offset-4 hover:text-wood">
-                Chính sách bảo hành
               </Link>
+              {warrantyHref && (
+                <>
+                  {" "}
+                  và{" "}
+                  <Link href={warrantyHref} className="underline underline-offset-4 hover:text-wood">
+                    Chính sách bảo hành
+                  </Link>
+                </>
+              )}
               .
             </p>
           </section>

@@ -32,7 +32,14 @@ export function HomeBanner({ banner }: { banner: Banner }) {
       <div className="relative lg:col-span-6">
         <div className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-paper-2 lg:aspect-[5/6]">
           {banner.image ? (
-            <Image src={homeImageUrl(banner.image)} alt={banner.image.alt} fill priority sizes="(min-width: 960px) 580px, 100vw" className="object-cover" />
+            // Ảnh banner là phần tử LCP trên điện thoại: tải ngay, ưu tiên cao (Next 16 bỏ priority)
+            <Image
+              src={homeImageUrl(banner.image)}
+              alt={banner.image.alt}
+              fill
+              loading="eager"
+              fetchPriority="high"
+              sizes="(min-width: 960px) 580px, 100vw" className="object-cover" />
           ) : (
             // Chưa có ảnh: hoạ tiết logo mờ, chỗ duy nhất trên trang
             <BrandMark className="absolute top-1/2 left-1/2 size-2/3 -translate-x-1/2 -translate-y-1/2 text-brand opacity-10" />

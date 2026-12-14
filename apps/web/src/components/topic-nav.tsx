@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { PostCategory } from "@/lib/api";
+import { hasPosts, type PostCategory } from "@/lib/api";
 import { postsHref, topicHref } from "@/lib/links";
 
 const chip = "inline-flex min-h-11 items-center rounded-full border px-4 text-sm";
@@ -18,7 +18,7 @@ export function TopicNav({ topics, current }: { topics: PostCategory[]; current?
             Tất cả
           </Link>
         </li>
-        {topics.map((topic) => {
+        {topics.filter((topic) => topic.slug === current || hasPosts(topic)).map((topic) => {
           const active = topic.slug === current;
           return (
             <li key={topic.id}>

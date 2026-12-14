@@ -1,4 +1,4 @@
-import { outboundHref } from "@/lib/links";
+import { outboundHref, shopProfileUrl } from "@/lib/links";
 import { ExternalIcon } from "./icons";
 
 type Props = { shopeeUrl?: string | null; tiktokUrl?: string | null; medium: string; content: string; className?: string };

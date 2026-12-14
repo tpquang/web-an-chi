@@ -36,6 +36,19 @@ export function pagedHref(base: string, page: number) {
   return page <= 1 ? base : `${base}?trang=${page}`;
 }
 
+// Link tới trang của shop trên sàn, mạng xã hội. Trang chủ của sàn ("https://shopee.vn/") hay link tìm kiếm
+// không phải gian hàng của shop: trả null để footer không hiện, JSON-LD sameAs không khai
+export function shopProfileUrl(url: string | null | undefined) {
+  if (!url) return null;
+  try {
+    const target = new URL(url);
+    const isProfile = /^https?:$/.test(target.protocol) && (target.pathname.replace(/\/+$/, "") !== "" || target.search !== "");
+    return isProfile && !target.pathname.includes("/search") ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 // Link ra sàn hay kênh khác gắn UTM theo anchi-growth mục 4
 export function outboundHref(url: string, medium: string, content: string) {
   try {

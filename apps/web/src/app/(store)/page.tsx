@@ -8,9 +8,9 @@ import { Button } from "@/components/ui/button";
 import { PageFrame, Section } from "@/components/ui/layout";
 import { getHome, getPosts, getProducts, getStore } from "@/lib/api";
 import { isPreLaunch, launchAtOf } from "@/lib/launch";
-import { postsHref, productsHref } from "@/lib/links";
+import { postsHref, productsHref, shopProfileUrl } from "@/lib/links";
 import { staticPageMeta } from "@/lib/page-seo";
-import { absoluteUrl, logoLdUrl, safeJsonLd } from "@/lib/seo";
+import { absoluteUrl, logoLdUrl, postalAddressLd, safeJsonLd } from "@/lib/seo";
 import { site } from "@/lib/site";
 
 // Tiêu đề, mô tả sửa ở CMS > Cài đặt SEO. Cụm chính "trầm hương tự nhiên" kèm vùng nguyên liệu, theo docs/web/seo/keyword-map.md
@@ -33,7 +33,8 @@ export default async function HomePage() {
   const jsonLd = [
     {
       "@context": "https://schema.org",
-      "@type": "Organization",
+      // Có địa chỉ thì khai thêm Store để Google nối với cửa hàng ở Hương Khê (tìm kiếm địa phương)
+      "@type": store.address ? ["Organization", "Store"] : "Organization",
       name: site.name,
       url: absoluteUrl("/"),
       description: site.description,
@@ -41,16 +42,20 @@ export default async function HomePage() {
       ...(store.phone ? { telephone: store.phone } : {}),
       ...(store.email ? { email: store.email } : {}),
       ...(store.address
-        ? { address: { "@type": "PostalAddress", streetAddress: store.address, addressCountry: "VN" } }
+        ? { address: postalAddressLd(store.address), image: logoLdUrl }
         : {}),
       ...(store.phone
         ? { contactPoint: { "@type": "ContactPoint", telephone: store.phone, contactType: "customer service", areaServed: "VN", availableLanguage: "vi" } }
         : {}),
       logo: logoLdUrl,
-      // Link tìm kiếm trên sàn không phải trang của shop nên bỏ
-      sameAs: [store.facebookUrl, store.zaloUrl, store.youtubeUrl, store.tiktokUrl, store.shopeeUrl].filter(
-        (url) => url && !url.includes("/search"),
-      ),
+      // Chỉ trang của shop: link tìm kiếm, trang chủ của sàn bị shopProfileUrl bỏ
+      sameAs: [
+        ...new Set(
+          [...site.socialProfiles, store.facebookUrl, store.zaloUrl, store.youtubeUrl, store.tiktokUrl, store.shopeeUrl]
+            .map(shopProfileUrl)
+            .filter((url): url is string => url !== null),
+        ),
+      ],
     },
     { "@context": "https://schema.org", "@type": "WebSite", name: site.name, alternateName: site.shortName, url: absoluteUrl("/"), inLanguage: "vi" },
   ];

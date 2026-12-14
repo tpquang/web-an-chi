@@ -5,7 +5,7 @@ import { ProductGrid } from "@/components/product-card";
 import { PageFrame, PageHeader } from "@/components/ui/layout";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/states";
-import { getCategories, getProducts } from "@/lib/api";
+import { getCategories, getProducts, hasProducts } from "@/lib/api";
 import { categoryHref, pagedHref, productsHref } from "@/lib/links";
 import { staticPageMeta } from "@/lib/page-seo";
 import { parsePage } from "@/lib/seo";
@@ -34,7 +34,7 @@ export default async function ProductsPage({ searchParams }: Props) {
       />
       <nav aria-label="Danh mục sản phẩm" className="mb-8">
         <ul className="flex flex-wrap gap-2">
-          {categories.map((category) => (
+          {categories.filter(hasProducts).map((category) => (
             <li key={category.id}>
               <Link
                 href={categoryHref(category.slug)}

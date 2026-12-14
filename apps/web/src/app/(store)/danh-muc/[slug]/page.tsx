@@ -6,7 +6,7 @@ import { ProductGrid } from "@/components/product-card";
 import { PageFrame, PageHeader, Section } from "@/components/ui/layout";
 import { Pagination } from "@/components/ui/pagination";
 import { EmptyState } from "@/components/ui/states";
-import { getCategories, getCategory, getProducts, PRODUCTS_PER_PAGE } from "@/lib/api";
+import { getCategories, getCategory, getProducts, hasProducts, PRODUCTS_PER_PAGE } from "@/lib/api";
 import { paragraphs } from "@/lib/content";
 import { categoryHref, pagedHref, productHref, productsHref } from "@/lib/links";
 import { notFoundOrRedirect } from "@/lib/redirect";
@@ -42,7 +42,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   const page = parsePage((await searchParams).trang);
   const [products, categories] = await Promise.all([getProducts({ category: category.slug, page }), getCategories()]);
   if (page > products.meta.totalPages) notFound();
-  const others = categories.filter((item) => item.id !== category.id);
+  const others = categories.filter((item) => item.id !== category.id && hasProducts(item));
   const guide = paragraphs(category.guide);
   const itemList =
     products.data.length > 0 && !category.noindex

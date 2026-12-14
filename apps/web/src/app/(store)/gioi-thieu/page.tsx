@@ -7,7 +7,7 @@ import { getStore } from "@/lib/api";
 import { aboutHref, braceletHref, categoryHref, policyHref, postHref, productsHref } from "@/lib/links";
 import { staticPageMeta } from "@/lib/page-seo";
 import { formatVnd, site } from "@/lib/site";
-import { CUSTOM_LEAD_TIME, customDepositPercent, warrantyHref } from "@/lib/terms";
+import { CUSTOM_LEAD_TIME, customDepositPercent, getWarrantyHref } from "@/lib/terms";
 
 // Tiêu đề, mô tả sửa ở CMS > Cài đặt SEO
 export function generateMetadata() {
@@ -20,7 +20,7 @@ const link = "underline underline-offset-4 hover:text-wood";
 const prose = "max-w-[68ch] space-y-4 leading-[1.75]";
 
 export default async function AboutPage() {
-  const store = await getStore();
+  const [store, warrantyHref] = await Promise.all([getStore(), getWarrantyHref()]);
   const { flatFeeVnd, freeFromVnd, eta } = store.shipping;
   const depositPercent = customDepositPercent(store);
 
@@ -132,11 +132,16 @@ export default async function AboutPage() {
           Chi tiết ở{" "}
           <Link href={policyHref} className={link}>
             Chính sách mua hàng
-          </Link>{" "}
-          và{" "}
-          <Link href={warrantyHref} className={link}>
-            Chính sách bảo hành
           </Link>
+          {warrantyHref && (
+            <>
+              {" "}
+              và{" "}
+              <Link href={warrantyHref} className={link}>
+                Chính sách bảo hành
+              </Link>
+            </>
+          )}
           .
         </p>
       </Section>

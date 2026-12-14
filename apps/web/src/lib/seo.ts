@@ -50,11 +50,23 @@ type PageMeta = {
   ogDescription?: string | null;
 };
 
+// Bỏ đuôi thương hiệu người soạn tự gõ ("| An Chi", "– Trầm Hương An Chi") vì layout đã gắn "| Trầm Hương An Chi"
+const brandSuffix = new RegExp(`\\s*[|–—-]\\s*(?:${site.name}|${site.shortName})\\s*$`, "i");
+
+// Title từ CMS có thể thừa khoảng trắng hoặc đã có tên shop. Có tên shop ở giữa thì giữ nguyên, không gắn hậu tố nữa
+function siteTitle(raw: string, absolute?: boolean): Metadata["title"] {
+  const title = raw.replace(/\s+/g, " ").trim();
+  if (absolute) return { absolute: title };
+  const stripped = title.replace(brandSuffix, "");
+  if (stripped.toLowerCase().includes(site.name.toLowerCase())) return { absolute: stripped };
+  return stripped;
+}
+
 export function pageMeta({ title, description, path, noindex, absoluteTitle, image, ogTitle, ogDescription }: PageMeta): Metadata {
   const desc = description ? clampDescription(description) : undefined;
   const ogDesc = ogDescription ? clampDescription(ogDescription, 200) : desc;
   return {
-    title: absoluteTitle ? { absolute: title } : title,
+    title: siteTitle(title, absoluteTitle),
     description: desc,
     alternates: { canonical: absoluteUrl(path) },
     robots: noindex || !site.indexable ? { index: false, follow: true } : undefined,
@@ -86,6 +98,21 @@ export function parseDayRange(text: string | null | undefined): { min: number; m
   if (!match) return null;
   const min = Number(match[1]);
   return { min, max: match[2] ? Number(match[2]) : min };
+}
+
+// Địa chỉ CMS ghi một dòng kiểu "Thôn Tùng Ngọc, Xã Hương Khê, Tỉnh Hà Tĩnh". Tách phần cuối thành tỉnh, phần áp cuối thành
+// xã/huyện để Google hiểu vị trí cửa hàng. Ít hơn 3 phần thì giữ cả dòng làm streetAddress, không đoán
+export function postalAddressLd(address: string) {
+  const parts = address.split(",").map((part) => part.trim()).filter(Boolean);
+  const base = { "@type": "PostalAddress", addressCountry: "VN" };
+  if (parts.length < 3) return { ...base, streetAddress: address.trim() };
+  const strip = (part: string) => part.replace(/^(tỉnh|thành phố|tp\.?|xã|phường|thị trấn|huyện|quận|thị xã)\s+/i, "");
+  return {
+    ...base,
+    streetAddress: parts.slice(0, -2).join(", "),
+    addressLocality: strip(parts[parts.length - 2]),
+    addressRegion: strip(parts[parts.length - 1]),
+  };
 }
 
 export type Crumb ={ name: string; href: string };

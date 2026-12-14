@@ -27,7 +27,8 @@ export async function GET() {
     ...(shown("bracelet") ? [line("Tự thiết kế vòng tay", braceletHref, "chọn từng hạt trầm và charm")] : []),
     "",
     "## Danh mục sản phẩm",
-    ...categories.map((c) => line(c.name, categoryHref(c.slug), c.description)),
+    // Mô tả SEO ngắn, dữ kiện, hợp để AI trích hơn đoạn giới thiệu dài trên trang; chưa có thì dùng mô tả, gộp về một dòng
+    ...categories.map((c) => line(c.name, categoryHref(c.slug), (c.metaDescription ?? c.description)?.replace(/\s+/g, " ").trim())),
     "",
     "## Bài viết",
     ...(shown("posts") ? [line("Tất cả bài viết", postsHref)] : []),

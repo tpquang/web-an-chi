@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ContentPageLink, Store } from "@/lib/api";
-import { contentPageHref } from "@/lib/links";
+import { contentPageHref, shopProfileUrl } from "@/lib/links";
 import { footerNav } from "@/lib/nav";
 import { site } from "@/lib/site";
 import { BrandLogo } from "./brand-mark";
@@ -16,6 +16,8 @@ const socialLinks = [
 // minimal: giỏ và thanh toán không có link dẫn ra ngoài theo anchi-growth luật 4
 // pages: trang tự soạn bật "Hiện ở cuối trang" trong CMS, nối sau các link cố định
 export function SiteFooter({ store, pages = [], minimal }: { store: Store | null; pages?: Pick<ContentPageLink, "title" | "slug">[]; minimal?: boolean }) {
+  const shopeeUrl = shopProfileUrl(store?.shopeeUrl);
+  const tiktokUrl = shopProfileUrl(store?.tiktokUrl);
   const links = [...footerNav, ...pages.map((page) => ({ href: contentPageHref(page.slug), label: page.title }))];
   return (
     <footer className="mt-24 pb-[max(24px,env(safe-area-inset-bottom))] text-sm">
@@ -66,12 +68,12 @@ export function SiteFooter({ store, pages = [], minimal }: { store: Store | null
                   ))}
                 </ul>
               </div>
-              {store && (store.shopeeUrl || store.tiktokUrl) && (
+              {(shopeeUrl || tiktokUrl) && (
                 <div>
                   <p className="font-serif text-lg">An Chi trên sàn thương mại</p>
                   <MarketplaceLinks
-                    shopeeUrl={store.shopeeUrl}
-                    tiktokUrl={store.tiktokUrl}
+                    shopeeUrl={shopeeUrl}
+                    tiktokUrl={tiktokUrl}
                     medium="footer"
                     content="gian-hang"
                     className="mt-3"

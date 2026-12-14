@@ -29,6 +29,11 @@ export type Category = {
   _count?: { products: number };
 };
 
+// Danh mục, chủ đề chưa có gì để xem thì không đặt link trong menu: trang rỗng làm khách hụt và đang noindex.
+// API cũ không trả _count thì coi như có
+export const hasProducts = (category: Pick<Category, "_count">) => (category._count?.products ?? 1) > 0;
+export const hasPosts = (topic: Pick<PostCategory, "_count">) => (topic._count?.posts ?? 1) > 0;
+
 export type ProductStatus = "COMING_SOON" | "ACTIVE" | "PAUSED";
 
 export type Product = {

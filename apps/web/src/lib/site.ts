@@ -5,6 +5,8 @@ export const site = {
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000").replace(/\/$/, ""),
   // Mặc định noindex. Chỉ bản chính thức đặt SITE_INDEXING=on
   indexable: process.env.SITE_INDEXING === "on",
+  // Zalo OA và fanpage chính thức, khai trong JSON-LD sameAs. Phải khớp redirect /zalo, /facebook trong next.config.ts
+  socialProfiles: ["https://zalo.me/25831658046762596", "https://www.facebook.com/profile.php?id=61596529257738"],
 };
 
 const vnd = new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" });
