@@ -6,29 +6,14 @@ import { Button } from "../ui/Button";
 import { Switch } from "../ui/Field";
 import { showToast } from "../ui/Toast";
 
-const KEY = "anchi-cms-compress";
-const readCompress = () => {
-  try {
-    return localStorage.getItem(KEY) !== "off";
-  } catch {
-    return true;
-  }
-};
-
-// Nút chọn ảnh kèm công tắc nén WebP (nhớ lựa chọn trên máy). Trả đường dẫn /api/media/<id>
+// Nút chọn ảnh kèm công tắc nén WebP. Công tắc luôn bật khi mở form, không nhớ "tắt" trên máy,
+// để ảnh gốc nặng không lọt lên chỉ vì lần trước lỡ tắt. Trả đường dẫn /api/media/<id>
 export function ImageUpload({ value, onChange, label = "Tải ảnh", disabled, preview = true }: { value?: string | null; onChange: (path: string, info: UploadedMedia) => void; label?: string; disabled?: boolean; preview?: boolean }) {
   const input = useRef<HTMLInputElement>(null);
   const id = useId();
-  const [compress, setCompress] = useState(readCompress);
+  const [compress, setCompress] = useState(true);
   const [busy, setBusy] = useState(false);
   const [last, setLast] = useState<string | null>(null);
-
-  function toggle(v: boolean) {
-    setCompress(v);
-    try {
-      localStorage.setItem(KEY, v ? "on" : "off");
-    } catch {}
-  }
 
   async function pick(file: File | undefined) {
     if (!file) return;
@@ -55,7 +40,7 @@ export function ImageUpload({ value, onChange, label = "Tải ảnh", disabled, 
         <Button variant="outline" size="sm" loading={busy} disabled={disabled} onClick={() => input.current?.click()}>
           <ImageIcon size={16} /> {value ? "Đổi ảnh" : label}
         </Button>
-        <Switch checked={compress} onChange={toggle} label="Nén sang WebP" disabled={disabled || busy} />
+        <Switch checked={compress} onChange={setCompress} label="Nén sang WebP" disabled={disabled || busy} />
       </div>
       {last && <p className="text-xs text-ink-3" aria-live="polite">Đã tải: {last}</p>}
     </div>

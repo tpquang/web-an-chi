@@ -25,12 +25,13 @@ export function PageHeader({ title, desc, crumbs, actions }: HeaderProps) {
 type SectionProps = { title: string; eyebrow?: string; id?: string; action?: ReactNode; children: ReactNode; className?: string };
 
 // Dòng nhỏ trên tiêu đề, có gạch ngắn phía trước như mẫu trang chủ
-export function Eyebrow({ children, className = "" }: { children: ReactNode; className?: string }) {
+// as="span" khi dòng nhỏ nằm trong một heading (VD H1 banner trang chủ)
+export function Eyebrow({ children, className = "", as: Tag = "p" }: { children: ReactNode; className?: string; as?: "p" | "span" }) {
   return (
-    <p className={`flex items-center gap-3 text-[13px] font-medium tracking-wide text-wood ${className}`}>
+    <Tag className={`flex items-center gap-3 text-[13px] font-medium tracking-wide text-wood ${className}`}>
       <span aria-hidden className="h-px w-6 bg-current" />
       {children}
-    </p>
+    </Tag>
   );
 }
 

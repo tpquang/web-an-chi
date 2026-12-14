@@ -203,6 +203,10 @@ if [ "${SKIP_SSL:-0}" != "1" ]; then
   certbot --nginx --non-interactive --agree-tos --redirect -m "$EMAIL" \
     -d "$DOMAIN" -d "www.${DOMAIN}" -d "$CMS_DOMAIN" \
     || echo "Chưa xin được HTTPS. Kiểm tra DNS đã trỏ về VPS chưa rồi chạy lại script."
+  # certbot --redirect sinh khối cổng 80 chuyển http://www sang https://www, thành 2 bước redirect.
+  # Sửa để http://www về thẳng https://<tên miền gốc> trong 1 bước
+  D="$DOMAIN" perl -0pi -e 's/(if \(\$host = www\.\Q$ENV{D}\E\) \{\s*return 301 https:\/\/)\$host/$1$ENV{D}/g' "$NGINX_CONF"
+  nginx -t && systemctl reload nginx
 fi
 
 log "Xong"

@@ -1,6 +1,6 @@
 ---
 name: anchi-media
-description: Quy tắc ảnh và mô hình 3D An Chi gồm tải ảnh lên CMS, nén WebP tuỳ chọn, giới hạn dung lượng, nơi lưu file nhị phân, cache, alt, ảnh vân vật liệu hạt, file .glb cho charm và sản phẩm, dựng 3D bằng code hay tải từ CMS, ngân sách polygon và texture. Dùng khi thêm chỗ tải ảnh hoặc file, sửa nén ảnh, thêm mô hình 3D, sửa trình xem 3D, ảnh vân vật liệu, kể cả khi người dùng chỉ nói "cho up ảnh", "thêm 3D", "ảnh nặng quá".
+description: Quy tắc ảnh và mô hình 3D An Chi gồm tải ảnh lên CMS, nén WebP mặc định, giới hạn dung lượng, nơi lưu file nhị phân, cache, alt, ảnh vân vật liệu hạt, file .glb cho charm và sản phẩm, dựng 3D bằng code hay tải từ CMS, ngân sách polygon và texture. Dùng khi thêm chỗ tải ảnh hoặc file, sửa nén ảnh, thêm mô hình 3D, sửa trình xem 3D, ảnh vân vật liệu, kể cả khi người dùng chỉ nói "cho up ảnh", "thêm 3D", "ảnh nặng quá".
 ---
 
 # An Chi Media
@@ -9,11 +9,11 @@ description: Quy tắc ảnh và mô hình 3D An Chi gồm tải ảnh lên CMS,
 
 | Loại | Nơi tải | Xử lý ở CMS | Lưu |
 |---|---|---|---|
-| Ảnh sản phẩm, bài viết, trang nội dung | `ImageUpload` (`apps/cms/src/components/media`) | Tuỳ chọn nén: cạnh dài ≤ 2000px, WebP, nhắm ≤ 600 KB | `MediaImage`, đường dẫn `/api/media/<id>` |
+| Ảnh sản phẩm, bài viết, trang nội dung | `ImageUpload` (`apps/cms/src/components/media`) | Mặc định nén (tắt được từng lần): cạnh dài ≤ 2000px, WebP, nhắm ≤ 600 KB | `MediaImage`, đường dẫn `/api/media/<id>` |
 | Banner, slide trang chủ | Cấu hình trang chủ | Nén theo khung hiển thị | `SiteImage`, tự xoá khi không còn dùng |
 | Ảnh vân vật liệu hạt | Trang ảnh vân | Cắt vuông 1024px, WebP | `BeadTexture` |
 
-- Mọi chỗ tải ảnh mới dùng lại `ImageUpload` và `uploadMedia` (`apps/cms/src/lib/media.ts`), có công tắc **Nén sang WebP** (máy nhớ lựa chọn). Không viết bộ nén thứ hai.
+- Mọi chỗ tải ảnh mới dùng lại `ImageUpload` và `uploadMedia` (`apps/cms/src/lib/media.ts`), có công tắc **Nén sang WebP**, luôn bật khi mở form và không nhớ lựa chọn "tắt" trên máy (12/2026, audit SEO thấy ảnh bìa gốc 1,1 MB trên production). Chỉ tắt khi cần giữ ảnh gốc, cho riêng lần tải đó. Không viết bộ nén thứ hai.
 - Giới hạn: file gốc ≤ 25 MB trước khi nén; gửi lên ≤ 8 MB. Số ở CMS (`MEDIA`) và API (`MEDIA_SPEC`) phải khớp nhau.
 - API kiểm byte đầu file (`lib/image.ts`), không tin `content-type` hay đuôi file. Chỉ nhận WebP, PNG, JPEG.
 - File đã tải không bao giờ bị sửa: muốn đổi ảnh thì tải ảnh mới, lấy id mới. Nhờ vậy route đọc trả `cache-control: public, max-age=31536000, immutable`.
