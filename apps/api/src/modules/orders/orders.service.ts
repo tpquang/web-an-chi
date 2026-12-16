@@ -22,6 +22,7 @@ import {
   designSnapshot,
   maxBuildable,
   priceBracelet,
+  stockSlugs,
 } from "../bracelet/bracelet.service.js";
 import { logEvent } from "./order-flow.js";
 
@@ -90,7 +91,7 @@ type LineProblem = "UNAVAILABLE" | "COMING_SOON" | "PAUSED" | "OUT_OF_STOCK" | "
 
 export async function quoteCart(items: CartItems) {
   const wanted = mergeItems(items);
-  const beadSlugs = [...new Set(wanted.flatMap((item) => item.design?.beads ?? []))];
+  const hasDesign = wanted.some((item) => item.design);
   const [products, beads, store] = await Promise.all([
     prisma.product
       .findMany({
@@ -98,7 +99,8 @@ export async function quoteCart(items: CartItems) {
         include: { images: { orderBy: { position: "asc" }, take: 1 }, category: { select: { name: true } } },
       })
       .then((rows) => withLiveStock(prisma, rows)),
-    beadSlugs.length ? activeBeads(beadSlugs) : Promise.resolve([]),
+    // Cả bảng hạt đang bán (vài chục dòng): hạt chủ, hạt tua của chuỗi chọn theo cỡ nên có thể không nằm trên vòng
+    hasDesign ? activeBeads() : Promise.resolve([]),
     getStore(),
   ]);
   const bySlug = new Map(products.map((product) => [product.slug, product]));
@@ -111,7 +113,7 @@ export async function quoteCart(items: CartItems) {
       const priced = priceBracelet(design, beadBySlug);
       if (!priced) return { slug, quantity, problem: "UNAVAILABLE" as LineProblem, product: null, lineTotalVnd: 0, design: null };
       const stock = maxBuildable(design, beadBySlug, reserved);
-      for (const [bead, count] of countBeads(design)) reserved.set(bead, (reserved.get(bead) ?? 0) + count * Math.min(quantity, stock));
+      for (const [bead, count] of countBeads(design, beadBySlug)) reserved.set(bead, (reserved.get(bead) ?? 0) + count * Math.min(quantity, stock));
       const problem: LineProblem | null =
         // Khách xâu dài ngắn tuỳ ý (quấn dư vòng cũng được), chỉ chặn khi thiếu hàng
         stock === 0 ? "OUT_OF_STOCK"
@@ -209,10 +211,10 @@ export function orderCode(now = new Date()) {
 }
 
 
-// Dòng giỏ đã báo giá quy ra dòng trừ kho
+// Dòng giỏ đã báo giá quy ra dòng trừ kho. Vòng tự thiết kế trừ cả hạt chủ và hạt tua
 function orderStockItems(lines: Awaited<ReturnType<typeof quoteCart>>["lines"]): StockItem[] {
   return lines.flatMap(({ product, quantity, design }) =>
-    !product ? [] : [{ productId: design ? null : product.id, beads: design ? design.beads : null, quantity, label: product.name }],
+    !product ? [] : [{ productId: design ? null : product.id, beads: design ? stockSlugs(design) : null, quantity, label: product.name }],
   );
 }
 

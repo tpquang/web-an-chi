@@ -15,6 +15,7 @@
     "db:seed:initial": "prisma db seed -- --initial",
     "db:seed:products": "prisma db seed -- --products",
     "db:seed:pages": "tsx prisma/seed-pages.ts",
+    "db:seed:beads": "tsx prisma/seed-beads.ts",
     "db:deploy": "prisma migrate deploy"
   },
   "dependencies": {

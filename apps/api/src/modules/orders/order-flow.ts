@@ -10,6 +10,7 @@ import {
 import { prisma } from "../../lib/prisma.js";
 import { applyStock, stockNeeds } from "../../lib/stock.js";
 import { HttpError } from "../../middleware/errors.js";
+import { stockSlugs } from "../bracelet/bracelet.service.js";
 
 // Luật vòng đời đơn, một nơi cho web, CMS và việc nền. Xem docs/web/plans/order-flow-2026-11.md
 // Mọi thay đổi trạng thái, tiền, huỷ đều ghi OrderEvent
@@ -90,11 +91,6 @@ export async function suggestedRefund(tx: Tx, order: Order) {
   return Math.max(0, order.paidVnd - (keepDeposit ? Math.min(order.depositVnd, order.paidVnd) : 0));
 }
 
-function beadList(design: Prisma.JsonValue | null) {
-  const list = (design as { beads?: unknown } | null)?.beads;
-  return Array.isArray(list) ? list.filter((slug): slug is string => typeof slug === "string") : null;
-}
-
 // Cộng lại kho theo các dòng sổ kho của đơn, để trả đúng thứ đã trừ kể cả khi công thức đã đổi
 async function returnOrderStock(tx: Tx, orderId: string, note: string) {
   const rows = await tx.stockMovement.groupBy({ by: ["materialId", "productId"], where: { orderId }, _sum: { quantity: true } });
@@ -110,7 +106,7 @@ async function returnOrderStock(tx: Tx, orderId: string, note: string) {
 
 async function takeOrderStock(tx: Tx, orderId: string, note: string) {
   const items = await tx.orderItem.findMany({ where: { orderId } });
-  const stock = items.map((item) => ({ productId: item.productId, beads: beadList(item.design), quantity: item.quantity, label: item.productName }));
+  const stock = items.map((item) => ({ productId: item.productId, beads: stockSlugs(item.design), quantity: item.quantity, label: item.productName }));
   await applyStock(tx, await stockNeeds(tx, stock), -1, { orderId, note });
 }
 

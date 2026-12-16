@@ -1,5 +1,7 @@
 "use client";
 
+import { accentLines, accentText } from "@/lib/bracelet";
+import { formatVnd } from "@/lib/site";
 import { Checkbox, Field, Textarea } from "../ui/field";
 import type { BraceletState } from "./use-bracelet";
 
@@ -16,15 +18,19 @@ export function BraceletOptions({ state }: { state: BraceletState }) {
 
 // Chuỗi 108 hạt: hạt chủ và tua, mặc định có. Loại vòng (vòng đơn hay chuỗi) chọn ở phần cài đặt, không đổi giữa chừng
 export function BraceletAccent({ state }: { state: BraceletState }) {
-  const { rules, wraps } = state;
-  if (wraps === 1) return null;
+  const { rules, beads, mainBead, mala } = state;
+  if (!mala) return null;
+  // Tính cả khi chưa tick để khách thấy giá trước khi chọn
+  const parts = accentLines(rules, beads, mainBead);
+  const vnd = parts.reduce((sum, line) => sum + line.vnd, 0);
   return (
     <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-md border border-line-strong bg-surface p-3 text-sm has-checked:border-wood has-checked:bg-wood-soft has-focus-visible:outline-2 has-focus-visible:outline-wood">
       <input type="checkbox" checked={state.accent} onChange={(e) => state.setAccent(e.target.checked)} className="mt-0.5 accent-(--wood)" />
       <span>
         <span className="font-medium">Hạt chủ và tua</span>
         <span className="block text-ink-3">
-          Một hạt lớn làm điểm nhấn, treo hai dây tua mỗi dây 3 hạt. Thêm {rules.mala.accentBeads} hạt {state.mainBead ? `${state.mainBead.sizeMm} mm ` : ""}cùng loại trầm.
+          Hạt chủ làm điểm nhấn, treo hai dây tua mỗi dây 3 hạt. Thêm {accentText(parts)} cùng loại trầm
+          {vnd > 0 && <span className="text-wood tabular-nums"> (+{formatVnd(vnd)})</span>}.
         </span>
       </span>
     </label>

@@ -1,74 +1,74 @@
 "use client";
 
-import { beadTitle, cm } from "@/lib/bracelet";
+import { accentText, beadMix, beadTitle, cm } from "@/lib/bracelet";
 import { formatVnd } from "@/lib/site";
 import { useState } from "react";
-import { MinusIcon, PlusIcon, SlidersIcon } from "../icons";
+import { PlusIcon, SlidersIcon } from "../icons";
 import { Button } from "../ui/button";
 import { useLaunchLabel } from "../launch/launch-clock";
 import { BraceletAccent, BraceletNotes, FitChoice } from "./bracelet-options";
 import type { BraceletState } from "./use-bracelet";
-
-const stepButton = "inline-flex size-11 flex-none items-center justify-center rounded-md border border-line-strong hover:border-wood disabled:opacity-50";
+import { WristSlider, WristStepper } from "./wrist-input";
 
 // Ô cổ tay: compact cho thanh trên của sheet điện thoại. Cột phải máy tính gọn hai dòng thông tin,
-// bấm nút cài đặt mới mở phần chỉnh số đo
+// bấm nút cài đặt mới mở phần chỉnh số đo. Vòng đơn: cổ tay khuyên dùng tính từ hạt đang xâu (cộng đúng cỡ từng hạt,
+// trừ độ thoáng kiểu đeo), nút trừ cộng bớt thêm một hạt. Chuỗi 108 hạt có số hạt cố định nên không chỉnh cổ tay (chủ shop chốt 12/2026)
 export function WristSize({ state, compact }: { state: BraceletState; compact?: boolean }) {
-  const { rules, wristCm, setWristCm, targetMm, easeCm, mainBead } = state;
+  const { rules, wristCm, setWristCm, lengthMm, easeCm, mainBead, mala, stepBead } = state;
   const [open, setOpen] = useState(false);
-  // Chuỗi 108 hạt quấn nhiều vòng: số hạt cố định, chỉ vòng đơn mới có cỡ khuyên dùng
-  const mala = state.wraps > 1;
   const { min, max } = rules.wristCm;
   const value = `${wristCm.toLocaleString("vi-VN")} cm`;
-  const stepper = (
-    <div role="group" aria-label="Chu vi cổ tay" className="flex flex-1 items-center gap-2">
-      <button type="button" aria-label="Giảm 0,5 cm" onClick={() => setWristCm(wristCm - 0.5)} disabled={wristCm <= min} className={stepButton}>
-        <MinusIcon />
-      </button>
-      <output aria-live="polite" className="flex min-h-11 min-w-0 flex-1 items-center justify-center rounded-md border border-line bg-surface text-lg tabular-nums">
-        {value}
-      </output>
-      <button type="button" aria-label="Tăng 0,5 cm" onClick={() => setWristCm(wristCm + 0.5)} disabled={wristCm >= max} className={stepButton}>
-        <PlusIcon />
-      </button>
-    </div>
+
+  if (mala) {
+    // Điện thoại: khung 3D đã ghi số hạt và chiều dài chuỗi, nhường chỗ cho vòng
+    if (compact) return null;
+    return (
+      <section aria-labelledby="co-tay" className="rounded-xl border border-line bg-surface p-4 text-sm text-ink-2 tabular-nums">
+        <h2 id="co-tay" className="text-ink-2">
+          Chuỗi <span className="font-semibold text-ink">{rules.mala.beads} hạt{mainBead ? ` ${mainBead.sizeMm} mm` : ""}</span>
+        </h2>
+        <p className="mt-0.5">Dài {cm(lengthMm)} cm, quấn nhiều vòng quanh cổ tay. Số hạt cố định nên không cần đo cổ tay.</p>
+      </section>
+    );
+  }
+
+  const size = stepBead ? ` ${stepBead.sizeMm} mm` : "";
+  const stepper = (className?: string) => (
+    <WristStepper
+      value={wristCm}
+      onDecrease={() => state.stepWrist(-1)}
+      onIncrease={() => state.stepWrist(1)}
+      canDecrease={state.canShrink}
+      canIncrease={state.canGrow}
+      decreaseLabel={`Bớt một hạt${size}`}
+      increaseLabel={`Thêm một hạt${size}`}
+      className={className}
+    />
   );
 
   if (compact) {
     return (
       <div className="flex items-center gap-3 rounded-lg bg-paper-2 p-2 pl-3">
         <span className="flex-none text-sm text-ink-2">Cổ tay</span>
-        {stepper}
-        {/* Chuỗi quấn nhiều vòng có số hạt cố định nên không có cỡ khuyên dùng */}
-        {!mala && (
-          <p className="flex-none text-right text-xs text-ink-3">
-            Khuyên dùng
-            <span className="block text-lg font-semibold text-wood tabular-nums">{cm(targetMm)} cm</span>
-          </p>
-        )}
+        {stepper("flex-1")}
+        <p className="flex-none text-right text-xs text-ink-3">
+          Vòng dài
+          <span className="block text-lg font-semibold text-wood tabular-nums">{cm(lengthMm)} cm</span>
+        </p>
       </div>
     );
   }
-
-  const beads = mainBead ? `${Math.round(targetMm / mainBead.sizeMm)} hạt ${mainBead.sizeMm} mm` : null;
 
   return (
     <section aria-labelledby="co-tay" className="rounded-xl border border-line bg-surface p-4">
       <div className="flex items-center gap-3">
         <div className="min-w-0 flex-1 text-sm text-ink-2 tabular-nums" aria-live="polite">
-          <h2 id="co-tay">
-            Cổ tay <span className="font-semibold text-ink">{value}</span>
+          <h2 id="co-tay" className="text-ink-2">
+            Cổ tay khuyên dùng <span className="font-semibold text-ink">{value}</span>
           </h2>
-          {mala ? (
-            <p className="mt-0.5">
-              Chuỗi {rules.mala.beads} hạt{mainBead ? ` ${mainBead.sizeMm} mm` : ""}, quấn {state.wraps} vòng
-            </p>
-          ) : (
-            <p className="mt-0.5">
-              Khuyên dùng <span className="font-semibold text-wood">{cm(targetMm)} cm</span>
-              {beads && ` (${beads})`}
-            </p>
-          )}
+          <p className="mt-0.5">
+            Vòng dài <span className="font-semibold text-wood">{cm(lengthMm)} cm</span> ({beadMix(state.ringBeads)})
+          </p>
         </div>
         <button
           type="button"
@@ -83,17 +83,11 @@ export function WristSize({ state, compact }: { state: BraceletState; compact?: 
       </div>
       {open && (
         <div id="co-tay-chi-tiet" className="mt-4 flex flex-col gap-3 border-t border-line pt-4">
-          <p className="text-sm text-ink-2">Chu vi cổ tay của bạn</p>
-          {stepper}
-          <div aria-hidden className="mt-1 h-1.5 overflow-hidden rounded-full bg-paper-2">
-            <div className="h-full rounded-full bg-wood" style={{ width: `${((wristCm - min) / (max - min)) * 100}%` }} />
-          </div>
-          <p aria-hidden className="flex justify-between text-xs text-ink-3 tabular-nums">
-            <span>{min} cm</span>
-            <span>{max} cm</span>
-          </p>
+          <p className="text-sm text-ink-2">Chu vi cổ tay, từ cỡ em bé tới người lớn. Nút trừ, cộng bớt hoặc thêm một hạt{size}, thanh kéo tự thêm bớt hạt cho vừa.</p>
+          {stepper()}
+          <WristSlider value={wristCm} min={min} max={max} step={0.1} onChange={setWristCm} />
           <FitChoice state={state} />
-          {!mala && <p className="text-sm text-ink-2">Cỡ khuyên dùng đã cộng {easeCm.toLocaleString("vi-VN")} cm cho thoáng tay.</p>}
+          <p className="text-sm text-ink-2">Cổ tay khuyên dùng bằng chiều dài vòng (cộng đúng cỡ từng hạt) trừ {easeCm.toLocaleString("vi-VN")} cm cho thoáng tay.</p>
           <p className="text-sm text-ink-3">Quấn thước dây sát cổ tay, ngay dưới xương cổ tay, đọc số chỗ hai đầu gặp nhau.</p>
         </div>
       )}
@@ -175,7 +169,7 @@ export function BraceletSummary({ state, salesOpen, preorder }: { state: Bracele
           ))}
           {state.accentCount > 0 && (
             <>
-              <dt className="text-ink-2">Hạt chủ và tua ({state.accentCount} hạt)</dt>
+              <dt className="text-ink-2">Hạt chủ và tua ({accentText(state.accentParts)})</dt>
               <dd className="text-right">{formatVnd(state.accentVnd)}</dd>
             </>
           )}
@@ -193,12 +187,18 @@ export function BraceletSummary({ state, salesOpen, preorder }: { state: Bracele
 
 // Lỗi chặn lưu tô đỏ; lệch cỡ tay chỉ là gợi ý, vòng vẫn lưu được
 export function FitStatus({ state, className }: { state: BraceletState; className: string }) {
-  const { problem, hint } = state;
+  const { problem, hint, mala, rules } = state;
+  // Vòng đơn vừa dải cổ tay: ghi luôn chiều dài và cổ tay khuyên dùng theo kiểu đeo đang chọn
   return (
     <p role="status" className={`${className} ${problem ? "text-err" : hint ? "text-warn" : "text-ok"}`}>
-      {problem ?? hint ?? "Vòng đã vừa cỡ tay."}
+      {problem ?? hint ?? (mala ? `Chuỗi đủ ${rules.mala.beads} hạt.` : fitText(state))}
     </p>
   );
+}
+
+function fitText({ lengthMm, wristCm, fit, rules }: BraceletState) {
+  const fitName = rules.fits.find((f) => f.id === fit)?.name.toLowerCase();
+  return `Vòng dài ${cm(lengthMm)} cm, vừa cổ tay ${wristCm.toLocaleString("vi-VN")} cm${fitName ? ` khi đeo ${fitName}` : ""}.`;
 }
 
 // Đang sửa một vòng trong giỏ: báo cho khách và cho thôi sửa

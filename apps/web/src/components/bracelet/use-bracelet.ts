@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import type { Bead, BraceletRules } from "@/lib/api";
-import { cm } from "@/lib/bracelet";
+import { accentLines, cm, malaBead, malaSizeNote, wristPreset } from "@/lib/bracelet";
 import { BRACELET_EDIT_PARAM as EDIT_PARAM } from "@/lib/links";
 import { type BraceletDesign, type BraceletGift, cart, readCart } from "@/lib/cart";
 import { openCartDrawer } from "@/lib/cart-drawer";
@@ -10,10 +10,8 @@ import { withConsent } from "@/lib/consent";
 import { showToast } from "../ui/toast";
 import type { SceneItem } from "./bracelet-scene";
 
-// Vòng vừa khi chiều dài lệch không quá khoảng này so với cỡ cần
-const FIT_TOLERANCE_MM = 5;
-// Chuỗi quấn được coi là đúng số vòng khi lệch không quá chừng này vòng: dây thun giãn hoặc chùng bù phần lẻ
-const WRAP_TOLERANCE = 0.4;
+// Cổ tay mặc định khi mới vào. Chuỗi 108 hạt không chỉnh cổ tay (số hạt cố định) nên tay mẫu đeo thử chuỗi luôn dùng cỡ này
+const START_WRIST_CM = 15;
 // Số bước hoàn tác giữ lại
 const HISTORY = 50;
 // Bản nháp vòng đang thiết kế, tải lại trang hay quay lại sau vẫn còn
@@ -29,16 +27,17 @@ const ringItem = (slug: string): RingItem => ({ key: ++nextKey, slug });
 export function useBracelet(rules: BraceletRules, beads: Bead[]) {
   const bySlug = useMemo(() => new Map(beads.map((bead) => [bead.slug, bead])), [beads]);
   const firstBead = beads.find((bead) => bead.kind === "BEAD" && bead.sizeMm === 8 && bead.stock > 0) ?? beads.find((bead) => bead.kind === "BEAD");
-  const startWristCm = 15;
   const startFit = rules.fits[1] ?? rules.fits[0];
   // Vòng mẫu khi mới vào: hạt trầm 8 mm vừa cỡ tay mặc định
   const initialRing = () =>
-    firstBead ? Array.from({ length: Math.round(((startWristCm + startFit.easeCm) * 10) / firstBead.sizeMm) }, () => ringItem(firstBead.slug)) : [];
+    firstBead ? Array.from({ length: Math.round(((START_WRIST_CM + startFit.easeCm) * 10) / firstBead.sizeMm) }, () => ringItem(firstBead.slug)) : [];
 
   const [ring, setRingState] = useState<RingItem[]>(initialRing);
   const [history, setHistory] = useState<{ ring: RingItem[]; wraps: number }[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
-  const [wristCm, setWristCmState] = useState(startWristCm);
+  // Số đo cổ tay khách nhập ở form khởi tạo hoặc thanh kéo. Vòng đơn hiển thị cổ tay tính từ hạt (wristCm bên dưới),
+  // số này chỉ còn dùng cho chuỗi 108 hạt và khi vòng chưa có hạt
+  const [wristInput, setWristInput] = useState(START_WRIST_CM);
   const [fit, setFitState] = useState(startFit.id);
   const [cord, setCord] = useState(rules.cords[0].id);
   // 1 là vòng một tầng; 3 hoặc 4 là chuỗi 108 hạt quấn quanh cổ tay
@@ -63,7 +62,7 @@ export function useBracelet(rules: BraceletRules, beads: Bead[]) {
     setSelected(null);
     setWrapsState(d.wraps && d.wraps > 1 ? d.wraps : 1);
     setAccent(d.accent ?? false);
-    if (d.wristCm >= rules.wristCm.min && d.wristCm <= rules.wristCm.max) setWristCmState(d.wristCm);
+    if (d.wristCm >= rules.wristCm.min && d.wristCm <= rules.wristCm.max) setWristInput(d.wristCm);
     if (rules.fits.some((f) => f.id === d.fit)) setFitState(d.fit);
     if (rules.cords.some((c) => c.id === d.cord)) setCord(d.cord);
     setGift(d.gift ?? {});
@@ -93,15 +92,6 @@ export function useBracelet(rules: BraceletRules, beads: Bead[]) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Mỗi thay đổi ghi lại bản nháp
-  useEffect(() => {
-    if (!ready) return;
-    const draft: Draft = { beads: ring.map((i) => i.slug), cord, fit, wristCm, wraps, accent, gift, note, editing };
-    try {
-      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
-    } catch {}
-  }, [ready, ring, cord, fit, wristCm, wraps, accent, gift, note, editing]);
-
   // Mọi thay đổi vòng đi qua đây để hoàn tác được
   function setRing(next: RingItem[]) {
     setHistory((h) => [...h.slice(-HISTORY + 1), { ring, wraps }]);
@@ -121,49 +111,49 @@ export function useBracelet(rules: BraceletRules, beads: Bead[]) {
 
   const lengthMm = ringBeads.reduce((sum, bead) => sum + bead.sizeMm, 0);
   const easeCm = rules.fits.find((f) => f.id === fit)?.easeCm ?? 1;
+  // Vòng đơn: cổ tay khuyên dùng tính từ chính các hạt đang xâu, cộng đúng cỡ từng hạt nên vòng so le nhiều cỡ vẫn đúng,
+  // rồi trừ độ thoáng của kiểu đeo. Thêm, bớt, đổi hạt hay hoàn tác thì số đo đổi theo. Chuỗi 108 hạt không chỉnh cổ tay
+  const { min: minWrist, max: maxWrist } = rules.wristCm;
+  const fitWristCm = Math.round((lengthMm / 10 - easeCm) * 10) / 10;
+  const wristCm = mala || ring.length === 0 ? wristInput : Math.min(maxWrist, Math.max(minWrist, fitWristCm));
   const targetMm = Math.round((wristCm + easeCm) * 10);
-  const diff = lengthMm - targetMm;
+
+  // Mỗi thay đổi ghi lại bản nháp
+  useEffect(() => {
+    if (!ready) return;
+    const draft: Draft = { beads: ring.map((i) => i.slug), cord, fit, wristCm, wraps, accent, gift, note, editing };
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+    } catch {}
+  }, [ready, ring, cord, fit, wristCm, wraps, accent, gift, note, editing]);
   const beadCount = ringBeads.filter((bead) => bead.kind === "BEAD").length;
   const charmCount = ring.length - beadCount;
-  // Số vòng chuỗi quấn được trên cổ tay này
-  const turns = lengthMm / Math.max(targetMm, 1);
   // Trần chung rules.maxBeads (200) hạt và charm; ngoài ra khách xâu dài ngắn tuỳ ý
   const maxItems = rules.maxBeads;
   // Hạt chính là hạt trầm dùng nhiều nhất, để tự lấp đầy và ước số hạt
   const mainBead = ringBeads.filter((bead) => bead.kind === "BEAD").sort((a, b) => (counts.get(b.slug) ?? 0) - (counts.get(a.slug) ?? 0))[0] ?? firstBead;
 
-  // Hạt chủ và tua: thêm chừng này hạt cùng loại hạt chính
-  const accentCount = mala && accent && mainBead ? rules.mala.accentBeads : 0;
-  const accentVnd = accentCount * (mainBead?.priceVnd ?? 0);
+  // Hạt chủ và tua: thêm hạt theo cỡ trong rules (1 hạt 8 mm, 6 hạt 6 mm), cùng loại trầm với hạt chính
+  const accentParts = useMemo(() => (mala && accent ? accentLines(rules, beads, mainBead) : []), [mala, accent, rules, beads, mainBead]);
+  const accentCount = accentParts.reduce((sum, line) => sum + line.count, 0);
+  const accentVnd = accentParts.reduce((sum, line) => sum + line.vnd, 0);
   const beadsVnd = ringBeads.reduce((sum, bead) => sum + bead.priceVnd, 0) + accentVnd;
   const totalVnd = beadsVnd + rules.feeVnd;
 
-  // Gợi ý cho vừa tay: chỉ để khách tham khảo, không chặn lưu vòng
+  // Gợi ý cho vừa tay: chỉ để khách tham khảo, không chặn lưu vòng. Chuỗi 108 hạt không xét cổ tay, chỉ xét số hạt,
+  // rồi nhắc khi hạt chính khác cỡ khuyên dùng (8 mm vẫn đặt được nhưng không khuyên dùng)
   const malaHint = () => {
     if (beadCount !== rules.mala.beads) return `Chuỗi cần đúng ${rules.mala.beads} hạt trầm, đang có ${beadCount} hạt.`;
     if (charmCount > rules.mala.maxCharms) return `Chuỗi gắn tối đa ${rules.mala.maxCharms} charm.`;
-    if (Math.abs(turns - wraps) <= WRAP_TOLERANCE) return null;
-    const best = mainBead && malaBead(wraps, targetMm, mainBead);
-    const hint = best && best.sizeMm !== mainBead?.sizeMm ? `Chọn hạt ${best.sizeMm} mm để quấn ${wraps} vòng.` : "Chuỗi này chưa hợp cỡ tay, bạn đổi cỡ hạt hoặc chọn vòng đơn.";
-    return `Hạt ${mainBead?.sizeMm} mm quấn được khoảng ${turns.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} vòng trên cổ tay ${wristCm.toLocaleString("vi-VN")} cm. ${hint}`;
+    return mainBead ? malaSizeNote(rules, mainBead) : null;
   };
   const hint = mala
     ? malaHint()
-    : diff < -FIT_TOLERANCE_MM ? `Còn thiếu ${cm(-diff)} cm để vừa cổ tay ${wristCm.toLocaleString("vi-VN")} cm.`
-    : diff > FIT_TOLERANCE_MM ? `Vòng dư ${cm(diff)} cm so với cổ tay, vẫn đặt được nếu bạn muốn đeo rộng hoặc quấn thêm.`
+    : ring.length && fitWristCm < minWrist ? `Vòng dài ${cm(lengthMm)} cm, chưa đủ cho cổ tay nhỏ nhất ${minWrist} cm. Bạn thêm hạt cho đủ.`
+    : fitWristCm > maxWrist ? `Vòng dài ${cm(lengthMm)} cm, dài hơn cổ tay ${maxWrist} cm. Vẫn đặt được nếu bạn muốn đeo rộng hoặc quấn thêm.`
     : null;
   // Chỉ chặn lưu khi vòng trống. Thiếu hạt vẫn đặt được: đơn thành đơn chờ chuẩn bị, shop nhập thêm hạt rồi xâu
   const problem = ring.length === 0 ? "Vòng chưa có hạt nào." : null;
-
-  // Hạt cùng loại trầm có cỡ quấn gần đúng số vòng nhất. Ưu tiên hạt còn hàng, rồi hạt cùng phân loại
-  function malaBead(n: number, target: number, current: Bead) {
-    const grade = current.slug.replace(/^.*?\d+mm/, "");
-    const keptMm = ring.reduce((sum, item) => sum + (bySlug.get(item.slug)?.kind === "BEAD" ? 0 : (bySlug.get(item.slug)?.sizeMm ?? 0)), 0);
-    const score = (bead: Bead) => Math.abs((rules.mala.beads * bead.sizeMm + keptMm) / target - n);
-    return beads
-      .filter((bead) => bead.kind === "BEAD" && bead.material === current.material)
-      .sort((a, b) => score(a) - score(b) || Number(b.stock > 0) - Number(a.stock > 0) || Number(b.slug.endsWith(grade)) - Number(a.slug.endsWith(grade)))[0];
-  }
 
   // Dòng tóm tắt: gộp hạt trùng loại, giữ thứ tự xuất hiện trên vòng
   const lines = [...counts].flatMap(([slug, count]) => {
@@ -195,16 +185,9 @@ export function useBracelet(rules: BraceletRules, beads: Bead[]) {
     setSelected(ring.length > 1 ? Math.min(index, ring.length - 2) : null);
   }
 
-  // Lấp đầy bằng hạt chính cho tới khi vừa cỡ tay, giữ nguyên các charm đã đặt
+  // Lấp đầy bằng hạt chính cho tới khi vừa cỡ tay, giữ nguyên các charm đã đặt. Chuỗi 108 hạt có số hạt cố định, không lấp
   function autoFill(target = targetMm) {
-    if (!mainBead) return;
-    // Chuỗi giữ đủ 108 hạt; cổ tay đổi thì đổi cỡ hạt cho vừa số vòng quấn
-    if (mala) {
-      const best = malaBead(wraps, target, mainBead);
-      if (best && best.slug !== mainBead.slug) rebuild(best.slug, wraps, target);
-      else if (beadCount !== rules.mala.beads) rebuild(mainBead.slug, wraps, target);
-      return;
-    }
+    if (!mainBead || mala) return;
     const next = [...ring];
     let length = lengthMm;
     while (length + mainBead.sizeMm / 2 < target && next.length < maxItems) {
@@ -250,23 +233,40 @@ export function useBracelet(rules: BraceletRules, beads: Bead[]) {
     const target = Math.round((wrist + ease) * 10);
     const count = n > 1 ? rules.mala.beads : Math.min(rules.maxBeads, Math.max(rules.minBeads, Math.round(target / bead.sizeMm)));
     setWrapsState(n);
-    setWristCmState(wrist);
+    setWristInput(wrist);
     setFitState(fitId);
     setRing(Array.from({ length: count }, () => ringItem(slug)));
     setSelected(null);
   }
 
+  // Sang chuỗi thì dùng cỡ hạt khuyên dùng cho chuỗi (6 mm), cùng loại trầm với hạt chính
   function setWraps(n: number) {
     if (!mainBead || n === wraps) return;
     setWrapsState(n);
-    rebuild(n > 1 ? (malaBead(n, targetMm, mainBead)?.slug ?? mainBead.slug) : mainBead.slug, n, targetMm);
+    rebuild(n > 1 ? (malaBead(rules, beads, mainBead.material) ?? mainBead).slug : mainBead.slug, n, targetMm);
   }
 
-  // Đổi cỡ tay thì thêm bớt hạt chính cho vừa luôn, khách không phải tự đếm
+  // Đổi cỡ tay thì thêm bớt hạt chính cho vừa luôn, khách không phải tự đếm. Chuỗi 108 hạt không chỉnh cổ tay
   function setWristCm(value: number) {
-    const wrist = Math.min(rules.wristCm.max, Math.max(rules.wristCm.min, Math.round(value * 2) / 2));
-    setWristCmState(wrist);
+    if (mala) return;
+    const wrist = Math.min(maxWrist, Math.max(minWrist, Math.round(value * 10) / 10));
+    setWristInput(wrist);
     autoFill(Math.round((wrist + easeCm) * 10));
+  }
+
+  // Nút trừ, cộng ở ô cổ tay vòng đơn: mỗi lần bớt hoặc thêm một hạt chính, cổ tay khuyên dùng đổi đúng bằng cỡ hạt đó.
+  // Không bước theo 0,5 cm vì hạt 10 mm thì nửa phân không đủ thêm một hạt
+  const stepBead = mala ? undefined : mainBead;
+  const canGrow = !!stepBead && ring.length < maxItems && fitWristCm < maxWrist;
+  const canShrink = !!stepBead && counts.has(stepBead.slug) && (lengthMm - stepBead.sizeMm) / 10 - easeCm >= minWrist - 1e-9;
+  function stepWrist(dir: 1 | -1) {
+    if (!stepBead || !(dir > 0 ? canGrow : canShrink)) return;
+    if (dir > 0) setRing([...ring, ringItem(stepBead.slug)]);
+    else {
+      const index = ring.findLastIndex((item) => item.slug === stepBead.slug);
+      setRing(ring.filter((_, i) => i !== index));
+    }
+    setSelected(null);
   }
 
   function setFit(id: string) {
@@ -344,7 +344,11 @@ export function useBracelet(rules: BraceletRules, beads: Bead[]) {
 
   return {
     rules, beads, ring, sceneItems, ringBeads, counts, lines, selected, setSelected,
-    wristCm, setWristCm, fit, setFit, cord, setCord, wraps, setWraps, turns, accent: mala && accent, setAccent, accentCount, accentVnd,
+    wristCm, setWristCm, stepWrist, canGrow, canShrink, stepBead, fit, setFit, cord, setCord, wraps, mala, setWraps, accent: mala && accent, setAccent, accentParts, accentCount, accentVnd,
+    // Cổ tay của tay mẫu khi đeo thử: chuỗi 108 hạt không chỉnh cổ tay nên dùng cỡ mặc định
+    handWristCm: mala ? START_WRIST_CM : wristCm,
+    // Tay mẫu là tay người lớn: vòng cỡ trẻ em (gần mốc Trẻ em hơn Người lớn) thu tay mẫu nhỏ quá mức nên không cho đeo thử
+    canTryOn: wristPreset(mala ? START_WRIST_CM : wristCm).id === "adult",
     lengthMm, targetMm, easeCm, mainBead, totalVnd, problem, hint, editing, stopEditing, restored, canUndo: history.length > 0,
     insert, move, removeAt, autoFill, swapMain, undo, reset, addToCart, setup, gift, setGift, note, setNote,
   };

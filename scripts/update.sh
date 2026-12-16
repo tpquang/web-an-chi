@@ -8,6 +8,8 @@
 #   SEED_PRODUCTS=1  chỉ nạp danh mục, nguyên liệu, sản phẩm theo file seed (db:seed:products), kể cả gỡ danh mục trong
 #               removedCategories. Không đụng đợt nhập, tồn kho, bài viết, cấu hình. Sửa sản phẩm trên CMS sau lần chép
 #               gần nhất sẽ bị file ghi đè.
+#   SEED_BEADS=1  đưa hạt trang thiết kế vòng về bảng trong apps/api/prisma/seed-beads.ts (db:seed:beads): giá hạt, tồn kho
+#               và giá vốn nguyên liệu hạt, tạm ẩn hạt khác. Tồn kho hạt bị đặt lại đúng số trong bảng (ghi sổ kho ADJUST).
 #   NO_PULL=1   không git pull, build đúng code đang có trong thư mục
 set -euo pipefail
 
@@ -73,6 +75,10 @@ fi
 if [ "${SEED_PRODUCTS:-0}" = "1" ]; then
   log "Nạp sản phẩm theo file seed"
   npm run db:seed:products -w @an-chi/api
+fi
+if [ "${SEED_BEADS:-0}" = "1" ]; then
+  log "Đặt bảng hạt vòng theo seed-beads"
+  npm run db:seed:beads -w @an-chi/api
 fi
 
 # Next prerender trang lúc build nên API phải chạy trước khi build web

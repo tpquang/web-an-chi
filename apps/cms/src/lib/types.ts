@@ -222,6 +222,8 @@ export type BraceletDesignSnapshot = {
   wristCm?: number;
   wraps?: number;
   accent?: boolean;
+  // Hạt chủ và hạt tua theo cỡ (đơn từ 12/2026), kho trừ cả các hạt này
+  accentBeads?: { role: string; slug: string; name: string; sizeMm: number; priceVnd: number; count: number }[];
   lengthMm?: number;
   gift?: { box?: boolean; wrap?: boolean; card?: string };
   note?: string;

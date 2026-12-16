@@ -11,9 +11,10 @@ import { Button, buttonClass } from "../ui/button";
 import { Tag } from "../ui/tag";
 import { BeadPicker } from "./bead-picker";
 import { BraceletOptions } from "./bracelet-options";
-import { BraceletSetup, SetupBar } from "./bracelet-setup";
+import { BraceletSetup } from "./bracelet-setup";
 import { BraceletSummary, EditingNotice, FitStatus, WristSize } from "./bracelet-summary";
 import type { SceneHandle } from "./bracelet-scene";
+import { SetupBar } from "./setup-bar";
 import { type BraceletSetupValues, useBracelet } from "./use-bracelet";
 
 // three.js chỉ nạp ở trang này và sau khi có trình duyệt
@@ -38,7 +39,7 @@ const chipTransform = (x: number, y: number, touch: boolean) =>
 const desktop = "(min-width: 960px)";
 const SHEET_HASH = "#thiet-ke";
 const action =
-  "inline-flex size-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface/90 text-ink transition-colors duration-(--d-fast) hover:border-wood disabled:opacity-50 aria-pressed:border-wood aria-pressed:text-wood lg:size-auto lg:min-h-11 lg:bg-transparent lg:px-3 lg:text-sm lg:whitespace-nowrap";
+  "inline-flex size-11 items-center justify-center gap-2 rounded-full border border-line-strong bg-surface/90 text-ink transition-colors duration-(--d-fast) hover:border-wood disabled:opacity-50 disabled:hover:border-line-strong aria-pressed:border-wood aria-pressed:text-wood lg:size-auto lg:min-h-11 lg:bg-transparent lg:px-3 lg:text-sm lg:whitespace-nowrap";
 
 export function BraceletDesigner({
   rules,
@@ -86,6 +87,14 @@ export function BraceletDesigner({
     if (state.restored) setConfigured(true);
   }, [state.restored]);
   const wristLabel = `${state.wristCm.toLocaleString("vi-VN")} cm`;
+  // Tay mẫu đeo thử: vòng đơn theo cổ tay khách nhập, chuỗi 108 hạt (không chỉnh cổ tay) theo cỡ mặc định
+  const handLabel = `${state.handWristCm.toLocaleString("vi-VN")} cm`;
+  // Vòng cỡ trẻ em thì tắt Đeo thử (chủ shop chốt 12/2026): tay mẫu người lớn thu nhỏ quá mức nhìn sai.
+  // Đang đeo thử mà bớt hạt xuống cỡ trẻ em thì tự thôi đeo, thêm lại hạt tới cỡ người lớn thì đeo tiếp
+  const tryOn = onHand && state.canTryOn;
+  const tryOnHelp = state.canTryOn
+    ? "Bấm Đeo thử để xem vòng trên bàn tay theo cỡ cổ tay của bạn."
+    : "Vòng cỡ trẻ em nhỏ hơn tay mẫu người lớn nên tạm tắt Đeo thử.";
   // Chip đi theo con trỏ khi kéo hạt từ kho; vào khung 3D thì chip mờ đi, nhường cho hạt 3D
   const [dragging, setDragging] = useState<{
     bead: Bead;
@@ -256,7 +265,8 @@ export function BraceletDesigner({
         <div className="flex flex-col gap-3 lg:hidden">
           <p className="text-ink-2">
             {state.wraps > 1 ? `Chuỗi ${ring.length} hạt quấn ${state.wraps} vòng` : `Vòng ${ring.length} hạt`}
-            {mainBead ? `, ${mainBead.material} ${mainBead.sizeMm} mm` : ""}, cổ tay {wristLabel}.
+            {mainBead ? `, ${mainBead.material} ${mainBead.sizeMm} mm` : ""}
+            {state.mala ? "." : `, cổ tay ${wristLabel}.`}
           </p>
           <button ref={opener} type="button" onClick={openSheet} aria-expanded={open} className={buttonClass({ size: "lg", block: true })}>
             Tiếp tục thiết kế
@@ -332,11 +342,11 @@ export function BraceletDesigner({
               onSelect={setSelected}
               onMove={state.move}
               onRemove={state.removeAt}
-              label={`${state.wraps > 1 ? `Chuỗi ${ring.length} hạt quấn ${state.wraps} vòng` : `Vòng ${ring.length} hạt`}, dài ${cm(lengthMm)} cm${onHand ? `, đeo trên bàn tay mẫu cổ tay ${wristLabel}` : ""}`}
+              label={`${state.wraps > 1 ? `Chuỗi ${ring.length} hạt quấn ${state.wraps} vòng` : `Vòng ${ring.length} hạt`}, dài ${cm(lengthMm)} cm${tryOn ? `, đeo trên bàn tay mẫu cổ tay ${handLabel}` : ""}`}
               wraps={state.wraps}
               accent={state.accent}
-              onHand={onHand}
-              wristCm={state.wristCm}
+              onHand={tryOn}
+              wristCm={state.handWristCm}
             />
             {/* Số hạt góc trái, cỡ hạt và chiều dài góc phải, để giữa vòng trống cho hạt */}
             <dl className="pointer-events-none absolute inset-x-3 top-3 flex items-start justify-between gap-2 text-sm tabular-nums">
@@ -352,15 +362,14 @@ export function BraceletDesigner({
                 <dd>
                   {mainBead ? `${mainBead.sizeMm} mm · ` : ""}
                   {cm(lengthMm)} cm
-                  {state.wraps > 1 ? ` · ≈ ${state.turns.toLocaleString("vi-VN", { maximumFractionDigits: 1 })} vòng` : ""}
                 </dd>
               </div>
             </dl>
 
             {/* Tay mẫu phóng theo số đo cổ tay khách nhập, ghi rõ cỡ để khách không nhầm là tay thật */}
-            {onHand && !selectedBead && (
+            {tryOn && !selectedBead && (
               <p aria-hidden className="pointer-events-none absolute bottom-3 left-3 rounded-full bg-surface/90 px-3 py-1 text-sm shadow-e1 tabular-nums">
-                Tay mẫu: cổ tay <span className="font-semibold">{wristLabel}</span>
+                Tay mẫu: cổ tay <span className="font-semibold">{handLabel}</span>
               </p>
             )}
 
@@ -424,9 +433,11 @@ export function BraceletDesigner({
             </button>
             <button
               type="button"
-              aria-pressed={onHand}
+              aria-pressed={tryOn}
+              disabled={!state.canTryOn}
+              title={state.canTryOn ? undefined : tryOnHelp}
               onClick={() => {
-                setOnHand(!onHand);
+                setOnHand(!tryOn);
                 setSelected(null);
               }}
               className={action}
@@ -465,8 +476,8 @@ export function BraceletDesigner({
               className="absolute inset-x-3 top-28 flex items-start gap-2 rounded-lg border border-line bg-surface p-4 text-sm text-ink-2 shadow-e2 lg:hidden"
             >
               <ul className="flex-1 list-disc space-y-1.5 pl-4">
-                <li>Chạm hạt hoặc charm để thêm vào vòng, hoặc kéo thả vào đúng vị trí trên vòng.</li>
-                <li>Bấm Đeo thử để xem vòng trên bàn tay theo cỡ cổ tay của bạn.</li>
+                <li>Chạm hạt để thêm vào vòng, hoặc kéo thả vào đúng vị trí trên vòng.</li>
+                <li>{tryOnHelp}</li>
                 <li>Kéo hạt trên vòng ra xa để bỏ, kéo chỗ trống để xoay.</li>
               </ul>
               <button
@@ -483,7 +494,7 @@ export function BraceletDesigner({
             id="huong-dan-vong"
             className="sr-only lg:not-sr-only lg:text-center lg:text-sm lg:text-ink-3"
           >
-            Kéo hạt hoặc charm thả vào vị trí trên vòng, hoặc bấm để thêm vào sau hạt đang chọn. Muốn đổi loại vòng, cỡ hạt hay cổ tay thì bấm Cài đặt lại. Bấm Đeo thử để xem vòng trên bàn tay theo cỡ cổ tay của bạn. Gắp hạt trên vòng kéo ra xa để bỏ, kéo chỗ trống để xoay.
+            Kéo hạt thả vào vị trí trên vòng, hoặc bấm để thêm vào sau hạt đang chọn. Muốn đổi loại vòng, cỡ hạt hay cổ tay thì bấm Cài đặt lại. {tryOnHelp} Gắp hạt trên vòng kéo ra xa để bỏ, kéo chỗ trống để xoay.
             Bàn phím: mũi tên để chọn hạt, Shift + mũi tên để dời, Delete để
             xoá.
           </p>

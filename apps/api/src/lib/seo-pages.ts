@@ -51,7 +51,7 @@ export const SEO_PAGES = [
     absoluteTitle: false,
     title: "Tự thiết kế vòng tay trầm hương",
     description:
-      "Chọn từng hạt trầm tốc, trầm sánh, trầm chìm nước, charm bạc, vàng và hạt đá, xếp vòng 3D theo cỡ cổ tay, xem giá ngay và đặt hàng tại Trầm Hương An Chi.",
+      "Chọn từng hạt trầm hương theo cỡ, xếp vòng 3D vừa cổ tay người lớn hoặc em bé, hoặc chuỗi 108 hạt, xem giá ngay và đặt hàng tại Trầm Hương An Chi.",
   },
   {
     key: "about",

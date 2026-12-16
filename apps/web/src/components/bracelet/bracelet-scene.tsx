@@ -174,6 +174,53 @@ function geometry(bead: Bead) {
   return g;
 }
 
+// Kho hạt và form khởi tạo: hạt chưa có ảnh chụp từ CMS (texture.thumb) thì chụp tạm hạt 3D bằng đúng vật liệu, khuôn hạt
+// của cảnh này (vân gỗ vẽ canvas, hoặc ảnh vân nếu đã có), tới khi shop tải ảnh vân chính thức. Một renderer tạm, chụp xong
+// huỷ ngay. Lỗ xâu nằm ngang như hạt trên dây, hạt đầy khung. Trả ảnh PNG nền trong theo slug
+export async function beadSnapshots(beads: Bead[], px = 160): Promise<Map<string, string>> {
+  const shots = new Map<string, string>();
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+  try {
+    renderer.setPixelRatio(1);
+    renderer.setSize(px, px, false);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    const scene = new THREE.Scene();
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env;
+    scene.add(new THREE.HemisphereLight(0xfff4e6, 0x3a2a1f, 0.9));
+    const sun = new THREE.DirectionalLight(0xffe2c0, 1.6);
+    sun.position.set(9, 12, 6);
+    scene.add(sun);
+    const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+    // Khoảng cách để hạt tròn chiếm 92% khung
+    const fit = 1 / Math.sin(Math.atan(0.92 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))));
+    const view = new THREE.Vector3(1, 0.35, 0.2).normalize();
+    for (const bead of beads) {
+      const mat = material(bead);
+      // Có ảnh vân thì chờ ảnh về (material tự gắn ảnh trước), lỗi mạng thì chụp vân giả sau 5 giây
+      if (bead.texture) await new Promise<void>((done) => (photo(bead.texture!, () => done()), setTimeout(done, 5000)));
+      const geo = geometry(bead);
+      geo.computeBoundingSphere();
+      const mesh = new THREE.Mesh(geo, mat);
+      scene.add(mesh);
+      camera.position.copy(view).multiplyScalar(geo.boundingSphere!.radius * fit);
+      camera.lookAt(0, 0, 0);
+      renderer.render(scene, camera);
+      shots.set(bead.slug, renderer.domElement.toDataURL("image/png"));
+      scene.remove(mesh);
+      geo.dispose();
+      mat.dispose();
+    }
+    env.dispose();
+    pmrem.dispose();
+  } finally {
+    renderer.dispose();
+    renderer.forceContextLoss();
+  }
+  return shots;
+}
+
 // Trạng thái hiển thị của một hạt, tính bằng toạ độ cực để hạt trượt theo cung tròn
 type Entry = {
   key: number;

@@ -373,8 +373,16 @@ export type BraceletRules = {
   maxLengthMm: number;
   minBeads: number;
   maxBeads: number;
-  // Chuỗi 108 hạt quấn nhiều vòng quanh cổ tay
-  mala: { beads: number; wraps: number[]; maxCharms: number; maxLengthMm: number; accentBeads: number };
+  // Chuỗi 108 hạt quấn nhiều vòng quanh cổ tay. accentBeads: hạt chủ và hạt tua tính thêm theo cỡ, cùng loại trầm với hạt chính.
+  // recommendedSizeMm: cỡ hạt khuyên dùng cho chuỗi, chọn chuỗi thì tự đổi sang cỡ này
+  mala: {
+    beads: number;
+    wraps: number[];
+    maxCharms: number;
+    maxLengthMm: number;
+    recommendedSizeMm: number;
+    accentBeads: { name: string; sizeMm: number; count: number }[];
+  };
   feeVnd: number;
   leadTime: string;
   cords: { id: string; name: string }[];

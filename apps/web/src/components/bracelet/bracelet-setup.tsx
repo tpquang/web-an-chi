@@ -2,31 +2,34 @@
 
 import { useEffect, useRef, useState } from "react";
 import type { Bead } from "@/lib/api";
-import { beadTab, cm } from "@/lib/bracelet";
+import { WRIST_PRESETS, cm, isTramBead, malaBead, malaSizeNote, wristPreset } from "@/lib/bracelet";
 import { formatVnd } from "@/lib/site";
-import { MinusIcon, PlusIcon } from "../icons";
 import { Button } from "../ui/button";
+import { useBeadSnapshots } from "./use-bead-snapshots";
 import type { BraceletSetupValues, BraceletState } from "./use-bracelet";
+import { WristSlider, WristStepper } from "./wrist-input";
 
-const steps = ["Loại vòng", "Hạt trầm", "Cổ tay"] as const;
+// Chuỗi 108 hạt có số hạt cố định nên bỏ bước cổ tay
+const STEPS = ["Loại vòng", "Hạt trầm", "Cổ tay"] as const;
 
-const option =
-  "flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border border-line-strong bg-surface p-3 text-left transition-colors duration-(--d-fast) hover:border-wood has-checked:border-wood has-checked:bg-wood-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wood";
-const stepButton = "inline-flex size-11 flex-none items-center justify-center rounded-md border border-line-strong hover:border-wood disabled:opacity-50";
+const optionBase =
+  "flex min-h-11 cursor-pointer rounded-lg border border-line-strong bg-surface transition-colors duration-(--d-fast) hover:border-wood has-checked:border-wood has-checked:bg-wood-soft has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wood";
+const option = `${optionBase} items-center gap-3 p-3 text-left`;
+// Ô cỡ hạt: cỡ trên, giá dưới, ba ô một hàng kể cả màn 320px
+const sizeOption = `${optionBase} flex-col items-center justify-center gap-0.5 px-2 py-3 text-center tabular-nums`;
 
-// Form khởi tạo vòng theo bước: loại vòng, hạt trầm (cỡ rồi loại), cổ tay và kiểu đeo. Xong mới vào thiết kế.
+// Form khởi tạo vòng theo bước: loại vòng, hạt trầm (loại trầm rồi cỡ), cổ tay và kiểu đeo (chỉ vòng đơn). Xong mới vào thiết kế.
 // Giá trị mở sẵn theo vòng đang có, để "Cài đặt lại" chỉ cần sửa chỗ muốn đổi
 export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(values: BraceletSetupValues): void }) {
   const { rules, beads } = state;
-  const tram = beads.filter((bead) => bead.kind === "BEAD" && beadTab(bead) === "tram");
-  const sizes = [...new Set(tram.map((bead) => bead.sizeMm))].sort((a, b) => a - b);
+  const tram = beads.filter(isTramBead);
+  const shots = useBeadSnapshots(beads);
   const start = state.mainBead && tram.some((b) => b.slug === state.mainBead!.slug) ? state.mainBead : (tram.find((b) => b.stock > 0) ?? tram[0]);
 
   const [step, setStep] = useState(0);
   // Hướng trượt: tiến thì nội dung vào từ phải, lùi thì vào từ trái
   const [forward, setForward] = useState(true);
   const [wraps, setWraps] = useState(state.wraps);
-  const [size, setSize] = useState(start?.sizeMm ?? sizes[0]);
   const [slug, setSlug] = useState(start?.slug ?? "");
   const [wrist, setWrist] = useState(state.wristCm);
   const [fitId, setFitId] = useState(state.fit);
@@ -39,20 +42,29 @@ export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(
     heading.current?.focus();
   }, [step]);
 
-  const ofSize = tram.filter((bead) => bead.sizeMm === size);
+  const steps = wraps > 1 ? STEPS.slice(0, 2) : STEPS;
   const bead = tram.find((b) => b.slug === slug);
+  // Mỗi loại trầm một lựa chọn (thẻ có ảnh hạt), rồi các cỡ của loại đó kèm giá mỗi hạt
+  const materials = [...new Map(tram.map((b) => [b.material, b])).values()];
+  const ofMaterial = tram.filter((b) => b.material === bead?.material).sort((a, b) => a.sizeMm - b.sizeMm);
   const ease = rules.fits.find((f) => f.id === fitId)?.easeCm ?? 0;
   const targetMm = Math.round((wrist + ease) * 10);
   const { min, max } = rules.wristCm;
 
-  function pickSize(next: number) {
-    setSize(next);
-    // Giữ loại trầm đang chọn nếu có cỡ này, không thì lấy loại đầu tiên còn hàng
-    const current = tram.find((b) => b.slug === slug);
-    const same = ofSizeOf(next).find((b) => b.material === current?.material) ?? ofSizeOf(next).find((b) => b.stock > 0) ?? ofSizeOf(next)[0];
+  // Chọn chuỗi thì tự đổi sang cỡ hạt khuyên dùng cho chuỗi (6 mm), quay về vòng đơn thì trả hạt lúc mở form.
+  // Khách chủ động chọn cỡ khác ở bước hạt vẫn được, kèm câu nhắc
+  function pickWraps(n: number) {
+    setWraps(n);
+    const next = n > 1 ? malaBead(rules, tram, bead?.material) : start;
+    if (next) setSlug(next.slug);
+  }
+
+  // Đổi loại trầm: chuỗi lấy cỡ khuyên dùng; vòng đơn giữ cỡ đang chọn nếu loại mới có cỡ đó, không thì lấy cỡ còn hàng đầu tiên
+  function pickMaterial(material: string) {
+    const list = tram.filter((b) => b.material === material);
+    const same = wraps > 1 ? malaBead(rules, list) : (list.find((b) => b.sizeMm === bead?.sizeMm) ?? list.find((b) => b.stock > 0) ?? list[0]);
     if (same) setSlug(same.slug);
   }
-  const ofSizeOf = (s: number) => tram.filter((b) => b.sizeMm === s);
 
   function go(next: number) {
     setForward(next > step);
@@ -89,7 +101,7 @@ export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(
             <fieldset className="flex flex-col gap-2">
               <legend className="sr-only">Loại vòng</legend>
               <label className={option}>
-                <input type="radio" name="loai-vong" checked={wraps === 1} onChange={() => setWraps(1)} className="accent-(--wood)" />
+                <input type="radio" name="loai-vong" checked={wraps === 1} onChange={() => pickWraps(1)} className="accent-(--wood)" />
                 <span>
                   <span className="block font-medium">Vòng đơn</span>
                   <span className="block text-sm text-ink-3">Một vòng quanh cổ tay, số hạt theo cỡ tay của bạn.</span>
@@ -97,12 +109,14 @@ export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(
               </label>
               {rules.mala.wraps.map((n) => (
                 <label key={n} className={option}>
-                  <input type="radio" name="loai-vong" checked={wraps === n} onChange={() => setWraps(n)} className="accent-(--wood)" />
+                  <input type="radio" name="loai-vong" checked={wraps === n} onChange={() => pickWraps(n)} className="accent-(--wood)" />
                   <span>
                     <span className="block font-medium">
                       Chuỗi {rules.mala.beads} hạt quấn {n} vòng
                     </span>
-                    <span className="block text-sm text-ink-3">Đủ {rules.mala.beads} hạt, quấn nhiều vòng quanh cổ tay.</span>
+                    <span className="block text-sm text-ink-3">
+                      Đủ {rules.mala.beads} hạt, quấn nhiều vòng quanh cổ tay. Khuyên dùng hạt {rules.mala.recommendedSizeMm} mm.
+                    </span>
                   </span>
                 </label>
               ))}
@@ -112,79 +126,91 @@ export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(
 
         {step === 1 && (
           <>
-            <StepTitle ref={heading} n={2} title="Chọn cỡ hạt và loại trầm" />
-            <fieldset className="flex flex-col gap-2">
-              <legend className="mb-1 text-sm font-medium">Cỡ hạt</legend>
-              <div className="flex gap-2">
-                {sizes.map((s) => (
-                  <label key={s} className={`${option} flex-1 justify-center tabular-nums`}>
-                    <input type="radio" name="co-hat" checked={size === s} onChange={() => pickSize(s)} className="sr-only" />
-                    {s} mm
-                  </label>
-                ))}
-              </div>
-            </fieldset>
+            <StepTitle ref={heading} n={2} title="Chọn loại trầm và cỡ hạt" />
             <fieldset className="flex flex-col gap-2">
               <legend className="mb-1 text-sm font-medium">Loại trầm</legend>
               <div className="grid gap-2 sm:grid-cols-2">
-                {ofSize.map((b) => (
-                  <label key={b.slug} className={option}>
-                    <input type="radio" name="loai-tram" checked={slug === b.slug} onChange={() => setSlug(b.slug)} className="sr-only" />
-                    <BeadThumb bead={b} />
+                {materials.map((b) => (
+                  <label key={b.material} className={option}>
+                    <input type="radio" name="loai-tram" checked={bead?.material === b.material} onChange={() => pickMaterial(b.material)} className="sr-only" />
+                    <BeadThumb bead={b} shot={shots.get(b.slug)} />
                     <span className="min-w-0">
                       <span className="block font-medium">{b.material}</span>
-                      <span className="block text-sm text-wood tabular-nums">{`${formatVnd(b.priceVnd)} / hạt`}</span>
+                      {b.note && <span className="block text-sm text-ink-3">{b.note}</span>}
                     </span>
                   </label>
                 ))}
               </div>
             </fieldset>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm font-medium">Cỡ hạt, giá mỗi hạt</legend>
+              <div className="grid grid-cols-3 gap-2">
+                {ofMaterial.map((b) => (
+                  <label key={b.slug} className={sizeOption}>
+                    <input type="radio" name="co-hat" checked={slug === b.slug} onChange={() => setSlug(b.slug)} className="sr-only" />
+                    <span className="font-medium">{b.sizeMm} mm</span>
+                    <span className="text-sm text-wood">{formatVnd(b.priceVnd)}</span>
+                    {wraps > 1 && b.sizeMm === rules.mala.recommendedSizeMm && <span className="text-xs text-ink-3">Khuyên dùng</span>}
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+            {/* Chuỗi không qua bước cổ tay: báo luôn độ dài để khách hình dung */}
+            {wraps > 1 && bead && (
+              <p aria-live="polite" className="rounded-lg bg-paper-2 p-4 text-sm text-ink-2 tabular-nums">
+                {malaSizeNote(rules, bead, true) ??
+                  `Chuỗi ${rules.mala.beads} hạt ${bead.sizeMm} mm dài khoảng ${cm(rules.mala.beads * bead.sizeMm)} cm, quấn nhiều vòng quanh cổ tay.`}{" "}
+                Số hạt cố định nên không cần đo cổ tay.
+              </p>
+            )}
           </>
         )}
 
         {step === 2 && (
           <>
             <StepTitle ref={heading} n={3} title="Kích thước cổ tay" />
-            <div className="flex flex-col gap-2">
-              <p className="text-sm text-ink-2">Chu vi cổ tay của bạn</p>
-              <div role="group" aria-label="Chu vi cổ tay" className="flex max-w-80 items-center gap-2">
-                <button type="button" aria-label="Giảm 0,5 cm" onClick={() => setWrist(Math.max(min, wrist - 0.5))} disabled={wrist <= min} className={stepButton}>
-                  <MinusIcon />
-                </button>
-                <output aria-live="polite" className="flex min-h-11 flex-1 items-center justify-center rounded-md border border-line bg-paper text-lg tabular-nums">
-                  {wrist.toLocaleString("vi-VN")} cm
-                </output>
-                <button type="button" aria-label="Tăng 0,5 cm" onClick={() => setWrist(Math.min(max, wrist + 0.5))} disabled={wrist >= max} className={stepButton}>
-                  <PlusIcon />
-                </button>
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm font-medium">Vòng cho ai</legend>
+              <div className="grid max-w-96 grid-cols-2 gap-2">
+                {WRIST_PRESETS.map((p) => (
+                  <label key={p.id} className={sizeOption}>
+                    <input type="radio" name="co-tay" checked={wristPreset(wrist).id === p.id} onChange={() => setWrist(p.cm)} className="sr-only" />
+                    <span className="font-medium">{p.label}</span>
+                    <span className="text-sm text-ink-3">khoảng {p.cm} cm</span>
+                  </label>
+                ))}
               </div>
+            </fieldset>
+            <div className="flex max-w-96 flex-col gap-2">
+              <p className="text-sm text-ink-2">Chu vi cổ tay, chỉnh cho đúng số đo nếu bạn đã đo</p>
+              <WristStepper
+                value={wrist}
+                onDecrease={() => setWrist(Math.max(min, wrist - 0.5))}
+                onIncrease={() => setWrist(Math.min(max, wrist + 0.5))}
+                canDecrease={wrist > min}
+                canIncrease={wrist < max}
+                decreaseLabel="Giảm 0,5 cm"
+                increaseLabel="Tăng 0,5 cm"
+                outputClassName="bg-paper"
+              />
+              <WristSlider value={wrist} min={min} max={max} onChange={setWrist} />
               <p className="text-sm text-ink-3">Quấn thước dây sát cổ tay, ngay dưới xương cổ tay, đọc số chỗ hai đầu gặp nhau.</p>
             </div>
-            {wraps === 1 && (
-              <fieldset className="flex flex-col gap-2">
-                <legend className="mb-1 text-sm font-medium">Kiểu đeo</legend>
-                <div className="flex flex-wrap gap-2">
-                  {rules.fits.map((f) => (
-                    <label key={f.id} className={option}>
-                      <input type="radio" name="kieu-deo" checked={fitId === f.id} onChange={() => setFitId(f.id)} className="accent-(--wood)" />
-                      {f.name} (+{f.easeCm.toLocaleString("vi-VN")} cm)
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-            )}
+            <fieldset className="flex flex-col gap-2">
+              <legend className="mb-1 text-sm font-medium">Kiểu đeo</legend>
+              <div className="flex flex-wrap gap-2">
+                {rules.fits.map((f) => (
+                  <label key={f.id} className={option}>
+                    <input type="radio" name="kieu-deo" checked={fitId === f.id} onChange={() => setFitId(f.id)} className="accent-(--wood)" />
+                    {f.name} (+{f.easeCm.toLocaleString("vi-VN")} cm)
+                  </label>
+                ))}
+              </div>
+            </fieldset>
             {bead && (
               <p aria-live="polite" className="rounded-lg bg-paper-2 p-4 text-sm text-ink-2 tabular-nums">
-                {wraps === 1 ? (
-                  <>
-                    Khuyên dùng <span className="font-semibold text-wood">{cm(targetMm)} cm</span>, khoảng {Math.round(targetMm / bead.sizeMm)} hạt {bead.sizeMm} mm.
-                  </>
-                ) : (
-                  <>
-                    Chuỗi {rules.mala.beads} hạt {bead.sizeMm} mm quấn được khoảng{" "}
-                    {((rules.mala.beads * bead.sizeMm) / targetMm).toLocaleString("vi-VN", { maximumFractionDigits: 1 })} vòng trên cổ tay này.
-                  </>
-                )}
+                Vòng dài khoảng <span className="font-semibold text-wood">{cm(targetMm)} cm</span>, {Math.round(targetMm / bead.sizeMm)} hạt {bead.sizeMm} mm. Vào
+                thiết kế, cổ tay khuyên dùng tự đổi theo số hạt bạn thêm bớt.
               </p>
             )}
           </>
@@ -213,90 +239,6 @@ export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(
   );
 }
 
-const segmentOption =
-  "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-3 text-sm whitespace-nowrap text-ink-2 transition-colors duration-(--d-fast) hover:text-ink has-checked:bg-wood has-checked:font-medium has-checked:text-on-wood has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-wood has-disabled:cursor-not-allowed has-disabled:opacity-50";
-
-// Máy tính: cài đặt gọn một hàng nằm trên khu thiết kế. Chọn xong bấm "Dựng lại vòng" mới thay vòng,
-// để khách không mất các hạt đã xếp chỉ vì lỡ bấm. Cổ tay chỉnh ở cột trái, đổi là tự thêm bớt hạt
-export function SetupBar({ state }: { state: BraceletState }) {
-  const { rules, beads } = state;
-  const tram = beads.filter((bead) => bead.kind === "BEAD" && beadTab(bead) === "tram");
-  const sizes = [...new Set(tram.map((bead) => bead.sizeMm))].sort((a, b) => a - b);
-  const current = state.mainBead && tram.some((b) => b.slug === state.mainBead!.slug) ? state.mainBead : tram[0];
-
-  const [wraps, setWraps] = useState(state.wraps);
-  const [slug, setSlug] = useState(current?.slug ?? "");
-  // Vòng đổi từ chỗ khác (hoàn tác, form điện thoại) thì hàng cài đặt theo vòng
-  useEffect(() => {
-    setWraps(state.wraps);
-    if (current) setSlug(current.slug);
-  }, [state.wraps, current?.slug]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const bead = tram.find((b) => b.slug === slug);
-  const size = bead?.sizeMm ?? sizes[0];
-  const ofSize = tram.filter((b) => b.sizeMm === size);
-  const changed = wraps !== state.wraps || slug !== current?.slug;
-
-  function pickSize(next: number) {
-    const list = tram.filter((b) => b.sizeMm === next);
-    const same = list.find((b) => b.material === bead?.material && b.stock > 0) ?? list.find((b) => b.stock > 0) ?? list[0];
-    if (same) setSlug(same.slug);
-  }
-
-  return (
-    <section id="cai-dat-vong" tabIndex={-1} aria-labelledby="cai-dat-vong-tieu-de" className="mb-6 rounded-3xl bg-surface p-4 focus:outline-none">
-      <h2 id="cai-dat-vong-tieu-de" className="sr-only">
-        Cài đặt vòng
-      </h2>
-      <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-        <BarGroup label="Loại vòng">
-          <label className={segmentOption}>
-            <input type="radio" name="bar-loai-vong" checked={wraps === 1} onChange={() => setWraps(1)} className="sr-only" />
-            Vòng đơn
-          </label>
-          {rules.mala.wraps.map((n) => (
-            <label key={n} className={segmentOption}>
-              <input type="radio" name="bar-loai-vong" checked={wraps === n} onChange={() => setWraps(n)} className="sr-only" />
-              {rules.mala.beads} hạt · quấn {n} vòng
-            </label>
-          ))}
-        </BarGroup>
-        <BarGroup label="Cỡ hạt">
-          {sizes.map((s) => (
-            <label key={s} className={`${segmentOption} tabular-nums`}>
-              <input type="radio" name="bar-co-hat" checked={size === s} onChange={() => pickSize(s)} className="sr-only" />
-              {s} mm
-            </label>
-          ))}
-        </BarGroup>
-        <BarGroup label="Loại trầm">
-          {ofSize.map((b) => (
-            <label key={b.slug} className={segmentOption} title={`${formatVnd(b.priceVnd)} / hạt`}>
-              <input type="radio" name="bar-loai-tram" checked={slug === b.slug} onChange={() => setSlug(b.slug)} className="sr-only" />
-              {b.material}
-            </label>
-          ))}
-        </BarGroup>
-        <div className="ml-auto flex items-center gap-3">
-          {changed && <p className="text-sm text-ink-3">Các hạt đang xếp sẽ được thay.</p>}
-          <Button variant="outline" disabled={!changed || !bead} onClick={() => bead && state.setup({ wraps, slug, wrist: state.wristCm, fitId: state.fit })}>
-            Dựng lại vòng
-          </Button>
-        </div>
-      </div>
-    </section>
-  );
-}
-
-function BarGroup({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <fieldset className="flex flex-col gap-1.5">
-      <legend className="mb-1.5 text-xs tracking-widest text-ink-3 uppercase">{label}</legend>
-      <div className="flex flex-wrap gap-1 rounded-lg bg-paper-2 p-1">{children}</div>
-    </fieldset>
-  );
-}
-
 function StepTitle({ ref, n, title }: { ref: React.Ref<HTMLHeadingElement>; n: number; title: string }) {
   return (
     <h3 ref={ref} tabIndex={-1} className="font-serif text-[clamp(26px,3vw,32px)] leading-tight focus:outline-none">
@@ -306,10 +248,12 @@ function StepTitle({ ref, n, title }: { ref: React.Ref<HTMLHeadingElement>; n: n
   );
 }
 
-function BeadThumb({ bead }: { bead: Bead }) {
-  return bead.texture?.thumb ? (
+// Ảnh hạt: ảnh chụp từ CMS, chưa có thì ảnh hạt 3D chụp tạm (useBeadSnapshots), chưa chụp xong thì chấm màu
+function BeadThumb({ bead, shot }: { bead: Bead; shot?: string }) {
+  const src = bead.texture?.thumb ? `/api/bead-textures/${bead.texture.id}/thumb?v=${bead.texture.version}` : shot;
+  return src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={`/api/bead-textures/${bead.texture.id}/thumb?v=${bead.texture.version}`} alt="" width={44} height={44} loading="lazy" decoding="async" className="size-11 flex-none" />
+    <img src={src} alt="" width={44} height={44} loading="lazy" decoding="async" className="size-11 flex-none" />
   ) : (
     <span aria-hidden className="size-9 flex-none rounded-full shadow-e1" style={{ background: bead.color }} />
   );

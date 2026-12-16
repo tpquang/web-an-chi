@@ -24,6 +24,8 @@ export type QuoteLine = {
     wristCm: number;
     wraps?: number;
     accent?: boolean;
+    // Hạt chủ và hạt tua đã tính giá (có khi accent)
+    accentBeads?: { role: string; slug: string; name: string; sizeMm: number; priceVnd: number; count: number }[];
     gift?: { box?: boolean; wrap?: boolean; card?: string };
     note?: string;
     lengthMm: number;

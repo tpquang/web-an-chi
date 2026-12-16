@@ -223,8 +223,9 @@ Mọi endpoint trả byte ảnh: header `content-type` theo mime đã lưu, `cac
 
 ```json
 {
-  "wristCm": { "min": 15, "max": 25 }, "maxLengthMm": 300, "minBeads": 8, "maxBeads": 200,
-  "mala": { "beads": 108, "wraps": [4], "maxCharms": 12, "maxLengthMm": 1400, "accentBeads": 7 },
+  "wristCm": { "min": 8, "max": 25 }, "maxLengthMm": 300, "minBeads": 8, "maxBeads": 200,
+  "mala": { "beads": 108, "wraps": [4], "maxCharms": 12, "maxLengthMm": 1400, "recommendedSizeMm": 6,
+            "accentBeads": [{ "name": "Hạt chủ", "sizeMm": 8, "count": 1 }, { "name": "Hạt tua", "sizeMm": 6, "count": 6 }] },
   "feeVnd": 0, "leadTime": "Khoảng 2 tuần làm vòng, chưa tính thời gian giao",
   "cords": [{ "id": "thun", "name": "Dây thun" }, { "id": "du", "name": "Dây dù thắt nút rút" }, { "id": "cuoc", "name": "Dây cước bọc" }],
   "fits": [{ "id": "om", "name": "Ôm tay", "easeCm": 1 }, { "id": "vua", "name": "Vừa tay", "easeCm": 1.5 }, { "id": "rong", "name": "Rộng", "easeCm": 2 }]
@@ -240,7 +241,7 @@ Input thiết kế vòng (`design`), dùng trong giỏ và đơn:
 | `beads` | mảng slug hạt, mỗi slug 1–80 ký tự, 1–200 phần tử |
 | `cord` | `thun` \| `du` \| `cuoc` |
 | `fit` | `om` \| `vua` \| `rong` |
-| `wristCm` | 15–25 |
+| `wristCm` | 8–25 (vòng đơn xuống tới cỡ em bé; web không cho chỉnh khi là chuỗi 108 hạt, vẫn gửi số đang có) |
 | `wraps?` | chỉ nhận `4` (chuỗi 108 hạt) |
 | `accent?` | boolean, có hạt chủ và tua |
 | `gift?` | `{ box?: bool, wrap?: bool, card?: string ≤200 }` |
@@ -259,7 +260,8 @@ Output:
   lines: [{ slug, quantity, problem: null | "UNAVAILABLE" | "COMING_SOON" | "PAUSED" | "OUT_OF_STOCK" | "NOT_ENOUGH",
             product: null | { id, name, categoryName, image: ProductImage | null, unitPriceVnd, stock },
             lineTotalVnd,
-            design: null | { ...design, beadDetails: [{slug,name,sizeMm,priceVnd}], cordName, fitName, lengthMm, beadsVnd } }],
+            design: null | { ...design, beadDetails: [{slug,name,sizeMm,priceVnd}], accentBeads?: [{role,slug,name,sizeMm,priceVnd,count}],
+                             cordName, fitName, lengthMm, beadsVnd } }],
   preorder: bool,
   backorder: bool,
   preorderClosed: bool,
@@ -274,7 +276,7 @@ Luật tính (xem thêm mục 6):
 
 1. Gộp các dòng trùng `slug`, cộng `quantity`.
 2. Dòng thường: tìm sản phẩm đang hiện theo slug. Không có thì `UNAVAILABLE`. `status = COMING_SOON` thì `COMING_SOON`, `status = PAUSED` thì `PAUSED`; hai lỗi này có `lineTotalVnd = 0`, không đổi thành đơn chờ (đơn bị chặn 409 `CART_CHANGED` như các lỗi dòng khác). `stock = 0` thì `OUT_OF_STOCK`, `quantity > stock` thì `NOT_ENOUGH`.
-3. Dòng vòng tự thiết kế: hạt thiếu hoặc không active thì `UNAVAILABLE`, `product=null`. Giá = tổng giá từng hạt + giá hạt chính × 7 nếu có hạt chủ và tua + `feeVnd`. `id` sản phẩm là `"bracelet"`, `categoryName` là `"Vòng tự thiết kế"`, `image` là `null`. `stock` là số vòng làm được sau khi trừ hạt đã giữ cho các vòng phía trước trong giỏ.
+3. Dòng vòng tự thiết kế: hạt thiếu hoặc không active thì `UNAVAILABLE`, `product=null`. Giá = tổng giá từng hạt + giá hạt chủ và tua + `feeVnd`. Hạt chủ và tua (chỉ khi `wraps` và `accent`): mỗi phần trong `rules.mala.accentBeads` lấy hạt active loại `BEAD` cùng `material` với hạt chính (hạt `BEAD` xuất hiện nhiều nhất trên vòng), đúng `sizeMm`; loại đó không có cỡ ấy thì lấy cỡ gần nhất (bằng nhau thì cỡ nhỏ hơn). Giá cộng `priceVnd × count` từng phần, tồn kho (`stock` của dòng) tính cả các hạt này. `accentBeads` trong `design` ghi lại từng phần (`role` là `name` của phần). `id` sản phẩm là `"bracelet"`, `categoryName` là `"Vòng tự thiết kế"`, `image` là `null`. `stock` là số vòng làm được sau khi trừ hạt đã giữ cho các vòng phía trước trong giỏ.
 4. `lineTotalVnd` = đơn giá × số lượng, riêng `OUT_OF_STOCK` thì 0.
 5. `backorder` = sau giờ mở bán (hoặc không có ngày mở bán) và có dòng `OUT_OF_STOCK` hoặc `NOT_ENOUGH`. `preorder` = (trước giờ mở bán và shop bật đặt chờ) hoặc `backorder`. Khi `preorder=true`: bỏ lỗi `OUT_OF_STOCK`, `NOT_ENOUGH` và tính đủ tiền dòng đó. Vì vậy sau giờ mở bán, hết hàng không bao giờ chặn đặt hàng: đơn thành PREORDER (Chờ chuẩn bị), chưa trừ kho.
 6. `preorderClosed` = trước giờ mở bán và shop tắt đặt chờ.
@@ -792,7 +794,7 @@ Hiện chỉ chạy trong bộ nhớ của một tiến trình. Bản mới ch�
 
 - Sản phẩm `RETAIL`: trừ `Product.stock`.
 - Sản phẩm `CUSTOM` (vòng xâu sẵn): trừ nguyên liệu theo công thức (`ProductComponent`). Tồn hiển thị = `min(floor(Material.stock / quantity))` qua các thành phần, không có thành phần thì 0. Mọi output sản phẩm cho web và CMS đều dùng tồn này.
-- Vòng tự thiết kế: trừ nguyên liệu gắn với từng hạt (`Bead.materialId`), một hạt một đơn vị nhân số vòng. Hạt chưa gắn nguyên liệu thì 409 `BEAD_NO_STOCK` khi trừ kho thật (đơn thường, chuyển đơn PREORDER sang trạng thái giữ kho). Tạo đơn PREORDER và tính giá vốn thì bỏ qua hạt chưa gắn (giá vốn hạt đó 0).
+- Vòng tự thiết kế: trừ nguyên liệu gắn với từng hạt (`Bead.materialId`), một hạt một đơn vị nhân số vòng. Hạt gồm `design.beads` và hạt chủ, hạt tua trong `design.accentBeads` (`count` hạt mỗi phần) của bản lưu trong đơn; đơn cũ không có `accentBeads` thì chỉ trừ `design.beads`. Hạt chưa gắn nguyên liệu thì 409 `BEAD_NO_STOCK` khi trừ kho thật (đơn thường, chuyển đơn PREORDER sang trạng thái giữ kho). Tạo đơn PREORDER và tính giá vốn thì bỏ qua hạt chưa gắn (giá vốn hạt đó 0).
 - Trừ kho có điều kiện (`stock ≥ cần`) để hai đơn cùng lúc không làm kho âm. Thiếu thì 409 `NOT_ENOUGH_STOCK`, với câu "Không đủ <tên>: cần N <đơn vị>, kho còn M." (nguyên liệu) hoặc "\"<tên>\" chỉ còn N." (sản phẩm).
 - Mỗi lần trừ hoặc trả ghi StockMovement: `SALE` (số âm) hoặc `RETURN` (số dương), kèm `orderId`, `unitCostVnd` (giá vốn bình quân nguyên liệu hoặc `Product.unitCostVnd`) và note.
 - Trả kho khi huỷ, hoàn: cộng lại đúng theo tổng các dòng sổ kho của đơn, không tính lại từ công thức.
@@ -949,6 +951,7 @@ Chạy nhiều tiến trình thì cần khoá (advisory lock) để không chạ
 ## 8. Script ngoài HTTP
 
 - `prisma/seed.ts` nạp `prisma/sample-data.json` (danh mục, nguyên liệu, sản phẩm, chủ đề, bài viết, nhà cung cấp, đợt nhập, ảnh) và ảnh trong `prisma/sample-media/`, chạy lại nhiều lần được. Ảnh MediaImage giữ nguyên id. Không đụng tới Bead, BeadTexture, SiteImage, trừ `beadLinks` (`[{ bead: slug, material: tên }]`, gắn `Bead.materialId`). Setting chỉ đổi qua `settingsPatch` (`{ key: { trường: giá trị } }`, gộp nông vào giá trị đang có, VD `store.launchAt = null` tắt chờ mở bán, `home` thay banner và slide). Sản phẩm có `previousSlug`: có sản phẩm mang slug cũ mà chưa có slug mới thì đổi slug và ghi redirect `product`. Sau cùng tính lại giá vòng xâu sẵn (`syncCustomPrices`). Cờ `--reset` xoá sổ kho, đóng gói, đợt nhập, nhà cung cấp, đơn, chi phí, bài viết, chủ đề, sản phẩm, danh mục, MediaImage, hội thoại, khách, đưa tồn kho và giá vốn nguyên liệu về 0, rồi nạp lại (giữ nhân viên). Cờ `--initial` chỉ nạp khi chưa có nguyên liệu, sản phẩm. Cờ `--products` (`db:seed:products`, `update.sh` với `SEED_PRODUCTS=1`) chỉ nạp MediaImage mà danh mục, sản phẩm dùng, danh mục, nguyên liệu, `beadLinks`, sản phẩm rồi `syncCustomPrices`; bỏ qua trang HTML, `settingsPatch`, bài viết, nhà cung cấp, đợt nhập; không đi cùng `--reset`. `removedCategories` (`[slug]`) xoá danh mục còn 0 sản phẩm, còn sản phẩm thì giữ và in cảnh báo. Đợt nhập `RECEIVED` được nhập kho bằng cùng luật mục 6.11. Mã cổng nhà cung cấp tạo mới. Mỗi lần chạy (kể cả khi `--initial` bỏ qua phần còn lại) gọi `seedHtmlPages` trước.
+- `prisma/seed-beads.ts` (`npm run db:seed:beads`, `update.sh` với `SEED_BEADS=1`): đưa hạt trang thiết kế vòng về bảng trong file (12/2026: trầm tốc 6, 8, 10 mm giá 15.000, 35.000, 55.000; tồn 280, 100, 50; giá vốn 10.000, 23.000, 35.000). Mỗi hạt: upsert theo slug `tram-toc-<cỡ>mm` (active, giá, `position`), gắn nguyên liệu (hạt đã gắn thì giữ, chưa thì tìm theo tên, không có thì tạo nhóm và loại `BEAD`, đơn vị `hạt`); nguyên liệu đặt `avgCostVnd` theo bảng, tồn kho lệch bảng thì ghi `StockMovement` `ADJUST` phần chênh (`unitCostVnd` = giá vốn) và cộng đúng phần đó. Hạt khác đang active thì `active=false`. Không đụng sản phẩm, đợt nhập, đơn; chỉ in cảnh báo khi giá vòng xâu sẵn lệch giá hạt mới hoặc có đợt nhập chưa nhập kho chứa nguyên liệu của hạt. Chạy lại nhiều lần được.
 - `prisma/seed-pages.ts` (`npm run db:seed:pages`, `scripts/update.sh` chạy sau migration): tạo trang `format = HTML`, `PUBLISHED`, `showInFooter` từ `prisma/seed-pages/<slug>.html` (`quy-dinh-cong-tac-vien` index, `hop-dong-cong-tac-vien`, `quyet-dinh-cong-tac-vien` noindex). Chỉ tạo slug chưa có, không ghi đè bản đã sửa.
 - `prisma/export-seed.ts` làm ngược lại: đọc database (`DATABASE_URL`), ghi đè `sample-data.json` và `sample-media/`. Chỉ xuất sản phẩm, bài viết, đợt nhập và danh mục, nguyên liệu, nhà cung cấp, chủ đề, MediaImage mà chúng dùng (id ảnh lấy từ link `/api/media/<id>` trong ảnh sản phẩm, ảnh bìa, ảnh OG, nội dung). Không xuất dữ liệu phát sinh, cấu hình, hạt, mã cổng nhà cung cấp, tồn kho. `scripts/pull-seed.sh` (`npm run db:pull-seed`) chạy file này trên bản sao database production.
 - Migration: giữ thư mục `prisma/migrations`. Bản mới có thể tiếp tục chạy `prisma migrate deploy` hoặc chuyển sang công cụ khác, nhưng không được đổi schema đang có.
@@ -968,6 +971,7 @@ Mỗi dòng: ngày, phần đổi, input/output thay đổi thế nào. Mới nh
 
 | Ngày | Phần | Thay đổi |
 |---|---|---|
+| 2026-12-16 | 3.4, 3.5, 6.3, 8 Script | `rules.wristCm.min` 15 → 8, input `design.wristCm` nhận 8–25. `rules.mala.accentBeads` đổi từ số `7` sang mảng `[{ name, sizeMm, count }]` (1 hạt chủ 8 mm, 6 hạt tua 6 mm): giá hạt chủ và tua theo cỡ, cùng loại trầm với hạt chính, thay cho 7 × giá hạt chính. Báo giá thêm `design.accentBeads`; tồn kho dòng vòng và trừ kho khi đặt, chốt đơn tính cả hạt chủ, hạt tua (trước chỉ trừ hạt trên vòng). Thêm `rules.mala.recommendedSizeMm` (6): cỡ hạt khuyên dùng cho chuỗi, web dùng để gợi ý, API không kiểm. Thêm `prisma/seed-beads.ts` (`db:seed:beads`, `update.sh SEED_BEADS=1`) |
 | 2026-12-13 | 4.13 | Excel nhập, xuất cho mọi mục: `GET /<mục>/export.xlsx`, `GET /<mục>/import-template.xlsx`, `POST /<mục>/import?dryRun=1\|0` (mã lỗi `BAD_FILE`, `TOO_MANY_ROWS`, `IMPORT_INVALID`, `DUPLICATE_CODE`, `LIMIT`). Thư viện mới `exceljs` |
 | 2026-12-13 | 2.4, 4.6, 4.10 | Hàng tặng: `POST`, `GET /gifts`, `DELETE /gifts/:id` (đoạn `gifts` thuộc mục `inventory`). Báo cáo lợi nhuận thêm `giftVnd` mỗi tháng và trừ vào `netProfitVnd`. `DELETE /movements/:id` từ chối dòng có `giftId` (409 `SYSTEM_MOVEMENT` "Dòng này thuộc một lần tặng. Xoá lần tặng ở Kiểm kho > Hàng tặng."). Schema: enum `MovementType` thêm `GIFT`; bảng mới `Gift` (`recipient`, `note`, `givenAt`, `costVnd`, `staffId`, `staffName`); `StockMovement.giftId` (null được, xoá Gift thì null) |
 | 2026-12-13 | 2.4, 4.2, 4.6, 4.7, 4.8, 4.11 | Mức quyền mới `delete` (DELETE và `/cleanup` cần mức này; OWNER có sẵn; nhân viên cũ giữ nguyên mức, nên mất quyền xoá tới khi chủ shop cấp). Endpoint mới: `DELETE /orders/:id`, `POST /orders/cleanup`, `DELETE /movements/:id`, `DELETE /inbox/conversations/:id`. Đổi luật: `DELETE /products/:id` không còn chặn khi có PackRun (xoá theo), chặn khi còn tồn kho (`HAS_STOCK`); `DELETE /materials/:id` xoá theo công thức và dòng đợt nháp, chặn khi còn tồn kho hoặc có trong đợt đã nhập; `DELETE /batches/:id` xoá được đợt đã nhập kho (trừ lại kho) |

@@ -195,12 +195,14 @@ function Reconcile({ order, onDone, editable }: { order: Order; onDone: () => Pr
 
 // Chi tiết vòng tự thiết kế dưới tên sản phẩm: cỡ, dây, quà tặng, lời nhắn thiệp, yêu cầu của khách
 function DesignDetails({ design }: { design: BraceletDesignSnapshot }) {
+  // Chuỗi 108 hạt không chỉnh cổ tay, kiểu đeo nên không ghi hai mục này. Đơn từ 12/2026 ghi rõ hạt chủ, hạt tua theo cỡ
+  const accent = design.accentBeads?.length ? `hạt chủ và tua (${design.accentBeads.map((a) => `${a.count} ${a.name}`).join(", ")})` : "có hạt chủ và tua";
   const parts = [
-    design.wristCm && `Cổ tay ${design.wristCm.toLocaleString("vi-VN")} cm`,
+    !design.wraps && design.wristCm && `Cổ tay ${design.wristCm.toLocaleString("vi-VN")} cm`,
     design.lengthMm && `dài ${(design.lengthMm / 10).toLocaleString("vi-VN")} cm`,
     design.wraps && `quấn ${design.wraps} vòng`,
-    design.accent && "có hạt chủ và tua",
-    design.fitName,
+    design.accent && accent,
+    !design.wraps && design.fitName,
     design.cordName,
   ].filter(Boolean);
   const gift = [design.gift?.box && "Hộp quà", design.gift?.wrap && "Bọc quà", design.gift && design.gift.card !== undefined && "Kèm thiệp"].filter(Boolean);
