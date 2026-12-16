@@ -44,7 +44,8 @@ Dùng cho ảnh OG, minh hoạ, biểu đồ. Component dùng token vai trò.
 | `--paper` | Nền trang | `#F7F1EA` | `#15100C` |
 | `--paper-2` | Nền ảnh, ô trong thẻ, hover dòng, ô vô hiệu | `#EFE5DA` | `#201812` |
 | `--surface` | Thẻ, tấm nội dung, form, popup, dropdown | `#FFFCF8` | `#1C1510` |
-| `--ink` | Chữ chính, tiêu đề | `#241912` | `#F0E7DB` |
+| `--ink` | Chữ chính | `#241912` | `#F0E7DB` |
+| `--heading` | Tiêu đề h1–h6 (lớp base ở `apps/web/src/app/globals.css`, class màu trên thẻ vẫn thắng; trong `bg-night` về `--on-night`). Nâu đen dịu hơn `--ink`, chủ shop muốn tiêu đề không đen tuyền (12/2026) | `#463529` | `#E4D9CB` |
 | `--ink-2` | Chữ phụ, nhãn | `#5C4A3D` | `#C4B5A3` |
 | `--ink-3` | Ghi chú, placeholder | `#6B5848` | `#A89887` |
 | `--line` | Phân cách, viền bảng, viền dropdown | `#E6DACE` | `#3A2D23` |

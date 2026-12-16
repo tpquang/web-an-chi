@@ -22,6 +22,8 @@
   --paper-2: #efe5da;
   --surface: #fffcf8;
   --ink: #241912;
+  /* Tiêu đề: nâu đen dịu hơn --ink (12/2026, chủ shop muốn tiêu đề không đen tuyền), 10.4:1 trên paper */
+  --heading: #463529;
   --ink-2: #5c4a3d;
   --ink-3: #6b5848;
   --line: #e6dace;
@@ -53,7 +55,7 @@
 
   /* Chữ. Web: next/font gắn --next-serif, --next-sans lên <html>. CMS: nạp theo tên font.
      Không đặt tên biến là --font-serif: Tailwind đã dùng tên đó và trỏ ngược về --serif, sẽ thành vòng lặp */
-  --serif: var(--next-serif, "Libertinus Serif"), "Times New Roman", Times, serif;
+  --serif: var(--next-serif, "Noto Serif"), "Times New Roman", Times, serif;
   /* Chữ trong logo luôn là Cormorant SC (web: next/font gắn --next-logo) */
   --logo: var(--next-logo, "Cormorant SC"), "Times New Roman", serif;
   /* Chữ viết tay cho dòng trích dẫn (web: next/font/local gắn --next-quote) */
@@ -102,6 +104,7 @@
   --paper-2: #201812;
   --surface: #1c1510;
   --ink: #f0e7db;
+  --heading: #e4d9cb;
   --ink-2: #c4b5a3;
   --ink-3: #a89887;
   --line: #3a2d23;

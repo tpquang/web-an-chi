@@ -11,6 +11,17 @@
   font-display: swap;
 }
 
+/* Màu tiêu đề (token --heading). Lớp base nên class màu đặt trên chính thẻ heading vẫn thắng.
+   Khối nền tối (bg-night) đổi --heading về chữ kem để tiêu đề trong slide vẫn sáng */
+@layer base {
+  :is(h1, h2, h3, h4, h5, h6) {
+    color: var(--heading);
+  }
+  .bg-night {
+    --heading: var(--on-night);
+  }
+}
+
 /* ---------- Trang cuộn theo khối (components/ui/snap.tsx) ----------
    Chỉ bật khi trang có .snap-page, dùng :has nên HTML server đã đúng ngay, không nháy khi hydrate.
    Tailwind không có scroll-timeline nên viết CSS riêng. Quy tắc ở skill anchi-motion */

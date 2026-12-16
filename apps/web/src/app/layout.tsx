@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Be_Vietnam_Pro, Cormorant_SC, Dancing_Script, Libertinus_Serif } from "next/font/google";
+import { Be_Vietnam_Pro, Cormorant_SC, Dancing_Script, Noto_Serif } from "next/font/google";
 import type { ReactNode } from "react";
 import { Analytics } from "@/components/analytics";
 import { CartLayer } from "@/components/cart/cart-drawer";
@@ -13,9 +13,9 @@ import { Toaster } from "@/components/ui/toast";
 import { site } from "@/lib/site";
 import "./globals.css";
 
-// Chữ serif cho tiêu đề, giá: Libertinus Serif (thử 12/2026). 400 cho tiêu đề, 600 cho tiêu đề thẻ bài viết và số cần nhấn.
+// Chữ serif cho tiêu đề, giá: Noto Serif (thử 15/12/2026, trước đó Libertinus Serif). 400 cho tiêu đề, 600 cho tiêu đề thẻ bài viết và số cần nhấn.
 // Xem .claude/skills/anchi-ui-ux/references/foundations.md
-const serif = Libertinus_Serif({
+const serif = Noto_Serif({
   subsets: ["latin", "vietnamese"],
   weight: ["400", "600"],
   variable: "--next-serif",
