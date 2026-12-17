@@ -502,10 +502,11 @@ Trừ `login` và `dev-login`, mọi endpoint cần `requireAdmin` + ma trận q
 |---|---|---|
 | `GET /bead-textures` | | `[{ material, finish, beads, minMm, maxMm, textures: [{ id, version, roughness, brightness, updatedAt }] }]`, gom theo `material` của Bead (`finish` lấy theo nhóm đông hạt nhất), sắp tên theo tiếng Việt. `textures` sắp `createdAt` tăng dần, chưa có thì `[]` |
 | `POST /bead-textures/:material` | byte webp/png đúng 1024×1024, ≤ 3 MB, query `roughness?` 0–1 (mặc định 0.5), `brightness?` 0.5–1.5 (mặc định 1) | `201 { id, material, roughness, brightness, updatedAt, version }`. Thêm một ảnh vân cho chất liệu |
+| `PUT /bead-textures/:material/:id` | byte webp/png đúng 1024×1024, ≤ 3 MB, query `roughness?`, `brightness?` (cùng khoảng như `POST`, bỏ trống thì giữ giá trị cũ) | `{ id, material, roughness, brightness, updatedAt, version }`. Thay ảnh của ảnh vân đã có (cắt lại hoặc chụp lại), giữ `id` và thứ tự, `version` đổi |
 | `PATCH /bead-textures/:material/:id` | `{ roughness?, brightness? }` | `{ id, roughness, brightness, updatedAt, version }` |
 | `DELETE /bead-textures/:material/:id` | | 204, không có cũng 204 |
 
-Mỗi chất liệu tối đa 6 ảnh vân: thêm ảnh thứ 7 thì 409 `TOO_MANY_TEXTURES` "Mỗi chất liệu tối đa 6 ảnh vân. Xoá bớt ảnh cũ rồi thêm lại.". Ảnh đã lưu không thay được, muốn đổi thì thêm ảnh mới rồi xoá ảnh cũ. Chất liệu không có trong Bead và trong `Material.beadMaterial` thì 404 "Chưa có hạt nào thuộc chất liệu này.". `PATCH` với `id` không thuộc chất liệu thì 404 `NOT_FOUND` "Không tìm thấy ảnh vân này, có thể đã bị xoá.". Sai kích thước thì 400 `BAD_IMAGE_SIZE`.
+Mỗi chất liệu tối đa 6 ảnh vân: thêm ảnh thứ 7 thì 409 `TOO_MANY_TEXTURES` "Mỗi chất liệu tối đa 6 ảnh vân. Xoá bớt ảnh cũ rồi thêm lại.". Chất liệu không có trong Bead và trong `Material.beadMaterial` thì 404 "Chưa có hạt nào thuộc chất liệu này.". `PUT`, `PATCH` với `id` không thuộc chất liệu thì 404 `NOT_FOUND` "Không tìm thấy ảnh vân này, có thể đã bị xoá.". Sai kích thước thì 400 `BAD_IMAGE_SIZE`.
 
 ### 4.6 Kho
 
@@ -969,6 +970,7 @@ Mỗi dòng: ngày, phần đổi, input/output thay đổi thế nào. Mới nh
 
 | Ngày | Phần | Thay đổi |
 |---|---|---|
+| 2026-12-17 | 4.5 | Thêm `PUT /admin/bead-textures/:material/:id`: thay ảnh của một ảnh vân (byte webp/png 1024×1024, query `roughness?`, `brightness?`), giữ `id` và thứ tự, 404 `NOT_FOUND` nếu không thuộc chất liệu, lỗi ảnh như `POST` |
 | 2026-12-17 | 3.3, 3.4, 4.5, 4.6 | Nhiều ảnh vân mỗi chất liệu (tối đa 6, 409 `TOO_MANY_TEXTURES`). `GET /bracelet` đổi `texture` thành mảng `textures` (bỏ `thumb`); `GET /admin/bead-textures` và `GET /admin/materials` đổi `texture` thành `textures`. Thay `PUT /admin/bead-textures/:material` bằng `POST` (thêm ảnh, 201); `PATCH`, `DELETE` đổi sang `/admin/bead-textures/:material/:id`. Bỏ `PUT /admin/bead-textures/:material/thumb`, `GET /bead-textures/:id/thumb` (web tự dựng ảnh hạt). Schema: `BeadTexture.material` hết unique, thêm index `(material, createdAt)`, bỏ cột `thumb`, `thumbMime` |
 | 2026-12-16 | 3.4, 3.5, 6.3, 8 Script | `rules.wristCm.min` 15 → 8, input `design.wristCm` nhận 8–25. `rules.mala.accentBeads` đổi từ số `7` sang mảng `[{ name, sizeMm, count }]` (1 hạt chủ 8 mm, 6 hạt tua 6 mm): giá hạt chủ và tua theo cỡ, cùng loại trầm với hạt chính, thay cho 7 × giá hạt chính. Báo giá thêm `design.accentBeads`; tồn kho dòng vòng và trừ kho khi đặt, chốt đơn tính cả hạt chủ, hạt tua (trước chỉ trừ hạt trên vòng). Thêm `rules.mala.recommendedSizeMm` (6): cỡ hạt khuyên dùng cho chuỗi, web dùng để gợi ý, API không kiểm. Thêm `prisma/seed-beads.ts` (`db:seed:beads`, `update.sh SEED_BEADS=1`) |
 | 2026-12-13 | 4.13 | Excel nhập, xuất cho mọi mục: `GET /<mục>/export.xlsx`, `GET /<mục>/import-template.xlsx`, `POST /<mục>/import?dryRun=1\|0` (mã lỗi `BAD_FILE`, `TOO_MANY_ROWS`, `IMPORT_INVALID`, `DUPLICATE_CODE`, `LIMIT`). Thư viện mới `exceljs` |

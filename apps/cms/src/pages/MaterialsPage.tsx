@@ -4,7 +4,7 @@ import { AdjustModal } from "../components/business/AdjustModal";
 import { ModelUploadModal } from "../components/ModelUploadModal";
 import { PlusIcon } from "../components/icons";
 import { RowActions } from "../components/RowActions";
-import { Button, ButtonLink } from "../components/ui/Button";
+import { Button } from "../components/ui/Button";
 import { Field, Input, NumberInput, Textarea } from "../components/ui/Field";
 import { confirmDialog, Modal } from "../components/ui/Modal";
 import { DataTable, PageHeader, td, tdMoney, th } from "../components/ui/Page";
@@ -16,7 +16,7 @@ import { formatVnd } from "../lib/format";
 import type { MaterialKind } from "../lib/batch";
 import { materialGroup, type MaterialGroup } from "../lib/labels";
 import { formatQty, loadMaterials, materialKinds, type MaterialRow } from "../lib/inventory";
-import { loadTextureRows, textureUrl, UploadModal, type TextureEdit } from "./BeadTexturesPage";
+import { loadTextureRows, TextureManager, textureUrl, UploadModal, type TextureEdit, type TextureRow } from "./BeadTexturesPage";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
 import { useAuth } from "../lib/auth";
@@ -33,6 +33,8 @@ export function MaterialsPage() {
   const [adjusting, setAdjusting] = useState<MaterialRow | null>(null);
   const [modeling, setModeling] = useState<MaterialRow | null>(null);
   const [texturing, setTexturing] = useState<TextureEdit | null>(null);
+  // Loại trầm đang mở hộp quản lý nhanh ảnh vân
+  const [managing, setManaging] = useState<string | null>(null);
   // Loại trầm lấy từ kho hạt của trang thiết kế vòng, kèm ảnh vân đang có
   const textures = useLoad(loadTextureRows, []);
   const textureRows = textures.state.status === "ready" ? textures.state.data.filter((t) => t.finish !== "metal") : [];
@@ -60,10 +62,15 @@ export function MaterialsPage() {
   }
 
   // Hộp ảnh vân dùng chung với trang Vân vật liệu hạt, loại trầm mới chưa có hạt thì dựng dòng tạm
-  function openTexture(m: MaterialRow) {
-    if (!m.beadMaterial) return;
-    setTexturing({ row: textureRows.find((t) => t.material === m.beadMaterial) ?? { material: m.beadMaterial, finish: "wood", beads: 0, minMm: 8, maxMm: 8, textures: m.textures }, texture: null });
+  function textureRow(material: string): TextureRow | undefined {
+    const m = state.status === "ready" ? state.data.find((x) => x.beadMaterial === material) : undefined;
+    return textureRows.find((t) => t.material === material) ?? (m && { material, finish: "wood", beads: 0, minMm: 8, maxMm: 8, textures: m.textures });
   }
+  function openTexture(m: MaterialRow) {
+    const row = m.beadMaterial ? textureRow(m.beadMaterial) : undefined;
+    if (row) setTexturing({ row, texture: null });
+  }
+  const managed = managing ? textureRow(managing) : undefined;
   const set = <K extends keyof Values>(key: K, value: Values[K]) => setEditing((prev) => prev && { ...prev, values: { ...prev.values, [key]: value } });
 
   function handleSubmit(event: FormEvent) {
@@ -122,12 +129,12 @@ export function MaterialsPage() {
                 <td className={tdMoney}>{formatVnd(m.avgCostVnd)}</td>
                 <td className={tdMoney}>{formatVnd(m.stock * m.avgCostVnd)}</td>
                 <td className={`${td} text-right whitespace-nowrap`}>
-                  {/* Loại trầm có nhiều ảnh vân thì quản lý ở trang Vân vật liệu hạt, chưa có thì tải ngay tại đây */}
-                  {m.kind === "BEAD" && m.textures.length > 0 && (
-                    <ButtonLink variant="secondary" size="sm" className="mr-4" to="/bead-textures">
+                  {/* Loại trầm đã có ảnh vân thì mở hộp quản lý nhanh (thêm, sửa, xoá), chưa có thì tải ngay */}
+                  {m.kind === "BEAD" && m.beadMaterial && m.textures.length > 0 && (
+                    <Button variant="secondary" size="sm" className="mr-4" onClick={() => setManaging(m.beadMaterial)}>
                       <img src={textureUrl(m.textures[0])} alt="" width={20} height={20} className="size-5 rounded-full object-cover" />
                       Ảnh vân ({m.textures.length})
-                    </ButtonLink>
+                    </Button>
                   )}
                   {m.kind === "BEAD" && !m.textures.length && (
                     <Button variant="secondary" size="sm" className="mr-4" onClick={() => openTexture(m)}>Tải ảnh vân</Button>
@@ -237,6 +244,7 @@ export function MaterialsPage() {
         />
       )}
       {texturing && <UploadModal {...texturing} onClose={() => setTexturing(null)} onChanged={() => (reload(), textures.reload())} />}
+      {managed && <TextureManager row={managed} onClose={() => setManaging(null)} onChanged={() => (reload(), textures.reload())} />}
       <AdjustModal
         target={adjusting && { kind: "materials", id: adjusting.id, name: adjusting.name, unit: adjusting.unit, stock: adjusting.stock }}
         onClose={() => setAdjusting(null)}

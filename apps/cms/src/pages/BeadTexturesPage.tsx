@@ -38,6 +38,9 @@ export type TextureEdit = { row: TextureRow; texture: BeadTexture | null };
 export function BeadTexturesPage() {
   const { state, slow, reload } = useLoad(loadTextureRows, []);
   const [editing, setEditing] = useState<TextureEdit | null>(null);
+  // Chất liệu đang mở hộp quản lý nhanh, dòng lấy lại từ dữ liệu mới nhất sau mỗi lần sửa
+  const [managing, setManaging] = useState<string | null>(null);
+  const managed = state.status === "ready" ? state.data.find((r) => r.material === managing) : undefined;
 
   return (
     <>
@@ -64,6 +67,9 @@ export function BeadTexturesPage() {
                 )}
               </td>
               <td className={`${td} text-right whitespace-nowrap`}>
+                {row.textures.length > 0 && (
+                  <Button variant="outline" size="sm" className="mr-2" onClick={() => setManaging(row.material)}>Sửa, xoá ảnh</Button>
+                )}
                 <Button variant="secondary" size="sm" disabled={row.textures.length >= MAX_TEXTURES} onClick={() => setEditing({ row, texture: null })}>
                   {row.textures.length ? "Thêm ảnh vân" : "Tải ảnh vân"}
                 </Button>
@@ -73,6 +79,7 @@ export function BeadTexturesPage() {
         </DataTable>
       )}
       {editing && <UploadModal {...editing} onClose={() => setEditing(null)} onChanged={reload} />}
+      {managed && <TextureManager row={managed} onClose={() => setManaging(null)} onChanged={reload} />}
     </>
   );
 }
@@ -102,6 +109,82 @@ export function TextureStrip({ row, onEdit }: { row: TextureRow; onEdit(texture:
   );
 }
 
+// Hộp quản lý nhanh ảnh vân của một chất liệu: xem cả bộ, thêm, sửa, xoá ngay tại chỗ.
+// Bấm Sửa hay Thêm thì hộp này nhường chỗ cho hộp tải ảnh, đóng hộp đó thì quay lại đây
+export function TextureManager({ row, onClose, onChanged }: { row: TextureRow; onClose(): void; onChanged(): void }) {
+  const canDelete = useAuth().can("products", "delete");
+  // undefined: đang xem danh sách, null: thêm ảnh mới, có ảnh: đang sửa ảnh đó
+  const [editing, setEditing] = useState<BeadTexture | null | undefined>(undefined);
+  const [deleting, setDeleting] = useState<string | null>(null);
+  const full = row.textures.length >= MAX_TEXTURES;
+
+  if (editing !== undefined) return <UploadModal row={row} texture={editing} onClose={() => setEditing(undefined)} onChanged={onChanged} />;
+
+  async function remove(t: BeadTexture, i: number) {
+    const alone = row.textures.length === 1;
+    if (!(await confirmDialog({ title: `Xoá ảnh vân số ${i + 1}`, desc: alone ? `Đây là ảnh duy nhất, hạt ${row.material} sẽ hiện bằng màu trơn cho tới khi có ảnh mới.` : `Các hạt ${row.material} trên vòng sẽ chia nhau ${row.textures.length - 1} ảnh còn lại.`, confirmLabel: "Xoá ảnh vân", danger: true }))) return;
+    setDeleting(t.id);
+    try {
+      await api.delete(texturePath(row.material, t.id));
+      showToast(`Đã xoá ảnh vân số ${i + 1}.`);
+      onChanged();
+    } catch (err) {
+      showToast("Chưa xoá được", { type: "error", desc: errorMessage(err) });
+    } finally {
+      setDeleting(null);
+    }
+  }
+
+  return (
+    <Modal
+      open
+      wide
+      onClose={onClose}
+      title={`Ảnh vân: ${row.material}`}
+      footer={
+        <>
+          <Button variant="secondary" onClick={onClose}>Xong</Button>
+          <Button onClick={() => setEditing(null)} disabled={full}>{full ? `Đã đủ ${MAX_TEXTURES} ảnh` : "Thêm ảnh vân"}</Button>
+        </>
+      }
+    >
+      <p className="mb-4 text-sm text-ink-2">
+        {row.textures.length}/{MAX_TEXTURES} ảnh. Sửa để cắt lại, thay ảnh khác, chỉnh độ bóng và độ sáng. Ảnh số 1 làm ảnh hạt ở danh sách chọn trên web.
+      </p>
+      {row.textures.length === 0 ? (
+        <EmptyState title="Chưa có ảnh vân." desc={`Hạt ${row.material} đang hiện bằng màu trơn. Bấm Thêm ảnh vân để tải ảnh.`} />
+      ) : (
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          {row.textures.map((t, i) => (
+            <li key={t.id} className="flex flex-col gap-2 rounded-2xl border border-line p-2">
+              <button
+                type="button"
+                onClick={() => setEditing(t)}
+                aria-label={`Sửa ảnh vân số ${i + 1}`}
+                className="relative overflow-hidden rounded-xl transition-opacity duration-(--d-fast) hover:opacity-90"
+              >
+                <img src={textureUrl(t)} alt="" width={240} height={240} loading="lazy" className="aspect-square w-full object-cover" />
+                <span className="absolute top-1.5 left-1.5 rounded-full bg-surface/90 px-2 py-0.5 text-xs font-medium shadow-e1">
+                  Ảnh {i + 1}{i === 0 ? " · ảnh hạt" : ""}
+                </span>
+              </button>
+              <span className="px-1 text-[13px] text-ink-3">
+                {t.roughness < 0.3 ? "Bóng" : t.roughness < 0.6 ? "Bóng nhẹ" : "Mờ"} · {t.brightness === 1 ? "màu gốc" : `${t.brightness > 1 ? "sáng" : "tối"} hơn ${Math.round(Math.abs(t.brightness - 1) * 100)}%`} · {date(t.updatedAt)}
+              </span>
+              <span className="flex gap-2">
+                <Button variant="outline" size="sm" className="flex-1" onClick={() => setEditing(t)}>Sửa</Button>
+                {canDelete && (
+                  <Button variant="outline" size="sm" className="flex-1" loading={deleting === t.id} disabled={deleting !== null} onClick={() => remove(t, i)}>Xoá</Button>
+                )}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Modal>
+  );
+}
+
 // ---- Hộp tải ảnh: yêu cầu, ảnh mẫu, khung cắt, kiểm chất lượng, xem trước hạt 3D.
 // Thêm mới chọn được nhiều ảnh một lần: cắt và lưu lần lượt từng ảnh
 
@@ -109,7 +192,10 @@ const SIZES = [6, 8, 10, 12, 14];
 
 export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & { onClose(): void; onChanged(): void }) {
   const canDelete = useAuth().can("products", "delete");
-  const [image, setImage] = useState<{ bitmap: ImageBitmap; name: string } | null>(null);
+  // saved: ảnh đang dùng của chính ảnh vân này, nạp sẵn để cắt lại
+  const [image, setImage] = useState<{ bitmap: ImageBitmap; name: string; saved?: boolean } | null>(null);
+  // Đã cắt lại hay chọn ảnh khác: lưu thì gửi cả ảnh, chưa thì chỉ lưu độ bóng, độ sáng
+  const [dirty, setDirty] = useState(false);
   const [fileError, setFileError] = useState<string | null>(null);
   const [crop, setCrop] = useState<Crop | null>(null);
   const [checks, setChecks] = useState<CheckResult[]>([]);
@@ -127,32 +213,41 @@ export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & 
   const [saved, setSaved] = useState(0);
   const output = useRef<HTMLCanvasElement | null>(null);
   if (!output.current && typeof document !== "undefined") output.current = document.createElement("canvas");
-  const slots = MAX_TEXTURES - row.textures.length - saved;
+  // Đếm theo số ảnh lúc mở hộp: dòng có thể được tải lại sau mỗi lần lưu, cộng thêm saved sẽ đếm trùng
+  const [startCount] = useState(row.textures.length);
+  const slots = MAX_TEXTURES - startCount - saved;
   const index = row.textures.findIndex((t) => t.id === texture?.id);
 
-  // Ảnh đang sửa hiện sẵn trên hạt
-  useEffect(() => {
+  // Ảnh đang sửa nạp vào khung cắt: kéo phóng to để cắt lại, hoặc chọn ảnh khác để thay
+  async function loadSaved() {
     if (!texture) return;
-    let live = true;
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      if (!live) return;
-      renderCrop(img, { x: 0, y: 0, side: img.naturalWidth }, output.current!);
-      setVersion((v) => v + 1);
-    };
-    img.src = textureUrl(texture);
-    return () => {
-      live = false;
-    };
+    setFileError(null);
+    setDirty(false);
+    setOutSize(null);
+    try {
+      const res = await fetch(textureUrl(texture));
+      if (!res.ok) throw new Error(String(res.status));
+      const bitmap = await createImageBitmap(await res.blob());
+      setImage((prev) => (prev?.bitmap.close(), { bitmap, name: "Ảnh đang dùng", saved: true }));
+      setCrop(centerCrop(bitmap.width, bitmap.height));
+    } catch {
+      setFileError("Chưa tải được ảnh đang dùng để cắt lại. Vẫn chỉnh được độ bóng, độ sáng hoặc chọn ảnh khác để thay.");
+    }
+  }
+
+  useEffect(() => {
+    loadSaved();
   }, [texture]);
+
+  // Đóng hộp thì trả bộ nhớ ảnh
+  useEffect(() => () => image?.bitmap.close(), [image]);
 
   // Ước dung lượng sau nén để thấy ảnh lưu nhẹ bao nhiêu
   useEffect(() => {
-    if (!image || !version) return;
+    if (!image || !version || !dirty) return;
     const timer = setTimeout(() => exportTexture(output.current!).then((b) => setOutSize(b.size)).catch(() => setOutSize(null)), 400);
     return () => clearTimeout(timer);
-  }, [image, version]);
+  }, [image, version, dirty]);
 
   // Vẽ lại ảnh cắt và kiểm chất lượng mỗi khi khung cắt đổi, gộp theo khung hình
   useEffect(() => {
@@ -192,6 +287,12 @@ export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & 
   async function pick(list: FileList | File[] | null | undefined) {
     const files = [...(list ?? [])];
     if (!files.length) return;
+    // Sửa ảnh: ảnh chọn mới thay vào chỗ ảnh này, giữ số thứ tự
+    if (texture) {
+      await load(files[0]);
+      setDirty(true);
+      return;
+    }
     const taken = files.slice(0, Math.max(slots, 0));
     if (!taken.length) return setFileError(`Chất liệu này đã đủ ${MAX_TEXTURES} ảnh vân. Xoá bớt ảnh cũ rồi thêm lại.`);
     setQueue(taken.slice(1));
@@ -213,6 +314,11 @@ export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & 
 
   const blocking = checks.some((c) => c.level === "error");
   const ready = Boolean(image && crop && checks.length && !blocking);
+  const changeCrop = (c: Crop) => {
+    if (!image) return;
+    setCrop(clampCrop(c, image.bitmap.width, image.bitmap.height));
+    setDirty(true);
+  };
   const step = total > 1 ? total - queue.length : 0;
 
   async function save() {
@@ -232,12 +338,19 @@ export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & 
     }
   }
 
-  async function saveAdjust() {
-    if (!texture) return;
+  // Sửa ảnh: có cắt lại hay thay ảnh thì gửi ảnh mới (PUT), không thì chỉ lưu độ bóng, độ sáng
+  async function saveEdit() {
+    if (!texture || (dirty && !ready)) return;
     setSaving(true);
     try {
-      await api.patch(texturePath(row.material, texture.id), { roughness, brightness });
-      showToast("Đã lưu độ bóng và độ sáng.");
+      if (dirty) {
+        const blob = await exportTexture(output.current!);
+        await api.upload(`${texturePath(row.material, texture.id)}?roughness=${roughness}&brightness=${brightness}`, blob, "PUT");
+        showToast(`Đã thay ảnh vân số ${index + 1}.`);
+      } else {
+        await api.patch(texturePath(row.material, texture.id), { roughness, brightness });
+        showToast("Đã lưu độ bóng và độ sáng.");
+      }
       onChanged();
       onClose();
     } catch (err) {
@@ -281,7 +394,7 @@ export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & 
           <Button variant="secondary" onClick={onClose} disabled={saving}>{saved ? "Xong" : "Huỷ"}</Button>
           {!texture && queue.length > 0 && <Button variant="outline" onClick={next} disabled={saving}>Bỏ qua ảnh này</Button>}
           {texture ? (
-            <Button onClick={saveAdjust} loading={saving}>Lưu chỉnh sửa</Button>
+            <Button onClick={saveEdit} loading={saving} disabled={dirty && !ready}>{dirty ? "Lưu ảnh đã sửa" : "Lưu chỉnh sửa"}</Button>
           ) : (
             <Button onClick={save} loading={saving} disabled={!ready}>{queue.length ? "Lưu, sang ảnh tiếp" : "Lưu ảnh vân"}</Button>
           )}
@@ -290,22 +403,28 @@ export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & 
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
-          {texture ? (
-            <section className="flex flex-col gap-3 text-sm">
-              <img src={textureUrl(texture)} alt={`Ảnh vân số ${index + 1} của ${row.material}`} width={TEXTURE_SIDE} height={TEXTURE_SIDE} className="aspect-square w-full rounded-2xl border border-line object-cover" />
-              <p className="text-ink-3">
-                Cập nhật {date(texture.updatedAt)}. Ảnh đã lưu không cắt lại được: muốn đổi ảnh thì thêm ảnh mới rồi xoá ảnh này.
-                {index === 0 && " Ảnh số 1 làm ảnh hạt ở danh sách chọn trên web."}
-              </p>
-            </section>
-          ) : !image ? (
-            <>
-              <Requirements />
-              <FilePicker onPick={pick} error={fileError} slots={slots} />
-            </>
+          {texture && (
+            <p className="text-sm text-ink-3">
+              Cập nhật {date(texture.updatedAt)}. Kéo thanh phóng to để cắt lại vân từ ảnh đang dùng, hoặc chọn ảnh khác để thay. Ảnh mới giữ số thứ tự {index + 1}.
+              {index === 0 && " Ảnh số 1 làm ảnh hạt ở danh sách chọn trên web."}
+            </p>
+          )}
+          {!image ? (
+            texture ? (
+              fileError ? (
+                <FilePicker onPick={pick} error={fileError} slots={1} />
+              ) : (
+                <p className="flex aspect-square w-full items-center justify-center rounded-2xl border border-line bg-paper-2 text-sm text-ink-3">Đang tải ảnh…</p>
+              )
+            ) : (
+              <>
+                <Requirements />
+                <FilePicker onPick={pick} error={fileError} slots={slots} />
+              </>
+            )
           ) : (
             <>
-              <CropStage bitmap={image.bitmap} crop={crop!} onChange={(c) => setCrop(clampCrop(c, image.bitmap.width, image.bitmap.height))} />
+              <CropStage bitmap={image.bitmap} crop={crop!} onChange={changeCrop} />
               <label className="flex flex-col gap-1 text-sm">
                 <span className="font-medium">Phóng to khung cắt</span>
                 <input
@@ -319,21 +438,24 @@ export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & 
                     const side = Math.min(image.bitmap.width, image.bitmap.height) + MIN_CROP - Number(e.target.value);
                     const cx = crop!.x + crop!.side / 2;
                     const cy = crop!.y + crop!.side / 2;
-                    setCrop(clampCrop({ side, x: cx - side / 2, y: cy - side / 2 }, image.bitmap.width, image.bitmap.height));
+                    changeCrop({ side, x: cx - side / 2, y: cy - side / 2 });
                   }}
                   className="accent-(--wood)"
                 />
                 <span className="text-ink-3">Vân to hay nhỏ trên hạt tuỳ khung cắt. Khung nhỏ thì vân to. So với hạt thật để chọn cho đúng.</span>
               </label>
               <div className="flex flex-wrap items-center gap-3 text-sm">
-                <span className="min-w-0 flex-1 truncate text-ink-2">
+                <span className="min-w-48 flex-1 truncate text-ink-2">
                   {image.name} · {image.bitmap.width}×{image.bitmap.height}
-                  {outSize !== null && <span className="text-ink-3"> → lưu {TEXTURE_SIDE}×{TEXTURE_SIDE} WebP, khoảng {Math.round(outSize / 1000)} KB</span>}
+                  {dirty && outSize !== null && <span className="text-ink-3"> → lưu {TEXTURE_SIDE}×{TEXTURE_SIDE} WebP, khoảng {Math.round(outSize / 1000)} KB</span>}
                 </span>
+                {texture && dirty && (
+                  <button type="button" onClick={loadSaved} className="text-wood underline-offset-4 hover:underline">Về ảnh đang dùng</button>
+                )}
                 {!queue.length && (
-                  <label className="cursor-pointer text-wood underline-offset-4 hover:underline">
-                    Chọn ảnh khác
-                    <input type="file" accept={ACCEPT} multiple={slots > 1} className="sr-only" onChange={(e) => pick(e.target.files)} />
+                  <label className="cursor-pointer text-wood underline-offset-4 hover:underline has-focus-visible:outline-2 has-focus-visible:outline-wood">
+                    {texture ? "Chọn ảnh khác để thay" : "Chọn ảnh khác"}
+                    <input type="file" accept={ACCEPT} multiple={!texture && slots > 1} className="sr-only" onChange={(e) => (pick(e.target.files), (e.target.value = ""))} />
                   </label>
                 )}
               </div>
@@ -349,7 +471,7 @@ export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & 
               <BeadPreview source={version ? output.current : null} version={version} sizeMm={sizeMm} roughness={roughness} brightness={brightness} finish={row.finish} />
             </Suspense>
             <p className="pointer-events-none absolute top-2 left-2 rounded-full bg-surface/90 px-3 py-1 text-xs shadow-e1">
-              {image ? "Xem trước ảnh mới" : texture ? "Ảnh đang dùng" : "Chưa có ảnh"} · kéo để xoay
+              {image && (!image.saved || dirty) ? "Xem trước ảnh mới" : texture ? "Ảnh đang dùng" : "Chưa có ảnh"} · kéo để xoay
             </p>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Cỡ hạt xem trước">

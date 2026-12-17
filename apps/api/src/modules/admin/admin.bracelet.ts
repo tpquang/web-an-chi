@@ -42,34 +42,51 @@ async function knownMaterial(material: string) {
 const roughnessQuery = z.coerce.number().min(0).max(1);
 const brightnessQuery = z.coerce.number().min(0.5).max(1.5);
 
-// Thêm một ảnh vân cho chất liệu. Muốn đổi ảnh thì thêm ảnh mới rồi xoá ảnh cũ
-adminBraceletRouter.post(
-  "/bead-textures/:material",
-  express.raw({ type: ["image/webp", "image/png"], limit: TEXTURE_SPEC.maxBytes }),
-  async (req, res) => {
-    const material = String(req.params.material);
-    await knownMaterial(material);
-    if (!Buffer.isBuffer(req.body) || !req.body.length) throw new HttpError(400, "Chưa nhận được ảnh. Ảnh cần là WebP hoặc PNG.", "BAD_IMAGE");
-    const info = imageInfo(req.body);
-    if (!info) throw new HttpError(400, "File không phải ảnh WebP hoặc PNG hợp lệ.", "BAD_IMAGE");
-    if (info.width !== info.height || info.width !== TEXTURE_SPEC.side) throw new HttpError(400, `Ảnh vân cần đúng ${TEXTURE_SPEC.side}×${TEXTURE_SPEC.side} px.`, "BAD_IMAGE_SIZE");
-    const roughness = roughnessQuery.parse(req.query.roughness ?? 0.5);
-    const brightness = brightnessQuery.parse(req.query.brightness ?? 1);
-    if ((await prisma.beadTexture.count({ where: { material } })) >= TEXTURE_SPEC.maxPerMaterial) {
-      throw new HttpError(409, `Mỗi chất liệu tối đa ${TEXTURE_SPEC.maxPerMaterial} ảnh vân. Xoá bớt ảnh cũ rồi thêm lại.`, "TOO_MANY_TEXTURES");
-    }
-    const saved = await prisma.beadTexture.create({
-      data: { material, image: new Uint8Array(req.body), mime: info.mime, roughness, brightness },
-      select: { id: true, material: true, roughness: true, brightness: true, updatedAt: true },
-    });
-    res.status(201).json({ data: withVersion(saved) });
-  },
-);
+const rawTexture = express.raw({ type: ["image/webp", "image/png"], limit: TEXTURE_SPEC.maxBytes });
+
+// Byte ảnh vân đã cắt sẵn ở CMS: WebP hoặc PNG, vuông đúng cạnh quy định
+function textureFile(body: unknown) {
+  if (!Buffer.isBuffer(body) || !body.length) throw new HttpError(400, "Chưa nhận được ảnh. Ảnh cần là WebP hoặc PNG.", "BAD_IMAGE");
+  const info = imageInfo(body);
+  if (!info) throw new HttpError(400, "File không phải ảnh WebP hoặc PNG hợp lệ.", "BAD_IMAGE");
+  if (info.width !== info.height || info.width !== TEXTURE_SPEC.side) throw new HttpError(400, `Ảnh vân cần đúng ${TEXTURE_SPEC.side}×${TEXTURE_SPEC.side} px.`, "BAD_IMAGE_SIZE");
+  return { image: new Uint8Array(body), mime: info.mime };
+}
+
+const savedInfo = { id: true, material: true, roughness: true, brightness: true, updatedAt: true } as const;
+
+// Thêm một ảnh vân cho chất liệu
+adminBraceletRouter.post("/bead-textures/:material", rawTexture, async (req, res) => {
+  const material = String(req.params.material);
+  await knownMaterial(material);
+  const file = textureFile(req.body);
+  const roughness = roughnessQuery.parse(req.query.roughness ?? 0.5);
+  const brightness = brightnessQuery.parse(req.query.brightness ?? 1);
+  if ((await prisma.beadTexture.count({ where: { material } })) >= TEXTURE_SPEC.maxPerMaterial) {
+    throw new HttpError(409, `Mỗi chất liệu tối đa ${TEXTURE_SPEC.maxPerMaterial} ảnh vân. Xoá bớt ảnh cũ rồi thêm lại.`, "TOO_MANY_TEXTURES");
+  }
+  const saved = await prisma.beadTexture.create({ data: { material, ...file, roughness, brightness }, select: savedInfo });
+  res.status(201).json({ data: withVersion(saved) });
+});
 
 async function findTexture(material: string, id: string) {
   const found = await prisma.beadTexture.findFirst({ where: { id, material }, select: { id: true } });
   if (!found) throw new HttpError(404, "Không tìm thấy ảnh vân này, có thể đã bị xoá.", "NOT_FOUND");
 }
+
+// Thay ảnh của một ảnh vân đã có (cắt lại hoặc chụp lại), giữ id và thứ tự. Query độ bóng, độ sáng gửi kèm thì đổi luôn
+adminBraceletRouter.put("/bead-textures/:material/:id", rawTexture, async (req, res) => {
+  const id = String(req.params.id);
+  await findTexture(String(req.params.material), id);
+  const file = textureFile(req.body);
+  const data = {
+    ...file,
+    ...(req.query.roughness !== undefined && { roughness: roughnessQuery.parse(req.query.roughness) }),
+    ...(req.query.brightness !== undefined && { brightness: brightnessQuery.parse(req.query.brightness) }),
+  };
+  const saved = await prisma.beadTexture.update({ where: { id }, data, select: savedInfo });
+  res.json({ data: withVersion(saved) });
+});
 
 // Chỉnh độ bóng, độ sáng tối của một ảnh mà không phải tải lại ảnh
 adminBraceletRouter.patch("/bead-textures/:material/:id", async (req, res) => {
