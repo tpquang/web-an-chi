@@ -11,7 +11,7 @@ description: Quy tắc ảnh và mô hình 3D An Chi gồm tải ảnh lên CMS,
 |---|---|---|---|
 | Ảnh sản phẩm, bài viết, trang nội dung | `ImageUpload` (`apps/cms/src/components/media`) | Mặc định nén (tắt được từng lần): cạnh dài ≤ 2000px, WebP, nhắm ≤ 600 KB | `MediaImage`, đường dẫn `/api/media/<id>` |
 | Banner, slide trang chủ | Cấu hình trang chủ | Nén theo khung hiển thị | `SiteImage`, tự xoá khi không còn dùng |
-| Ảnh vân vật liệu hạt | Trang ảnh vân | Cắt vuông 1024px, WebP | `BeadTexture` |
+| Ảnh vân vật liệu hạt | Trang ảnh vân | Cắt vuông 1024px, WebP, tối đa 6 ảnh mỗi chất liệu | `BeadTexture` |
 
 - Mọi chỗ tải ảnh mới dùng lại `ImageUpload` và `uploadMedia` (`apps/cms/src/lib/media.ts`), có công tắc **Nén sang WebP**, luôn bật khi mở form và không nhớ lựa chọn "tắt" trên máy (12/2026, audit SEO thấy ảnh bìa gốc 1,1 MB trên production). Chỉ tắt khi cần giữ ảnh gốc, cho riêng lần tải đó. Không viết bộ nén thứ hai.
 - Giới hạn: file gốc ≤ 25 MB trước khi nén; gửi lên ≤ 8 MB. Số ở CMS (`MEDIA`) và API (`MEDIA_SPEC`) phải khớp nhau.
@@ -42,7 +42,9 @@ Trình xem:
 - Mọi mô hình trên trang sản phẩm đi qua khung xem chung `apps/web/src/components/box3d/model-scene.tsx` (đèn, xoay, bóng). File `.glb` dựng ở `box3d/glb.ts`, link file có `?v=<updatedAt>` để cache `immutable`.
 - Chỉ tải three.js và file 3D khi khách bấm xem hoặc khối 3D vào khung nhìn (`next/dynamic`, `ssr: false`). Ảnh sản phẩm luôn là nội dung đầu tiên, 3D không chặn LCP.
 - Có trạng thái đang tải, lỗi (quay về ảnh), và nút đóng hoặc quay lại ảnh. Tôn trọng `prefers-reduced-motion`: không tự xoay.
-- Cách bọc ảnh vân lên hạt có hai bản: `apps/cms/src/components/BeadPreview.tsx` ↔ `apps/web/src/components/bracelet/bracelet-scene.tsx`. Sửa một bên thì sửa bên kia.
+- Cách bọc ảnh vân lên hạt và hướng đèn có hai bản: `apps/cms/src/components/BeadPreview.tsx` ↔ `apps/web/src/components/bracelet/bead-look.ts`. Sửa một bên thì sửa bên kia.
+- Ảnh vân hạt (12/2026, chủ shop muốn vòng trông như hạt thật): mỗi chất liệu có nhiều ảnh chụp từ các miếng gỗ khác nhau. Trên vòng, mỗi hạt lấy một ảnh và xoay một góc quanh lỗ xâu theo số ngẫu nhiên cố định theo key của hạt (`beadSeed`, `pickTexture`, `beadRoll` ở `bead-look.ts`), nên hạt không đổi vân khi vòng vẽ lại. Ảnh đã lưu không sửa: đổi ảnh thì thêm ảnh mới rồi xoá ảnh cũ.
+- Ảnh hạt ở danh sách chọn, form khởi tạo, chip đang kéo (12/2026, chủ shop thấy hạt bên cạnh khác màu hạt trên vòng): không dùng ảnh chụp sẵn hay chấm `Bead.color`. Web tự dựng bằng đúng đèn, vật liệu, ảnh vân số 1 của cảnh vòng (`BeadThumb` ở `bead-thumb.tsx`, `bead-thumbs.ts`: một renderer dùng chung, rảnh 4 giây thì giải phóng). Đổi đèn hay vật liệu hạt thì chỉ sửa `bead-look.ts` để hai bên luôn cùng màu.
 
 ## 3. Nơi lưu file nhị phân
 

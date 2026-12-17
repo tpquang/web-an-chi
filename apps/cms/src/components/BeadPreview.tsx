@@ -1,4 +1,4 @@
-import { useEffect, useRef, type MutableRefObject } from "react";
+import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
@@ -12,16 +12,12 @@ type Props = {
   // Hệ số nhân vào màu ảnh, giống web: 1 giữ nguyên
   brightness?: number;
   finish: string;
-  // Gắn hàm chụp chính hạt đang dựng thành ảnh vuông nền trong, dùng làm ảnh hạt ở trang thiết kế vòng
-  captureRef?: MutableRefObject<(() => Promise<Blob | null>) | null>;
 };
-
-export const THUMB_SIDE = 256;
 
 const MM = 0.1;
 
 // Cách bọc ảnh giống hệt web: hai cực của hạt nằm ở lỗ xâu dây, ảnh lặp gương hai lần quanh hạt
-// nên nối liền mà không cần chỉnh ảnh. Sửa ở đây thì sửa cả apps/web/src/components/bracelet/bracelet-scene.tsx
+// nên nối liền mà không cần chỉnh ảnh. Sửa ở đây thì sửa cả apps/web/src/components/bracelet/bead-look.ts
 export function wrapTexture<T extends THREE.Texture>(texture: T): T {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.wrapS = THREE.MirroredRepeatWrapping;
@@ -31,7 +27,7 @@ export function wrapTexture<T extends THREE.Texture>(texture: T): T {
   return texture;
 }
 
-export function BeadPreview({ source, version, sizeMm, roughness, brightness = 1, finish, captureRef }: Props) {
+export function BeadPreview({ source, version, sizeMm, roughness, brightness = 1, finish }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const api = useRef<{ texture: THREE.CanvasTexture | null; material: THREE.MeshPhysicalMaterial; beads: THREE.Mesh[]; group: THREE.Group; camera: THREE.PerspectiveCamera; controls: OrbitControls; scene: THREE.Scene } | null>(null);
 
@@ -47,7 +43,8 @@ export function BeadPreview({ source, version, sizeMm, roughness, brightness = 1
     scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.add(new THREE.HemisphereLight(0xfff4e6, 0x3a2a1f, 0.9));
     const sun = new THREE.DirectionalLight(0xffe2c0, 1.6);
-    sun.position.set(4, 8, 5);
+    // Cùng hướng nắng với cảnh vòng ở web (bead-look.ts) để chỉnh sáng tối ở đây khớp với hạt trên web
+    sun.position.set(6, 12, 9);
     scene.add(sun);
 
     const camera = new THREE.PerspectiveCamera(30, 1, 0.05, 50);
@@ -76,35 +73,7 @@ export function BeadPreview({ source, version, sizeMm, roughness, brightness = 1
       controls.update();
       renderer.render(scene, camera);
     });
-    // Chụp hạt bằng renderer riêng, góc nhìn cố định và nền trong suốt, để mọi loại trầm có ảnh cùng khung
-    // dù người dùng đang xoay hạt hay chọn cỡ nào. Hạt chiếm khoảng 80% khung, lỗ xâu nằm ngang như trên vòng
-    if (captureRef) {
-      captureRef.current = async () => {
-        const s = api.current;
-        const bead = s?.beads[0];
-        if (!s || !bead) return null;
-        const shot = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-        shot.setPixelRatio(1);
-        shot.setSize(THUMB_SIDE, THUMB_SIDE, false);
-        shot.toneMapping = renderer.toneMapping;
-        shot.setClearColor(0x000000, 0);
-        const r = (bead.geometry as THREE.SphereGeometry).parameters.radius;
-        const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
-        const dist = r / Math.sin(THREE.MathUtils.degToRad(15)) / 0.8;
-        cam.position.set(0, dist * 0.32, dist * 0.95);
-        cam.lookAt(0, 0, 0);
-        const rotation = s.group.rotation.clone();
-        s.group.rotation.set(0, 0, 0);
-        shot.render(s.scene, cam);
-        s.group.rotation.copy(rotation);
-        const blob = await new Promise<Blob | null>((resolve) => shot.domElement.toBlob(resolve, "image/webp", 0.9));
-        const out = blob && blob.type === "image/webp" ? blob : await new Promise<Blob | null>((resolve) => shot.domElement.toBlob(resolve, "image/png"));
-        shot.dispose();
-        return out;
-      };
-    }
     return () => {
-      if (captureRef) captureRef.current = null;
       observer.disconnect();
       renderer.setAnimationLoop(null);
       for (const bead of api.current?.beads ?? []) bead.geometry.dispose();

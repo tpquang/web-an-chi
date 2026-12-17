@@ -12,40 +12,38 @@ import { useAuth } from "../lib/auth";
 // three.js chỉ nạp khi mở hộp tải ảnh
 const BeadPreview = lazy(() => import("../components/BeadPreview").then((m) => ({ default: m.BeadPreview })));
 
+// Số ảnh vân tối đa mỗi chất liệu, khớp TEXTURE_SPEC.maxPerMaterial ở apps/api/src/modules/admin/admin.bracelet.ts
+export const MAX_TEXTURES = 6;
+
+export type BeadTexture = { id: string; version: number; roughness: number; brightness: number; updatedAt: string };
+
 export type TextureRow = {
   material: string;
   finish: string;
   beads: number;
   minMm: number;
   maxMm: number;
-  texture: { id: string; version: number; roughness: number; brightness: number; thumb: boolean; updatedAt: string } | null;
+  // Ảnh cũ nhất trước; ảnh đầu tiên làm mẫu ở danh sách chọn hạt trên web
+  textures: BeadTexture[];
 };
 
-export const textureUrl = (t: NonNullable<TextureRow["texture"]>) => publicUrl(`/bead-textures/${t.id}?v=${t.version}`);
+export const textureUrl = (t: { id: string; version: number }) => publicUrl(`/bead-textures/${t.id}?v=${t.version}`);
 export const loadTextureRows = () => api.get<TextureRow[]>("/bead-textures");
+const texturePath = (material: string, id?: string) => `/bead-textures/${encodeURIComponent(material)}${id ? `/${id}` : ""}`;
 const date = (iso: string) => new Date(iso).toLocaleDateString("vi-VN");
 
-export function BeadTexturesPage() {
-  const canDelete = useAuth().can("products", "delete");
-  const { state, slow, reload } = useLoad(loadTextureRows, []);
-  const [editing, setEditing] = useState<TextureRow | null>(null);
+// Hộp đang mở: thêm ảnh mới (texture null) hoặc sửa một ảnh đã có
+export type TextureEdit = { row: TextureRow; texture: BeadTexture | null };
 
-  async function remove(row: TextureRow) {
-    if (!(await confirmDialog({ title: "Xoá ảnh vân", desc: `Hạt ${row.material} sẽ hiện bằng màu trơn cho tới khi có ảnh mới.`, confirmLabel: "Xoá ảnh vân", danger: true }))) return;
-    try {
-      await api.delete(`/bead-textures/${encodeURIComponent(row.material)}`);
-      showToast("Đã xoá ảnh vân.");
-      reload();
-    } catch (err) {
-      showToast("Chưa xoá được", { type: "error", desc: errorMessage(err) });
-    }
-  }
+export function BeadTexturesPage() {
+  const { state, slow, reload } = useLoad(loadTextureRows, []);
+  const [editing, setEditing] = useState<TextureEdit | null>(null);
 
   return (
     <>
       <PageHeader
         title="Vân vật liệu hạt"
-        desc="Ảnh vân bọc lên hạt 3D ở trang tự thiết kế vòng. Mỗi chất liệu một ảnh, dùng chung cho mọi cỡ hạt. Chất liệu chưa có ảnh thì hạt hiện màu trơn."
+        desc={`Ảnh vân bọc lên hạt 3D ở trang tự thiết kế vòng, dùng chung cho mọi cỡ hạt cùng chất liệu. Mỗi chất liệu tải được tối đa ${MAX_TEXTURES} ảnh chụp từ các miếng gỗ khác nhau: trên vòng, mỗi hạt lấy ngẫu nhiên một ảnh và xoay một góc khác nên các hạt không giống hệt nhau. Ảnh số 1 làm ảnh hạt ở danh sách chọn. Chất liệu chưa có ảnh thì hạt hiện màu trơn.`}
       />
       {state.status === "loading" && <div className={slow ? "" : "invisible"}><TableSkeleton rows={4} /></div>}
       {state.status === "error" && <ErrorState title="Chưa tải được danh sách chất liệu" desc={state.error} onRetry={reload} />}
@@ -59,63 +57,95 @@ export function BeadTexturesPage() {
                 <span className="block text-[13px] text-ink-3">{row.beads} loại hạt · {row.minMm === row.maxMm ? `${row.minMm} mm` : `${row.minMm}–${row.maxMm} mm`}</span>
               </td>
               <td className={td}>
-                {row.texture ? (
-                  <span className="flex items-center gap-3">
-                    <img src={textureUrl(row.texture)} alt="" width={44} height={44} className="size-11 rounded-full border border-line object-cover" />
-                    <span className="text-[13px] text-ink-2">Cập nhật {date(row.texture.updatedAt)}</span>
-                  </span>
+                {row.textures.length ? (
+                  <TextureStrip row={row} onEdit={(texture) => setEditing({ row, texture })} />
                 ) : (
                   <Tag tone={row.finish === "metal" ? "neutral" : "warn"}>{row.finish === "metal" ? "Kim loại không cần ảnh" : "Chưa có ảnh"}</Tag>
                 )}
               </td>
               <td className={`${td} text-right whitespace-nowrap`}>
-                <Button variant="secondary" size="sm" onClick={() => setEditing(row)}>{row.texture ? "Thay ảnh" : "Tải ảnh vân"}</Button>
-                {row.texture && canDelete && <Button variant="text" size="sm" className="ml-4 text-err" onClick={() => remove(row)}>Xoá</Button>}
+                <Button variant="secondary" size="sm" disabled={row.textures.length >= MAX_TEXTURES} onClick={() => setEditing({ row, texture: null })}>
+                  {row.textures.length ? "Thêm ảnh vân" : "Tải ảnh vân"}
+                </Button>
               </td>
             </tr>
           ))}
         </DataTable>
       )}
-      {editing && <UploadModal row={editing} onClose={() => setEditing(null)} onSaved={() => (setEditing(null), reload())} />}
+      {editing && <UploadModal {...editing} onClose={() => setEditing(null)} onChanged={reload} />}
     </>
   );
 }
 
-// ---- Hộp tải ảnh: yêu cầu, ảnh mẫu, khung cắt, kiểm chất lượng, xem trước hạt 3D
+// Các ảnh vân của một chất liệu, bấm vào ảnh để chỉnh độ bóng, độ sáng hoặc xoá
+export function TextureStrip({ row, onEdit }: { row: TextureRow; onEdit(texture: BeadTexture): void }) {
+  const last = row.textures.reduce((a, t) => (t.updatedAt > a ? t.updatedAt : a), row.textures[0].updatedAt);
+  return (
+    <span className="flex flex-wrap items-center gap-2">
+      {row.textures.map((t, i) => (
+        <button
+          key={t.id}
+          type="button"
+          onClick={() => onEdit(t)}
+          aria-label={`Sửa ảnh vân số ${i + 1} của ${row.material}`}
+          title={`Ảnh số ${i + 1}${i === 0 ? " · ảnh hạt ở danh sách chọn" : ""}`}
+          className="relative size-11 flex-none rounded-full border border-line transition-colors duration-(--d-fast) hover:border-wood"
+        >
+          <img src={textureUrl(t)} alt="" width={44} height={44} className="size-full rounded-full object-cover" />
+          {i === 0 && <span aria-hidden className="absolute -right-1 -bottom-1 flex size-4 items-center justify-center rounded-full bg-wood text-[10px] font-semibold text-on-wood">1</span>}
+        </button>
+      ))}
+      <span className="text-[13px] text-ink-2">
+        {row.textures.length}/{MAX_TEXTURES} ảnh · cập nhật {date(last)}
+      </span>
+    </span>
+  );
+}
+
+// ---- Hộp tải ảnh: yêu cầu, ảnh mẫu, khung cắt, kiểm chất lượng, xem trước hạt 3D.
+// Thêm mới chọn được nhiều ảnh một lần: cắt và lưu lần lượt từng ảnh
 
 const SIZES = [6, 8, 10, 12, 14];
 
-export function UploadModal({ row, onClose, onSaved }: { row: TextureRow; onClose(): void; onSaved(): void }) {
+export function UploadModal({ row, texture, onClose, onChanged }: TextureEdit & { onClose(): void; onChanged(): void }) {
+  const canDelete = useAuth().can("products", "delete");
   const [image, setImage] = useState<{ bitmap: ImageBitmap; name: string } | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [crop, setCrop] = useState<Crop | null>(null);
   const [checks, setChecks] = useState<CheckResult[]>([]);
   const [version, setVersion] = useState(0);
-  const [roughness, setRoughness] = useState(row.texture?.roughness ?? (row.finish === "stone" ? 0.15 : 0.5));
-  const [brightness, setBrightness] = useState(row.texture?.brightness ?? 1);
+  // Ảnh mới lấy độ bóng, độ sáng của ảnh đầu tiên cùng chất liệu, vì cùng loại hạt thường cùng độ đánh bóng
+  const base = texture ?? row.textures[0];
+  const [roughness, setRoughness] = useState(base?.roughness ?? (row.finish === "stone" ? 0.15 : 0.5));
+  const [brightness, setBrightness] = useState(base?.brightness ?? 1);
   const [outSize, setOutSize] = useState<number | null>(null);
   const [sizeMm, setSizeMm] = useState(() => SIZES.find((s) => s >= row.minMm) ?? 8);
   const [saving, setSaving] = useState(false);
+  // Các ảnh chọn cùng lúc còn chờ cắt, và số ảnh đã lưu trong lần mở hộp này
+  const [queue, setQueue] = useState<File[]>([]);
+  const [total, setTotal] = useState(0);
+  const [saved, setSaved] = useState(0);
   const output = useRef<HTMLCanvasElement | null>(null);
-  const capture = useRef<(() => Promise<Blob | null>) | null>(null);
   if (!output.current && typeof document !== "undefined") output.current = document.createElement("canvas");
+  const slots = MAX_TEXTURES - row.textures.length - saved;
+  const index = row.textures.findIndex((t) => t.id === texture?.id);
 
-  // Ảnh đang dùng hiện sẵn trên hạt để so với ảnh mới
+  // Ảnh đang sửa hiện sẵn trên hạt
   useEffect(() => {
-    if (!row.texture) return;
+    if (!texture) return;
     let live = true;
     const img = new Image();
     img.crossOrigin = "anonymous";
     img.onload = () => {
-      if (!live || image) return;
+      if (!live) return;
       renderCrop(img, { x: 0, y: 0, side: img.naturalWidth }, output.current!);
       setVersion((v) => v + 1);
     };
-    img.src = textureUrl(row.texture);
+    img.src = textureUrl(texture);
     return () => {
       live = false;
     };
-  }, [row.texture]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [texture]);
 
   // Ước dung lượng sau nén để thấy ảnh lưu nhẹ bao nhiêu
   useEffect(() => {
@@ -138,38 +168,63 @@ export function UploadModal({ row, onClose, onSaved }: { row: TextureRow; onClos
     };
   }, [image, crop]);
 
-  async function pick(file: File | undefined) {
-    if (!file) return;
+  async function load(file: File) {
     setFileError(null);
-    if (!ACCEPT.split(",").includes(file.type)) return setFileError("Chỉ nhận ảnh JPG, PNG hoặc WebP.");
-    if (file.size > MAX_INPUT_MB * 1024 * 1024) return setFileError(`Ảnh nặng quá ${MAX_INPUT_MB} MB.`);
+    setChecks([]);
+    setOutSize(null);
+    if (!ACCEPT.split(",").includes(file.type)) return setFileError(`${file.name}: chỉ nhận ảnh JPG, PNG hoặc WebP.`);
+    if (file.size > MAX_INPUT_MB * 1024 * 1024) return setFileError(`${file.name}: ảnh nặng quá ${MAX_INPUT_MB} MB.`);
     try {
       const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
       const short = Math.min(bitmap.width, bitmap.height);
       if (short < MIN_CROP) {
         bitmap.close();
-        return setFileError(`Ảnh chỉ ${bitmap.width}×${bitmap.height} px. Cạnh ngắn cần ít nhất ${MIN_CROP} px (tốt nhất từ ${TEXTURE_SIDE} px), bạn chụp lại bằng camera điện thoại ở chất lượng cao nhất.`);
+        return setFileError(`${file.name} chỉ ${bitmap.width}×${bitmap.height} px. Cạnh ngắn cần ít nhất ${MIN_CROP} px (tốt nhất từ ${TEXTURE_SIDE} px), bạn chụp lại bằng camera điện thoại ở chất lượng cao nhất.`);
       }
-      image?.bitmap.close();
-      setImage({ bitmap, name: file.name });
+      setImage((prev) => (prev?.bitmap.close(), { bitmap, name: file.name }));
       setCrop(centerCrop(bitmap.width, bitmap.height));
     } catch {
-      setFileError("Không đọc được ảnh này. Bạn thử xuất lại sang JPG.");
+      setFileError(`Không đọc được ${file.name}. Bạn thử xuất lại sang JPG.`);
     }
+  }
+
+  // Chọn một hay nhiều ảnh. Quá số chỗ còn lại thì bỏ các ảnh cuối và báo rõ
+  async function pick(list: FileList | File[] | null | undefined) {
+    const files = [...(list ?? [])];
+    if (!files.length) return;
+    const taken = files.slice(0, Math.max(slots, 0));
+    if (!taken.length) return setFileError(`Chất liệu này đã đủ ${MAX_TEXTURES} ảnh vân. Xoá bớt ảnh cũ rồi thêm lại.`);
+    setQueue(taken.slice(1));
+    setTotal(taken.length);
+    await load(taken[0]);
+    if (taken.length < files.length) setFileError(`Chỉ thêm được ${taken.length} ảnh nữa (tối đa ${MAX_TEXTURES} ảnh mỗi chất liệu), đã bỏ ${files.length - taken.length} ảnh cuối.`);
+  }
+
+  // Sang ảnh kế tiếp trong hàng chờ, hết thì đóng hộp
+  function next() {
+    const [file, ...rest] = queue;
+    if (!file) return onClose();
+    setQueue(rest);
+    // Bỏ ảnh vừa lưu khỏi khung ngay, để ảnh kế tiếp đọc lỗi thì không lỡ lưu lại ảnh cũ
+    setImage((prev) => (prev?.bitmap.close(), null));
+    setCrop(null);
+    load(file);
   }
 
   const blocking = checks.some((c) => c.level === "error");
   const ready = Boolean(image && crop && checks.length && !blocking);
+  const step = total > 1 ? total - queue.length : 0;
 
   async function save() {
     if (!ready) return;
     setSaving(true);
     try {
       const blob = await exportTexture(output.current!);
-      await api.upload(`/bead-textures/${encodeURIComponent(row.material)}?roughness=${roughness}&brightness=${brightness}`, blob);
-      await saveThumb();
-      showToast(`Đã lưu ảnh vân ${row.material}.`);
-      onSaved();
+      await api.upload(`${texturePath(row.material)}?roughness=${roughness}&brightness=${brightness}`, blob, "POST");
+      showToast(step ? `Đã lưu ảnh vân ${step}/${total} của ${row.material}.` : `Đã thêm ảnh vân ${row.material}.`);
+      setSaved((n) => n + 1);
+      onChanged();
+      next();
     } catch (err) {
       showToast("Chưa lưu được ảnh vân", { type: "error", desc: errorMessage(err) });
     } finally {
@@ -177,24 +232,14 @@ export function UploadModal({ row, onClose, onSaved }: { row: TextureRow; onClos
     }
   }
 
-  // Chụp chính hạt đang xem trước (đúng ảnh vân, độ bóng, độ sáng vừa lưu) làm ảnh hạt ở trang thiết kế vòng.
-  // Lỗi chụp không chặn việc lưu ảnh vân; web hiện chấm màu cho tới lần lưu sau
-  async function saveThumb() {
-    try {
-      const thumb = await capture.current?.();
-      if (thumb) await api.upload(`/bead-textures/${encodeURIComponent(row.material)}/thumb`, thumb);
-    } catch (err) {
-      showToast("Chưa lưu được ảnh hạt", { type: "error", desc: errorMessage(err) });
-    }
-  }
-
-  async function saveRoughness() {
+  async function saveAdjust() {
+    if (!texture) return;
     setSaving(true);
     try {
-      await api.patch(`/bead-textures/${encodeURIComponent(row.material)}`, { roughness, brightness });
-      await saveThumb();
+      await api.patch(texturePath(row.material, texture.id), { roughness, brightness });
       showToast("Đã lưu độ bóng và độ sáng.");
-      onSaved();
+      onChanged();
+      onClose();
     } catch (err) {
       showToast("Chưa lưu được", { type: "error", desc: errorMessage(err) });
     } finally {
@@ -202,30 +247,61 @@ export function UploadModal({ row, onClose, onSaved }: { row: TextureRow; onClos
     }
   }
 
+  async function remove() {
+    if (!texture) return;
+    const alone = row.textures.length === 1;
+    if (!(await confirmDialog({ title: `Xoá ảnh vân số ${index + 1}`, desc: alone ? `Đây là ảnh duy nhất, hạt ${row.material} sẽ hiện bằng màu trơn cho tới khi có ảnh mới.` : `Các hạt ${row.material} trên vòng sẽ chia nhau ${row.textures.length - 1} ảnh còn lại.`, confirmLabel: "Xoá ảnh vân", danger: true }))) return;
+    setSaving(true);
+    try {
+      await api.delete(texturePath(row.material, texture.id));
+      showToast("Đã xoá ảnh vân.");
+      onChanged();
+      onClose();
+    } catch (err) {
+      showToast("Chưa xoá được", { type: "error", desc: errorMessage(err) });
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  const title = texture ? `Ảnh vân số ${index + 1}: ${row.material}` : `Thêm ảnh vân: ${row.material}${step ? ` · ảnh ${step}/${total}` : ""}`;
+
   return (
     <Modal
       open
       wide
       onClose={onClose}
       locked={saving}
-      title={`Ảnh vân: ${row.material}`}
+      title={title}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose} disabled={saving}>Huỷ</Button>
-          {!image && row.texture ? (
-            <Button onClick={saveRoughness} loading={saving}>Lưu chỉnh sửa</Button>
+          {texture && canDelete && (
+            <Button variant="text" className="mr-auto text-err" onClick={remove} disabled={saving}>Xoá ảnh này</Button>
+          )}
+          <Button variant="secondary" onClick={onClose} disabled={saving}>{saved ? "Xong" : "Huỷ"}</Button>
+          {!texture && queue.length > 0 && <Button variant="outline" onClick={next} disabled={saving}>Bỏ qua ảnh này</Button>}
+          {texture ? (
+            <Button onClick={saveAdjust} loading={saving}>Lưu chỉnh sửa</Button>
           ) : (
-            <Button onClick={save} loading={saving} disabled={!ready}>Lưu ảnh vân</Button>
+            <Button onClick={save} loading={saving} disabled={!ready}>{queue.length ? "Lưu, sang ảnh tiếp" : "Lưu ảnh vân"}</Button>
           )}
         </>
       }
     >
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="flex flex-col gap-5">
-          {!image ? (
+          {texture ? (
+            <section className="flex flex-col gap-3 text-sm">
+              <img src={textureUrl(texture)} alt={`Ảnh vân số ${index + 1} của ${row.material}`} width={TEXTURE_SIDE} height={TEXTURE_SIDE} className="aspect-square w-full rounded-2xl border border-line object-cover" />
+              <p className="text-ink-3">
+                Cập nhật {date(texture.updatedAt)}. Ảnh đã lưu không cắt lại được: muốn đổi ảnh thì thêm ảnh mới rồi xoá ảnh này.
+                {index === 0 && " Ảnh số 1 làm ảnh hạt ở danh sách chọn trên web."}
+              </p>
+            </section>
+          ) : !image ? (
             <>
               <Requirements />
-              <FilePicker onPick={pick} error={fileError} />
+              <FilePicker onPick={pick} error={fileError} slots={slots} />
             </>
           ) : (
             <>
@@ -254,10 +330,12 @@ export function UploadModal({ row, onClose, onSaved }: { row: TextureRow; onClos
                   {image.name} · {image.bitmap.width}×{image.bitmap.height}
                   {outSize !== null && <span className="text-ink-3"> → lưu {TEXTURE_SIDE}×{TEXTURE_SIDE} WebP, khoảng {Math.round(outSize / 1000)} KB</span>}
                 </span>
-                <label className="cursor-pointer text-wood underline-offset-4 hover:underline">
-                  Chọn ảnh khác
-                  <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => pick(e.target.files?.[0])} />
-                </label>
+                {!queue.length && (
+                  <label className="cursor-pointer text-wood underline-offset-4 hover:underline">
+                    Chọn ảnh khác
+                    <input type="file" accept={ACCEPT} multiple={slots > 1} className="sr-only" onChange={(e) => pick(e.target.files)} />
+                  </label>
+                )}
               </div>
               {fileError && <p role="alert" className="text-sm text-err">{fileError}</p>}
               <Checks checks={checks} />
@@ -268,10 +346,10 @@ export function UploadModal({ row, onClose, onSaved }: { row: TextureRow; onClos
         <div className="flex flex-col gap-4">
           <div className="relative aspect-square w-full overflow-hidden rounded-2xl border border-line bg-paper-2">
             <Suspense fallback={<p className="flex size-full items-center justify-center text-sm text-ink-3">Đang dựng hạt 3D…</p>}>
-              <BeadPreview source={version ? output.current : null} version={version} sizeMm={sizeMm} roughness={roughness} brightness={brightness} finish={row.finish} captureRef={capture} />
+              <BeadPreview source={version ? output.current : null} version={version} sizeMm={sizeMm} roughness={roughness} brightness={brightness} finish={row.finish} />
             </Suspense>
             <p className="pointer-events-none absolute top-2 left-2 rounded-full bg-surface/90 px-3 py-1 text-xs shadow-e1">
-              {image ? "Xem trước ảnh mới" : row.texture ? "Ảnh đang dùng" : "Chưa có ảnh"} · kéo để xoay
+              {image ? "Xem trước ảnh mới" : texture ? "Ảnh đang dùng" : "Chưa có ảnh"} · kéo để xoay
             </p>
           </div>
           <div className="flex flex-wrap gap-2" role="group" aria-label="Cỡ hạt xem trước">
@@ -418,19 +496,19 @@ function SampleCanvas({ kind }: { kind: "dung" | "hat-tron" | "lot-nen" | "bong-
   return <canvas ref={ref} aria-hidden className="aspect-square w-full rounded-xl border border-line" />;
 }
 
-function FilePicker({ onPick, error }: { onPick(file: File | undefined): void; error: string | null }) {
+function FilePicker({ onPick, error, slots }: { onPick(files: FileList | null | undefined): void; error: string | null; slots: number }) {
   const [over, setOver] = useState(false);
   return (
     <div className="flex flex-col gap-2">
       <label
         onDragOver={(e) => (e.preventDefault(), setOver(true))}
         onDragLeave={() => setOver(false)}
-        onDrop={(e) => (e.preventDefault(), setOver(false), onPick(e.dataTransfer.files[0]))}
+        onDrop={(e) => (e.preventDefault(), setOver(false), onPick(e.dataTransfer.files))}
         className={`flex min-h-36 cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed p-4 text-center transition-colors duration-(--d-fast) has-focus-visible:outline-2 has-focus-visible:outline-wood ${over ? "border-wood bg-wood-soft" : "border-line-strong hover:border-wood"}`}
       >
-        <span className="font-medium">Chọn ảnh vân hoặc kéo ảnh vào đây</span>
-        <span className="text-sm text-ink-3">JPG, PNG, WebP · cạnh ngắn từ {TEXTURE_SIDE} px</span>
-        <input type="file" accept={ACCEPT} className="sr-only" onChange={(e) => onPick(e.target.files?.[0])} />
+        <span className="font-medium">{slots > 1 ? "Chọn một hay nhiều ảnh vân, hoặc kéo ảnh vào đây" : "Chọn ảnh vân hoặc kéo ảnh vào đây"}</span>
+        <span className="text-sm text-ink-3">JPG, PNG, WebP · cạnh ngắn từ {TEXTURE_SIDE} px{slots > 1 ? ` · thêm được ${slots} ảnh nữa, cắt lần lượt từng ảnh` : ""}</span>
+        <input type="file" accept={ACCEPT} multiple={slots > 1} className="sr-only" onChange={(e) => onPick(e.target.files)} />
       </label>
       {error && <p role="alert" className="text-sm text-err">{error}</p>}
     </div>

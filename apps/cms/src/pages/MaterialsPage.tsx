@@ -4,7 +4,7 @@ import { AdjustModal } from "../components/business/AdjustModal";
 import { ModelUploadModal } from "../components/ModelUploadModal";
 import { PlusIcon } from "../components/icons";
 import { RowActions } from "../components/RowActions";
-import { Button } from "../components/ui/Button";
+import { Button, ButtonLink } from "../components/ui/Button";
 import { Field, Input, NumberInput, Textarea } from "../components/ui/Field";
 import { confirmDialog, Modal } from "../components/ui/Modal";
 import { DataTable, PageHeader, td, tdMoney, th } from "../components/ui/Page";
@@ -16,7 +16,7 @@ import { formatVnd } from "../lib/format";
 import type { MaterialKind } from "../lib/batch";
 import { materialGroup, type MaterialGroup } from "../lib/labels";
 import { formatQty, loadMaterials, materialKinds, type MaterialRow } from "../lib/inventory";
-import { loadTextureRows, textureUrl, UploadModal, type TextureRow } from "./BeadTexturesPage";
+import { loadTextureRows, textureUrl, UploadModal, type TextureEdit } from "./BeadTexturesPage";
 import { useLoad } from "../lib/use-load";
 import { useSubmit } from "../lib/use-submit";
 import { useAuth } from "../lib/auth";
@@ -32,7 +32,7 @@ export function MaterialsPage() {
   const [editing, setEditing] = useState<{ id: string | null; values: Values } | null>(null);
   const [adjusting, setAdjusting] = useState<MaterialRow | null>(null);
   const [modeling, setModeling] = useState<MaterialRow | null>(null);
-  const [texturing, setTexturing] = useState<TextureRow | null>(null);
+  const [texturing, setTexturing] = useState<TextureEdit | null>(null);
   // Loại trầm lấy từ kho hạt của trang thiết kế vòng, kèm ảnh vân đang có
   const textures = useLoad(loadTextureRows, []);
   const textureRows = textures.state.status === "ready" ? textures.state.data.filter((t) => t.finish !== "metal") : [];
@@ -62,7 +62,7 @@ export function MaterialsPage() {
   // Hộp ảnh vân dùng chung với trang Vân vật liệu hạt, loại trầm mới chưa có hạt thì dựng dòng tạm
   function openTexture(m: MaterialRow) {
     if (!m.beadMaterial) return;
-    setTexturing(textureRows.find((t) => t.material === m.beadMaterial) ?? { material: m.beadMaterial, finish: "wood", beads: 0, minMm: 8, maxMm: 8, texture: m.texture });
+    setTexturing({ row: textureRows.find((t) => t.material === m.beadMaterial) ?? { material: m.beadMaterial, finish: "wood", beads: 0, minMm: 8, maxMm: 8, textures: m.textures }, texture: null });
   }
   const set = <K extends keyof Values>(key: K, value: Values[K]) => setEditing((prev) => prev && { ...prev, values: { ...prev.values, [key]: value } });
 
@@ -122,11 +122,15 @@ export function MaterialsPage() {
                 <td className={tdMoney}>{formatVnd(m.avgCostVnd)}</td>
                 <td className={tdMoney}>{formatVnd(m.stock * m.avgCostVnd)}</td>
                 <td className={`${td} text-right whitespace-nowrap`}>
-                  {m.kind === "BEAD" && (
-                    <Button variant="secondary" size="sm" className="mr-4" onClick={() => openTexture(m)}>
-                      {m.texture && <img src={textureUrl(m.texture)} alt="" width={20} height={20} className="size-5 rounded-full object-cover" />}
-                      {m.texture ? "Ảnh vân" : "Tải ảnh vân"}
-                    </Button>
+                  {/* Loại trầm có nhiều ảnh vân thì quản lý ở trang Vân vật liệu hạt, chưa có thì tải ngay tại đây */}
+                  {m.kind === "BEAD" && m.textures.length > 0 && (
+                    <ButtonLink variant="secondary" size="sm" className="mr-4" to="/bead-textures">
+                      <img src={textureUrl(m.textures[0])} alt="" width={20} height={20} className="size-5 rounded-full object-cover" />
+                      Ảnh vân ({m.textures.length})
+                    </ButtonLink>
+                  )}
+                  {m.kind === "BEAD" && !m.textures.length && (
+                    <Button variant="secondary" size="sm" className="mr-4" onClick={() => openTexture(m)}>Tải ảnh vân</Button>
                   )}
                   {m.kind === "CHARM" && (
                     <Button variant="secondary" size="sm" className="mr-4" onClick={() => setModeling(m)}>
@@ -178,7 +182,7 @@ export function MaterialsPage() {
                 <Select
                   value={v.beadMaterial}
                   onChange={(x) => set("beadMaterial", x)}
-                  options={textureRows.map((t) => ({ value: t.material, label: t.texture ? `${t.material} · có ảnh vân` : t.material }))}
+                  options={textureRows.map((t) => ({ value: t.material, label: t.textures.length ? `${t.material} · có ${t.textures.length} ảnh vân` : t.material }))}
                   placeholder={textures.state.status === "loading" ? "Đang tải…" : "Chọn loại trầm"}
                   disabled={submitting}
                   aria-invalid={Boolean(errors.beadMaterial)}
@@ -187,7 +191,7 @@ export function MaterialsPage() {
             )}
             {v.kind === "BEAD" && v.beadMaterial && (() => {
               // Ảnh vân dùng chung theo loại trầm: loại đã có ảnh thì hạt mới tự dùng ảnh đó, không cần tải lại
-              const shared = textureRows.find((t) => t.material === v.beadMaterial)?.texture;
+              const shared = textureRows.find((t) => t.material === v.beadMaterial)?.textures[0];
               return shared ? (
                 <p className="flex items-center gap-2 rounded-lg bg-ok-soft px-3 py-2 text-sm" role="status">
                   <img src={textureUrl(shared)} alt="" width={28} height={28} className="size-7 rounded-full object-cover" />
@@ -232,7 +236,7 @@ export function MaterialsPage() {
           onSaved={() => (setModeling(null), reload())}
         />
       )}
-      {texturing && <UploadModal row={texturing} onClose={() => setTexturing(null)} onSaved={() => (setTexturing(null), reload(), textures.reload())} />}
+      {texturing && <UploadModal {...texturing} onClose={() => setTexturing(null)} onChanged={() => (reload(), textures.reload())} />}
       <AdjustModal
         target={adjusting && { kind: "materials", id: adjusting.id, name: adjusting.name, unit: adjusting.unit, stock: adjusting.stock }}
         onClose={() => setAdjusting(null)}

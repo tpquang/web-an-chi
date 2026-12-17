@@ -363,8 +363,8 @@ export type Bead = {
   color: string;
   finish: string;
   note: string | null;
-  // Ảnh vân chất liệu tải ở CMS, null thì hạt dùng màu trơn
-  texture: { id: string; version: number; roughness: number; brightness: number; thumb: boolean } | null;
+  // Các ảnh vân chất liệu tải ở CMS, ảnh cũ nhất trước. Nhiều ảnh thì hạt trên vòng đan xen ngẫu nhiên; rỗng thì hạt dùng màu trơn
+  textures: { id: string; version: number; roughness: number; brightness: number }[];
 };
 
 
@@ -390,5 +390,7 @@ export type BraceletRules = {
 };
 
 export async function getBracelet() {
-  return (await must<{ data: { rules: BraceletRules; beads: Bead[] } }>("/bracelet")).data;
+  const { rules, beads } = (await must<{ data: { rules: BraceletRules; beads: Bead[] } }>("/bracelet")).data;
+  // Bản API cũ (cache còn giữ ngay sau khi cập nhật) chưa có textures: coi như chưa có ảnh vân thay vì làm hỏng trang
+  return { rules, beads: beads.map((bead) => ({ ...bead, textures: bead.textures ?? [] })) };
 }

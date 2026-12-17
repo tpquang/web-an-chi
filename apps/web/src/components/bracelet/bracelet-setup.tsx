@@ -5,7 +5,7 @@ import type { Bead } from "@/lib/api";
 import { WRIST_PRESETS, cm, isTramBead, malaBead, malaSizeNote, wristPreset } from "@/lib/bracelet";
 import { formatVnd } from "@/lib/site";
 import { Button } from "../ui/button";
-import { useBeadSnapshots } from "./use-bead-snapshots";
+import { BeadThumb } from "./bead-thumb";
 import type { BraceletSetupValues, BraceletState } from "./use-bracelet";
 import { WristSlider, WristStepper } from "./wrist-input";
 
@@ -23,7 +23,6 @@ const sizeOption = `${optionBase} flex-col items-center justify-center gap-0.5 p
 export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(values: BraceletSetupValues): void }) {
   const { rules, beads } = state;
   const tram = beads.filter(isTramBead);
-  const shots = useBeadSnapshots(beads);
   const start = state.mainBead && tram.some((b) => b.slug === state.mainBead!.slug) ? state.mainBead : (tram.find((b) => b.stock > 0) ?? tram[0]);
 
   const [step, setStep] = useState(0);
@@ -133,7 +132,7 @@ export function BraceletSetup({ state, onDone }: { state: BraceletState; onDone(
                 {materials.map((b) => (
                   <label key={b.material} className={option}>
                     <input type="radio" name="loai-tram" checked={bead?.material === b.material} onChange={() => pickMaterial(b.material)} className="sr-only" />
-                    <BeadThumb bead={b} shot={shots.get(b.slug)} />
+                    <SetupThumb bead={b} />
                     <span className="min-w-0">
                       <span className="block font-medium">{b.material}</span>
                       {b.note && <span className="block text-sm text-ink-3">{b.note}</span>}
@@ -248,13 +247,6 @@ function StepTitle({ ref, n, title }: { ref: React.Ref<HTMLHeadingElement>; n: n
   );
 }
 
-// Ảnh hạt: ảnh chụp từ CMS, chưa có thì ảnh hạt 3D chụp tạm (useBeadSnapshots), chưa chụp xong thì chấm màu
-function BeadThumb({ bead, shot }: { bead: Bead; shot?: string }) {
-  const src = bead.texture?.thumb ? `/api/bead-textures/${bead.texture.id}/thumb?v=${bead.texture.version}` : shot;
-  return src ? (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img src={src} alt="" width={44} height={44} loading="lazy" decoding="async" className="size-11 flex-none" />
-  ) : (
-    <span aria-hidden className="size-9 flex-none rounded-full shadow-e1" style={{ background: bead.color }} />
-  );
+function SetupThumb({ bead }: { bead: Bead }) {
+  return <BeadThumb bead={bead} className="size-11 flex-none" />;
 }

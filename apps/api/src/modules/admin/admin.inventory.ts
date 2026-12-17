@@ -7,6 +7,7 @@ import { prisma } from "../../lib/prisma.js";
 import { optionalText, pageQuery } from "../../lib/text.js";
 import { HttpError } from "../../middleware/errors.js";
 import { modelBody, readGlb } from "../../lib/model-file.js";
+import { beadTextures } from "../bracelet/bracelet.service.js";
 
 export const adminInventoryRouter = Router();
 
@@ -41,10 +42,9 @@ const modelInfo = { select: { fileName: true, size: true, updatedAt: true } } as
 adminInventoryRouter.get("/materials", async (_req, res) => {
   const [materials, textures] = await Promise.all([
     prisma.material.findMany({ orderBy: [{ group: "asc" }, { name: "asc" }], include: { _count: { select: { components: true } }, model: modelInfo } }),
-    prisma.beadTexture.findMany({ select: { id: true, material: true, roughness: true, brightness: true, updatedAt: true } }),
+    beadTextures(),
   ]);
-  const byMaterial = new Map(textures.map((t) => [t.material, { ...t, version: t.updatedAt.getTime() }]));
-  const data = materials.map((m) => ({ ...m, texture: m.beadMaterial ? (byMaterial.get(m.beadMaterial) ?? null) : null }));
+  const data = materials.map((m) => ({ ...m, textures: m.beadMaterial ? (textures.get(m.beadMaterial) ?? []) : [] }));
   res.json({ data });
 });
 

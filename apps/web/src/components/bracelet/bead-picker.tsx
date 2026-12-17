@@ -4,7 +4,7 @@ import { type ReactNode, useState } from "react";
 import type { Bead } from "@/lib/api";
 import { beadGroup, beadTabs, beadTitle } from "@/lib/bracelet";
 import { formatVnd } from "@/lib/site";
-import { useBeadSnapshots } from "./use-bead-snapshots";
+import { BeadThumb } from "./bead-thumb";
 import type { BraceletState } from "./use-bracelet";
 
 type Props = {
@@ -30,7 +30,6 @@ export function BeadPicker({ state, onBeadPointer, options }: Props) {
   const maxMm = Math.max(...(current?.beads.map((bead) => bead.sizeMm) ?? [1]));
   // Ở đây chỉ thêm từng hạt: chạm thì thêm một hạt, kéo thì thả vào chỗ muốn. Muốn dựng lại cả vòng thì bấm "Cài đặt lại"
   const shown = current?.beads ?? [];
-  const shots = useBeadSnapshots(beads);
 
   return (
     <div className="flex min-w-0 flex-col gap-3 lg:gap-6">
@@ -66,7 +65,6 @@ export function BeadPicker({ state, onBeadPointer, options }: Props) {
                 // Hạt lớn nhất trong tab đầy khung, hạt nhỏ hơn thu theo tỉ lệ đường kính thật
                 const scale = sized ? `${Math.max(50, Math.round((bead.sizeMm / maxMm) * 100))}%` : undefined;
                 // Ảnh chụp chính hạt 3D lúc lưu ảnh vân ở CMS; chưa có thì ảnh hạt 3D chụp tạm từ vật liệu của khung 3D, chưa chụp xong thì chấm màu
-                const src = bead.texture?.thumb ? `/api/bead-textures/${bead.texture.id}/thumb?v=${bead.texture.version}` : shots.get(bead.slug);
                 const used = counts.get(bead.slug);
                 return (
                   <li key={bead.slug} className={sized ? "min-w-0" : "w-28 flex-none snap-start lg:w-auto"}>
@@ -82,30 +80,16 @@ export function BeadPicker({ state, onBeadPointer, options }: Props) {
                       {/* Điện thoại: các cỡ đứng chung mặt sàn để so to nhỏ. Máy tính: hạt canh giữa theo đường nối nhãn cho cân */}
                       <span className={`relative flex size-11 flex-none justify-center lg:size-16 lg:items-center ${sized ? "items-end" : "items-center"}`}>
                         {/* Khung đúng cỡ hạt để bóng đổ bám sát dưới hạt; hạt nhấc lên khi rê chuột thì bóng loang ra */}
-                        <span className={`relative flex items-center justify-center ${scale || src ? "size-full" : "size-4/5"}`} style={scale ? { width: scale, height: scale } : undefined}>
+                        <span className={`relative flex items-center justify-center size-full`} style={scale ? { width: scale, height: scale } : undefined}>
                           <span
                             aria-hidden
                             className="absolute -bottom-1 left-1/2 h-2 w-4/5 -translate-x-1/2 rounded-full bg-ink opacity-25 blur-sm transition-all duration-(--d-base) group-hover:w-full group-hover:opacity-15 motion-reduce:transition-none"
                           />
-                          {src ? (
-                            // eslint-disable-next-line @next/next/no-img-element
-                            <img
-                              src={src}
-                              alt=""
-                              width={64}
-                              height={64}
-                              loading="lazy"
-                              decoding="async"
-                              draggable={false}
-                              className="relative size-full transition-transform duration-(--d-base) ease-(--ease-out) group-hover:-translate-y-1 motion-reduce:transition-none"
-                            />
-                          ) : (
-                            <span
-                              aria-hidden
-                              className="relative size-full rounded-full transition-transform duration-(--d-base) ease-(--ease-out) group-hover:-translate-y-1 motion-reduce:transition-none"
-                              style={{ background: bead.color }}
-                            />
-                          )}
+                          {/* Ảnh hạt dựng bằng đúng đèn và vật liệu của cảnh vòng nên cùng màu với hạt trên vòng */}
+                          <BeadThumb
+                            bead={bead}
+                            className="relative size-full transition-transform duration-(--d-base) ease-(--ease-out) group-hover:-translate-y-1 motion-reduce:transition-none"
+                          />
                         </span>
                       </span>
                       {/* Dây nối từ nhãn sang hạt */}

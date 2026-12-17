@@ -5,7 +5,8 @@ export type MaterialRow = Material & {
   note: string | null;
   _count: { components: number };
   model: { fileName: string; size: number; updatedAt: string } | null;
-  texture: { id: string; version: number; roughness: number; brightness: number; thumb: boolean; updatedAt: string } | null;
+  // Các ảnh vân của loại trầm (beadMaterial), ảnh cũ nhất trước
+  textures: { id: string; version: number; roughness: number; brightness: number; updatedAt: string }[];
 };
 
 export const materialKinds = [

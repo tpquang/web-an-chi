@@ -3,13 +3,11 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Bead } from "@/lib/api";
+import { beadGeometry, beadMaterial, beadRoll, beadSeed, lightScene, MM } from "./bead-look";
 import { floatingCoil, type Coil } from "./coil";
 import { loadHand, wornCoil, type Hand } from "./hand-model";
 import { buildTassel, GURU_SCALE, type Tassel } from "./tassel";
-
-const beadTextureUrl = (texture: NonNullable<Bead["texture"]>) => `/api/bead-textures/${texture.id}?v=${texture.version}`;
 
 // key cố định theo từng hạt để hạt giữ mesh và trượt êm khi thứ tự đổi
 export type SceneItem = { key: number; bead: Bead };
@@ -52,8 +50,7 @@ const HAND_ZOOM = [8, 80] as const;
 // Góc đặt hạt chủ: phía trước, hướng về camera
 const PHASE = Math.PI / 2;
 
-// Đơn vị trong cảnh là cm, vòng nằm trên mặt phẳng y = 0
-const MM = 0.1;
+// Đơn vị trong cảnh là cm (MM ở bead-look.ts), vòng nằm trên mặt phẳng y = 0
 const START = -Math.PI / 2;
 const MIN_RADIUS = 1.6;
 // Độ cao hạt khi đang gắp
@@ -88,138 +85,8 @@ function layout(sizes: number[], wraps = 1, lead = 0) {
   return { radius, mids };
 }
 
-// Vân gỗ vẽ bằng canvas để hạt trầm không trơn như nhựa khi chưa có ảnh thật
-const grainCache = new Map<string, THREE.CanvasTexture>();
-function grain(color: string) {
-  const cached = grainCache.get(color);
-  if (cached) return cached;
-  const canvas = document.createElement("canvas");
-  canvas.width = 256;
-  canvas.height = 128;
-  const ctx = canvas.getContext("2d")!;
-  ctx.fillStyle = color;
-  ctx.fillRect(0, 0, 256, 128);
-  const base = new THREE.Color(color);
-  for (let i = 0; i < 46; i++) {
-    const shade = base.clone().offsetHSL(0, 0, (Math.random() - 0.55) * 0.16);
-    ctx.strokeStyle = `#${shade.getHexString()}`;
-    ctx.globalAlpha = 0.35 + Math.random() * 0.4;
-    ctx.lineWidth = 0.6 + Math.random() * 2.4;
-    ctx.beginPath();
-    const y = Math.random() * 128;
-    ctx.moveTo(0, y);
-    for (let x = 0; x <= 256; x += 16) ctx.lineTo(x, y + Math.sin(x / 30 + i) * 5 + (Math.random() - 0.5) * 3);
-    ctx.stroke();
-  }
-  const texture = new THREE.CanvasTexture(canvas);
-  texture.colorSpace = THREE.SRGBColorSpace;
-  grainCache.set(color, texture);
-  return texture;
-}
-
-// Ảnh vân từ CMS. Cách bọc giống hệt phần xem trước ở apps/cms/src/components/BeadPreview.tsx:
-// hai cực của hạt nằm ở lỗ xâu dây, ảnh lặp gương hai lần quanh hạt nên nối liền mà không cần chỉnh ảnh
-const photoCache = new Map<string, THREE.Texture>();
-const loader = typeof window === "undefined" ? null : new THREE.TextureLoader();
-// onLoad nhận ảnh qua tham số: ảnh đã có trong cache thì onLoad chạy ngay, trước cả khi photo() trả về
-function photo(texture: NonNullable<Bead["texture"]>, onLoad: (tex: THREE.Texture) => void) {
-  const url = beadTextureUrl(texture);
-  const cached = photoCache.get(url);
-  if (cached) {
-    if (cached.image) onLoad(cached);
-    else cached.userData.waiting.push(onLoad);
-    return cached;
-  }
-  const tex = loader!.load(url, () => {
-    for (const fn of tex.userData.waiting as ((t: THREE.Texture) => void)[]) fn(tex);
-    tex.userData.waiting = [];
-  });
-  tex.userData.waiting = [onLoad];
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.wrapS = THREE.MirroredRepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.repeat.set(2, 1);
-  tex.anisotropy = 8;
-  photoCache.set(url, tex);
-  return tex;
-}
-
-function material(bead: Bead): THREE.MeshStandardMaterial {
-  const roughness = bead.texture?.roughness;
-  const mat =
-    bead.finish === "metal" ? new THREE.MeshStandardMaterial({ color: bead.color, metalness: 1, roughness: roughness ?? 0.28 })
-    : bead.finish === "stone" ? new THREE.MeshPhysicalMaterial({ color: bead.color, roughness: roughness ?? 0.12, clearcoat: 1, transmission: bead.texture ? 0 : 0.25, thickness: 0.5 })
-    : new THREE.MeshStandardMaterial({ map: grain(bead.color), roughness: roughness ?? 0.5, metalness: 0 });
-  // Có ảnh vân thì hiện vân giả trước, ảnh tải xong mới thay để hạt không trắng trơn lúc chờ
-  if (bead.texture) {
-    photo(bead.texture, (tex) => {
-      mat.map = tex;
-      // Ảnh nhân với màu vật liệu: hệ số sáng tối chỉnh ở CMS, 1 là giữ nguyên ảnh
-      mat.color.setScalar(bead.texture?.brightness ?? 1);
-      mat.needsUpdate = true;
-    });
-  }
-  mat.emissive.setHex(0x6b4a1c);
-  mat.emissiveIntensity = 0;
-  return mat;
-}
-
-function geometry(bead: Bead) {
-  const r = (bead.sizeMm * MM) / 2;
-  // Chặn hạt dẹt như con lăn, charm hơi dẹt, hạt tròn đều
-  if (bead.kind === "CHARM" && bead.sizeMm <= 6) return new THREE.CylinderGeometry(r * 1.4, r * 1.4, r * 1.6, 32).rotateZ(Math.PI / 2);
-  // Xoay để hai cực của hình cầu nằm theo lỗ xâu (trục z của hạt là tiếp tuyến vòng)
-  const g = new THREE.SphereGeometry(r, 40, 28).rotateX(Math.PI / 2);
-  if (bead.kind === "CHARM") g.scale(0.85, 1.05, 1.05);
-  return g;
-}
-
-// Kho hạt và form khởi tạo: hạt chưa có ảnh chụp từ CMS (texture.thumb) thì chụp tạm hạt 3D bằng đúng vật liệu, khuôn hạt
-// của cảnh này (vân gỗ vẽ canvas, hoặc ảnh vân nếu đã có), tới khi shop tải ảnh vân chính thức. Một renderer tạm, chụp xong
-// huỷ ngay. Lỗ xâu nằm ngang như hạt trên dây, hạt đầy khung. Trả ảnh PNG nền trong theo slug
-export async function beadSnapshots(beads: Bead[], px = 160): Promise<Map<string, string>> {
-  const shots = new Map<string, string>();
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
-  try {
-    renderer.setPixelRatio(1);
-    renderer.setSize(px, px, false);
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.environment = env;
-    scene.add(new THREE.HemisphereLight(0xfff4e6, 0x3a2a1f, 0.9));
-    const sun = new THREE.DirectionalLight(0xffe2c0, 1.6);
-    sun.position.set(9, 12, 6);
-    scene.add(sun);
-    const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
-    // Khoảng cách để hạt tròn chiếm 92% khung
-    const fit = 1 / Math.sin(Math.atan(0.92 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2))));
-    const view = new THREE.Vector3(1, 0.35, 0.2).normalize();
-    for (const bead of beads) {
-      const mat = material(bead);
-      // Có ảnh vân thì chờ ảnh về (material tự gắn ảnh trước), lỗi mạng thì chụp vân giả sau 5 giây
-      if (bead.texture) await new Promise<void>((done) => (photo(bead.texture!, () => done()), setTimeout(done, 5000)));
-      const geo = geometry(bead);
-      geo.computeBoundingSphere();
-      const mesh = new THREE.Mesh(geo, mat);
-      scene.add(mesh);
-      camera.position.copy(view).multiplyScalar(geo.boundingSphere!.radius * fit);
-      camera.lookAt(0, 0, 0);
-      renderer.render(scene, camera);
-      shots.set(bead.slug, renderer.domElement.toDataURL("image/png"));
-      scene.remove(mesh);
-      geo.dispose();
-      mat.dispose();
-    }
-    env.dispose();
-    pmrem.dispose();
-  } finally {
-    renderer.dispose();
-    renderer.forceContextLoss();
-  }
-  return shots;
-}
+// Vật liệu hạt theo key: chất liệu có nhiều ảnh vân thì mỗi hạt lấy một ảnh, hạt cạnh nhau đan xen ngẫu nhiên
+const material = (bead: Bead, key: number) => beadMaterial(bead, beadSeed(key)).mat;
 
 // Trạng thái hiển thị của một hạt, tính bằng toạ độ cực để hạt trượt theo cung tròn
 type Entry = {
@@ -234,6 +101,8 @@ type Entry = {
   opacity: number;
   tiltX: number;
   tiltZ: number;
+  // Góc xoay quanh lỗ xâu, cố định theo key để mỗi hạt lộ một mảng vân khác
+  roll: number;
   delay: number;
   leaving: boolean;
   // Đang bị kéo: vị trí theo mặt phẳng, không theo đường quấn
@@ -299,12 +168,12 @@ export const BraceletScene = forwardRef<SceneHandle, Props>(function BraceletSce
 
   function create(key: number, bead: Bead): Entry {
     const s = api.current!;
-    const mesh = new THREE.Mesh(geometry(bead), material(bead));
+    const mesh = new THREE.Mesh(beadGeometry(bead), material(bead, key));
     mesh.userData.key = key;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     s.group.add(mesh);
-    return { key, bead, mesh, a: START, r: s.radius, y: 0, s: 0, glow: 0, opacity: 1, tiltX: 0, tiltZ: 0, delay: 0, leaving: false, free: false };
+    return { key, bead, mesh, a: START, r: s.radius, y: 0, s: 0, glow: 0, opacity: 1, tiltX: 0, tiltZ: 0, roll: bead.kind === "BEAD" ? beadRoll(beadSeed(key)) : 0, delay: 0, leaving: false, free: false };
   }
 
   function dispose(entry: Entry) {
@@ -326,25 +195,20 @@ export const BraceletScene = forwardRef<SceneHandle, Props>(function BraceletSce
     const el = host.current!;
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
     // Bóng hạt đổ lên da và lên nhau
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     el.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
-    const pmrem = new THREE.PMREMGenerator(renderer);
-    scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    scene.add(new THREE.HemisphereLight(0xfff4e6, 0x3a2a1f, 0.9));
-    const sun = new THREE.DirectionalLight(0xffe2c0, 1.6);
-    sun.position.set(6, 12, 9);
+    // Đèn chung với ảnh hạt ở danh sách chọn để hạt hai bên cùng màu
+    const { pmrem, sun } = lightScene(scene, renderer);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: 1, far: 40 });
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.02;
     sun.shadow.radius = 3;
-    scene.add(sun);
 
     const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
     camera.position.set(0, 7.5, 8.5);
@@ -550,7 +414,7 @@ export const BraceletScene = forwardRef<SceneHandle, Props>(function BraceletSce
       if (s.tassel?.slug !== s.main.slug) {
         s.tassel?.dispose();
         s.tasselMat?.dispose();
-        s.tasselMat = material(s.main);
+        s.tasselMat = material(s.main, 0);
         // Dây tua và nút thắt màu nâu sẫm theo màu hạt, không theo màu chữ giao diện (sáng lên ở chế độ tối)
         s.tassel = buildTassel(s.main.slug, s.main.sizeMm, s.tasselMat, `#${new THREE.Color(s.main.color).multiplyScalar(0.28).getHexString()}`);
         scene.add(s.tassel.group);
@@ -581,6 +445,7 @@ export const BraceletScene = forwardRef<SceneHandle, Props>(function BraceletSce
     const tangent = new THREE.Vector3();
     const tilt = new THREE.Quaternion();
     const tiltEuler = new THREE.Euler();
+    const roll = new THREE.Quaternion();
     function apply(e: Entry) {
       if (s.coil && !e.free) {
         // Phân số chiều dài dây tính từ điểm đầu vòng, lỗ xâu theo hướng dây
@@ -592,6 +457,8 @@ export const BraceletScene = forwardRef<SceneHandle, Props>(function BraceletSce
         // Trục lỗ xâu theo tiếp tuyến của vòng
         e.mesh.rotation.set(e.tiltZ, -e.a, -e.tiltX, "YXZ");
       }
+      // Trục z của hạt là lỗ xâu nên xoay quanh nó không làm lệch hạt khỏi dây
+      if (e.roll) e.mesh.quaternion.multiply(roll.setFromAxisAngle(Z_AXIS, e.roll));
       e.mesh.scale.setScalar(Math.max(e.s, 0.0001));
       e.mesh.material.emissiveIntensity = e.glow * 0.55;
       setOpacity(e.mesh.material, e.opacity);
@@ -643,8 +510,9 @@ export const BraceletScene = forwardRef<SceneHandle, Props>(function BraceletSce
         if (existing.bead.slug !== bead.slug) {
           existing.mesh.geometry.dispose();
           existing.mesh.material.dispose();
-          existing.mesh.geometry = geometry(bead);
-          existing.mesh.material = material(bead);
+          existing.mesh.geometry = beadGeometry(bead);
+          existing.mesh.material = material(bead, key);
+          existing.roll = bead.kind === "BEAD" ? beadRoll(beadSeed(key)) : 0;
           existing.bead = bead;
           existing.s = 0.6;
         }

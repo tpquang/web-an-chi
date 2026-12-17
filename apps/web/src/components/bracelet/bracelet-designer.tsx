@@ -10,6 +10,7 @@ import { useLaunch, useLaunchLabel } from "../launch/launch-clock";
 import { Button, buttonClass } from "../ui/button";
 import { Tag } from "../ui/tag";
 import { BeadPicker } from "./bead-picker";
+import { BeadThumb } from "./bead-thumb";
 import { BraceletOptions } from "./bracelet-options";
 import { BraceletSetup } from "./bracelet-setup";
 import { BraceletSummary, EditingNotice, FitStatus, WristSize } from "./bracelet-summary";
@@ -376,11 +377,7 @@ export function BraceletDesigner({
             {/* Thanh hạt đang chọn nổi ở đáy khung để khung không đổi cao khi chọn hạt */}
             {selectedBead && selected !== null && (
               <div className="absolute inset-x-2 bottom-2 flex items-center gap-2 rounded-lg border border-line bg-surface/95 p-2 shadow-e2">
-                <span
-                  className="size-5 flex-none rounded-full border border-line"
-                  style={{ background: selectedBead.color }}
-                  aria-hidden
-                />
+                <BeadThumb bead={selectedBead} className="size-6 flex-none" />
                 <p className="min-w-0 flex-1 truncate text-sm">
                   <span className="font-medium">Hạt {selected + 1}:</span>{" "}
                   {selectedBead.name}
@@ -522,10 +519,7 @@ export function BraceletDesigner({
               ),
             }}
           >
-            <span
-              className="size-4 rounded-full"
-              style={{ background: dragging.bead.color }}
-            />
+            <BeadThumb bead={dragging.bead} className="size-5" />
             {dragging.bead.name}
           </div>
         )}

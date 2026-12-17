@@ -700,21 +700,22 @@ model Bead {
 }
 
 // Ảnh vân vật liệu cho hạt 3D, dùng chung cho mọi hạt cùng chất liệu (trùng Bead.material).
+// Một chất liệu có thể có nhiều ảnh, chụp từ các miếng gỗ khác nhau: web chia ngẫu nhiên cho từng hạt trên vòng
+// để các hạt không giống hệt nhau như hạt thật. Ảnh cũ nhất làm mẫu cho danh sách chọn hạt.
 // Ảnh vuông 1024px đã cắt và nén ở CMS, nhỏ nên lưu thẳng trong database cho khỏi lo chỗ chứa file.
 model BeadTexture {
   id         String   @id @default(cuid())
-  material   String   @unique
+  material   String
   image      Bytes
   mime       String
   // 0 là bóng như gương, 1 là mờ hẳn
   roughness  Float    @default(0.5)
   // Hệ số sáng tối nhân vào màu ảnh khi dựng 3D: 1 giữ nguyên, nhỏ hơn là tối đi, lớn hơn là sáng lên
   brightness Float    @default(1)
-  // Ảnh chụp chính hạt 3D (nền trong, 256px) lúc lưu ảnh vân ở CMS, hiện ở danh sách chọn loại trầm
-  thumb      Bytes?
-  thumbMime  String?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
+
+  @@index([material, createdAt])
 }
 
 // Kênh bán của đơn

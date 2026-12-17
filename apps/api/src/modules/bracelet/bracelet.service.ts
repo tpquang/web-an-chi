@@ -93,14 +93,17 @@ export async function activeBeads(slugs?: string[]) {
 
 type Bead = Awaited<ReturnType<typeof activeBeads>>[number];
 
-export type TextureRef = { id: string; version: number; roughness: number; brightness: number; thumb: boolean };
+export type TextureRef = { id: string; version: number; roughness: number; brightness: number };
 
-// Ảnh vân theo chất liệu, không kèm dữ liệu ảnh. version đổi mỗi lần thay ảnh để web tải lại
+// Các ảnh vân theo chất liệu, ảnh cũ nhất trước, không kèm dữ liệu ảnh. version đổi mỗi lần sửa để web tải lại
 export async function beadTextures() {
-  const rows = await prisma.beadTexture.findMany({ select: { id: true, material: true, roughness: true, brightness: true, thumbMime: true, updatedAt: true } });
-  return new Map<string, TextureRef>(
-    rows.map((row) => [row.material, { id: row.id, version: row.updatedAt.getTime(), roughness: row.roughness, brightness: row.brightness, thumb: Boolean(row.thumbMime) }]),
-  );
+  const rows = await prisma.beadTexture.findMany({ select: { id: true, material: true, roughness: true, brightness: true, updatedAt: true }, orderBy: { createdAt: "asc" } });
+  const byMaterial = new Map<string, TextureRef[]>();
+  for (const row of rows) {
+    const ref = { id: row.id, version: row.updatedAt.getTime(), roughness: row.roughness, brightness: row.brightness };
+    byMaterial.set(row.material, [...(byMaterial.get(row.material) ?? []), ref]);
+  }
+  return byMaterial;
 }
 
 // Hạt trầm chính: hạt loại BEAD xuất hiện nhiều nhất trên vòng

@@ -211,7 +211,6 @@ Bài "đang hiện": `status=PUBLISHED` và `publishedAt ≤ now`.
 | `GET /settings/images/:id` | byte ảnh SiteImage |
 | `GET /media/:id` | byte ảnh MediaImage |
 | `GET /bead-textures/:id` | byte ảnh vân BeadTexture |
-| `GET /bead-textures/:id/thumb` | byte ảnh chụp hạt, 404 "Chưa có ảnh hạt." khi chưa có |
 
 Mọi endpoint trả byte ảnh: header `content-type` theo mime đã lưu, `cache-control: public, max-age=31536000, immutable`, `cross-origin-resource-policy: cross-origin`. Không có thì `404 NOT_FOUND` ("Không tìm thấy ảnh." hoặc "Không tìm thấy ảnh vân.").
 
@@ -232,7 +231,7 @@ Mọi endpoint trả byte ảnh: header `content-type` theo mime đã lưu, `cac
 }
 ```
 
-- `beads[]`: hạt `active=true`, sắp `position`, `sizeMm`. Mỗi hạt `{ id, name, slug, kind, material, sizeMm, priceVnd, color, finish, note, stock, texture }`. `stock` lấy từ `Material.stock` của nguyên liệu gắn với hạt, chưa gắn thì 0. `texture` là `{ id, version, roughness, brightness, thumb }` theo `material` của hạt, hoặc `null`. `version` = `updatedAt` tính bằng mili giây, `thumb` là có ảnh chụp hay không.
+- `beads[]`: hạt `active=true`, sắp `position`, `sizeMm`. Mỗi hạt `{ id, name, slug, kind, material, sizeMm, priceVnd, color, finish, note, stock, textures }`. `stock` lấy từ `Material.stock` của nguyên liệu gắn với hạt, chưa gắn thì 0. `textures` là mảng `{ id, version, roughness, brightness }` các ảnh vân theo `material` của hạt, sắp `createdAt` tăng dần (ảnh cũ nhất trước), chưa có thì `[]`. `version` = `updatedAt` tính bằng mili giây.
 
 Input thiết kế vòng (`design`), dùng trong giỏ và đơn:
 
@@ -501,13 +500,12 @@ Trừ `login` và `dev-login`, mọi endpoint cần `requireAdmin` + ma trận q
 
 | Method, đường dẫn | Input | Output |
 |---|---|---|
-| `GET /bead-textures` | | `[{ material, finish, beads, minMm, maxMm, texture: null \| { id, version, roughness, brightness, thumb, updatedAt } }]`, gom theo `material` của Bead (`finish` lấy theo nhóm đông hạt nhất), sắp tên theo tiếng Việt |
-| `PUT /bead-textures/:material` | byte webp/png đúng 1024×1024, ≤ 3 MB, query `roughness?` 0–1 (mặc định 0.5), `brightness?` 0.5–1.5 (mặc định 1) | `{ id, material, roughness, brightness, updatedAt, version }`. Upsert theo chất liệu và xoá ảnh chụp hạt cũ |
-| `PUT /bead-textures/:material/thumb` | byte webp/png vuông, cạnh ≤ 512, ≤ 300.000 byte | `{ id, updatedAt, version }` |
-| `PATCH /bead-textures/:material` | `{ roughness?, brightness? }` | `{ id, roughness, brightness, updatedAt, version }` |
-| `DELETE /bead-textures/:material` | | 204 |
+| `GET /bead-textures` | | `[{ material, finish, beads, minMm, maxMm, textures: [{ id, version, roughness, brightness, updatedAt }] }]`, gom theo `material` của Bead (`finish` lấy theo nhóm đông hạt nhất), sắp tên theo tiếng Việt. `textures` sắp `createdAt` tăng dần, chưa có thì `[]` |
+| `POST /bead-textures/:material` | byte webp/png đúng 1024×1024, ≤ 3 MB, query `roughness?` 0–1 (mặc định 0.5), `brightness?` 0.5–1.5 (mặc định 1) | `201 { id, material, roughness, brightness, updatedAt, version }`. Thêm một ảnh vân cho chất liệu |
+| `PATCH /bead-textures/:material/:id` | `{ roughness?, brightness? }` | `{ id, roughness, brightness, updatedAt, version }` |
+| `DELETE /bead-textures/:material/:id` | | 204, không có cũng 204 |
 
-Chất liệu không có trong Bead và trong `Material.beadMaterial` thì 404 "Chưa có hạt nào thuộc chất liệu này.". Sai kích thước thì 400 `BAD_IMAGE_SIZE`.
+Mỗi chất liệu tối đa 6 ảnh vân: thêm ảnh thứ 7 thì 409 `TOO_MANY_TEXTURES` "Mỗi chất liệu tối đa 6 ảnh vân. Xoá bớt ảnh cũ rồi thêm lại.". Ảnh đã lưu không thay được, muốn đổi thì thêm ảnh mới rồi xoá ảnh cũ. Chất liệu không có trong Bead và trong `Material.beadMaterial` thì 404 "Chưa có hạt nào thuộc chất liệu này.". `PATCH` với `id` không thuộc chất liệu thì 404 `NOT_FOUND` "Không tìm thấy ảnh vân này, có thể đã bị xoá.". Sai kích thước thì 400 `BAD_IMAGE_SIZE`.
 
 ### 4.6 Kho
 
@@ -520,7 +518,7 @@ Chất liệu không có trong Bead và trong `Material.beadMaterial` thì 404 "
 
 | Method, đường dẫn | Output | Ghi chú |
 |---|---|---|
-| `GET /materials` | Material[] + `_count.components` + `model: { fileName, size, updatedAt } \| null` + `texture` (ảnh vân theo `beadMaterial`, có `version`), sắp `group`, `name` | |
+| `GET /materials` | Material[] + `_count.components` + `model: { fileName, size, updatedAt } \| null` + `textures` (mảng ảnh vân theo `beadMaterial`, mỗi ảnh `{ id, version, roughness, brightness }`, ảnh cũ nhất trước, không phải hạt thì `[]`), sắp `group`, `name` | |
 | `POST /materials` | `201` Material | |
 | `PUT /materials/:id` | Material | |
 | `DELETE /materials/:id` | 204. Trong một transaction xoá theo ProductComponent, PurchaseLine, BatchWriteOff có nguyên liệu này; StockMovement giữ lại, `materialId` thành null | `stock ≠ 0` thì 409 `HAS_STOCK` "\"<tên>\" còn N <đơn vị> trong kho. Kiểm kho về 0 (ghi hao hụt hoặc tặng) rồi mới xoá."; có trong đợt RECEIVED (dòng hàng hoặc hao hụt) thì 409 `IN_USE` "\"<tên>\" có trong đợt đã nhập kho: <tên các đợt>. Xoá các đợt đó trước." |
@@ -971,6 +969,7 @@ Mỗi dòng: ngày, phần đổi, input/output thay đổi thế nào. Mới nh
 
 | Ngày | Phần | Thay đổi |
 |---|---|---|
+| 2026-12-17 | 3.3, 3.4, 4.5, 4.6 | Nhiều ảnh vân mỗi chất liệu (tối đa 6, 409 `TOO_MANY_TEXTURES`). `GET /bracelet` đổi `texture` thành mảng `textures` (bỏ `thumb`); `GET /admin/bead-textures` và `GET /admin/materials` đổi `texture` thành `textures`. Thay `PUT /admin/bead-textures/:material` bằng `POST` (thêm ảnh, 201); `PATCH`, `DELETE` đổi sang `/admin/bead-textures/:material/:id`. Bỏ `PUT /admin/bead-textures/:material/thumb`, `GET /bead-textures/:id/thumb` (web tự dựng ảnh hạt). Schema: `BeadTexture.material` hết unique, thêm index `(material, createdAt)`, bỏ cột `thumb`, `thumbMime` |
 | 2026-12-16 | 3.4, 3.5, 6.3, 8 Script | `rules.wristCm.min` 15 → 8, input `design.wristCm` nhận 8–25. `rules.mala.accentBeads` đổi từ số `7` sang mảng `[{ name, sizeMm, count }]` (1 hạt chủ 8 mm, 6 hạt tua 6 mm): giá hạt chủ và tua theo cỡ, cùng loại trầm với hạt chính, thay cho 7 × giá hạt chính. Báo giá thêm `design.accentBeads`; tồn kho dòng vòng và trừ kho khi đặt, chốt đơn tính cả hạt chủ, hạt tua (trước chỉ trừ hạt trên vòng). Thêm `rules.mala.recommendedSizeMm` (6): cỡ hạt khuyên dùng cho chuỗi, web dùng để gợi ý, API không kiểm. Thêm `prisma/seed-beads.ts` (`db:seed:beads`, `update.sh SEED_BEADS=1`) |
 | 2026-12-13 | 4.13 | Excel nhập, xuất cho mọi mục: `GET /<mục>/export.xlsx`, `GET /<mục>/import-template.xlsx`, `POST /<mục>/import?dryRun=1\|0` (mã lỗi `BAD_FILE`, `TOO_MANY_ROWS`, `IMPORT_INVALID`, `DUPLICATE_CODE`, `LIMIT`). Thư viện mới `exceljs` |
 | 2026-12-13 | 2.4, 4.6, 4.10 | Hàng tặng: `POST`, `GET /gifts`, `DELETE /gifts/:id` (đoạn `gifts` thuộc mục `inventory`). Báo cáo lợi nhuận thêm `giftVnd` mỗi tháng và trừ vào `netProfitVnd`. `DELETE /movements/:id` từ chối dòng có `giftId` (409 `SYSTEM_MOVEMENT` "Dòng này thuộc một lần tặng. Xoá lần tặng ở Kiểm kho > Hàng tặng."). Schema: enum `MovementType` thêm `GIFT`; bảng mới `Gift` (`recipient`, `note`, `givenAt`, `costVnd`, `staffId`, `staffName`); `StockMovement.giftId` (null được, xoá Gift thì null) |
