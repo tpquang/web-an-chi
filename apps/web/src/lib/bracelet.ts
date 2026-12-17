@@ -1,5 +1,11 @@
 import type { Bead, BraceletRules } from "./api";
 
+// Ảnh vân hạt đi qua bộ tối ưu ảnh của Next: ảnh gốc 1024 px khoảng 300 KB, hạt trên vòng chỉ cần 640 px.
+// Next thu nhỏ một lần rồi giữ bản đã nén trong .next/cache/images, link có ?v= theo lần sửa nên cache lâu được.
+// Trang thiết kế vòng tải trước đúng link này (preload) để three.js lấy lại từ cache trình duyệt
+export const beadTextureUrl = (texture: Bead["textures"][number]) =>
+  `/_next/image?url=${encodeURIComponent(`/api/bead-textures/${texture.id}?v=${texture.version}`)}&w=640&q=75`;
+
 // Nhóm hạt: hạt trầm (gỗ), charm, hạt đá
 export type BeadGroup = "tram" | "charm" | "da";
 

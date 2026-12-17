@@ -85,9 +85,6 @@ function layout(sizes: number[], wraps = 1, lead = 0) {
   return { radius, mids };
 }
 
-// Vật liệu hạt theo key: chất liệu có nhiều ảnh vân thì mỗi hạt lấy một ảnh, hạt cạnh nhau đan xen ngẫu nhiên
-const material = (bead: Bead, key: number) => beadMaterial(bead, beadSeed(key)).mat;
-
 // Trạng thái hiển thị của một hạt, tính bằng toạ độ cực để hạt trượt theo cung tròn
 type Entry = {
   key: number;
@@ -128,6 +125,28 @@ export const BraceletScene = forwardRef<SceneHandle, Props>(function BraceletSce
   const host = useRef<HTMLDivElement>(null);
   const [removing, setRemoving] = useState(false);
   const [handState, setHandState] = useState<"idle" | "loading" | "ready" | "error">("idle");
+  // Số hạt đang chờ ảnh vân. Chờ quá 200 ms thì báo đang tải, để ảnh đã có sẵn không làm chớp dòng chữ
+  const [texturing, setTexturing] = useState(false);
+  const waiting = useRef({ count: 0, timer: 0 });
+  useEffect(() => () => clearTimeout(waiting.current.timer), []);
+
+  // Vật liệu hạt theo key: chất liệu có nhiều ảnh vân thì mỗi hạt lấy một ảnh, hạt cạnh nhau đan xen ngẫu nhiên.
+  // Hạt có ảnh vân thì ẩn tới khi ảnh gắn xong (tải lỗi thì hiện vân giả), không hiện màu trơn rồi mới đổi.
+  // Ảnh đã tải thì ready xong trong microtask, trước khung hình kế tiếp, nên hạt không bị ẩn khung nào
+  function material(bead: Bead, key: number) {
+    const { mat, ready } = beadMaterial(bead, beadSeed(key));
+    if (!bead.textures.length) return mat;
+    mat.visible = false;
+    const w = waiting.current;
+    if (++w.count === 1) w.timer = window.setTimeout(() => setTexturing(true), 200);
+    ready.then(() => {
+      mat.visible = true;
+      if (--w.count > 0) return;
+      clearTimeout(w.timer);
+      setTexturing(false);
+    });
+    return mat;
+  }
   const api = useRef<{
     renderer: THREE.WebGLRenderer;
     camera: THREE.PerspectiveCamera;
@@ -798,6 +817,11 @@ export const BraceletScene = forwardRef<SceneHandle, Props>(function BraceletSce
       >
         Thả ra để bỏ hạt này
       </p>
+      {texturing && !(onHand && handState !== "ready") && (
+        <p role="status" className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 text-center text-sm text-ink-3">
+          Đang tải vân hạt…
+        </p>
+      )}
       {onHand && handState !== "ready" && (
         <p role="status" className="pointer-events-none absolute inset-x-0 top-1/2 z-10 -translate-y-1/2 text-center text-sm text-ink-3">
           {handState === "error" ? "Chưa tải được bàn tay mẫu. Bạn thử lại sau." : "Đang tải bàn tay mẫu…"}

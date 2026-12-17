@@ -1,6 +1,7 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import type { Bead } from "@/lib/api";
+import { beadTextureUrl } from "@/lib/bracelet";
 
 // Vẻ ngoài của hạt dùng chung cho cảnh 3D (bracelet-scene.tsx) và ảnh hạt ở danh sách chọn (bead-thumbs.ts):
 // cùng đèn, cùng vật liệu, cùng ảnh vân thì hạt bên cạnh và hạt trên vòng mới cùng màu
@@ -9,7 +10,6 @@ import type { Bead } from "@/lib/api";
 export const MM = 0.1;
 
 type TextureRef = Bead["textures"][number];
-const beadTextureUrl = (texture: TextureRef) => `/api/bead-textures/${texture.id}?v=${texture.version}`;
 
 // Đèn và môi trường phản chiếu. Đổi ở đây thì cả vòng lẫn ảnh hạt đổi theo
 export function lightScene(scene: THREE.Scene, renderer: THREE.WebGLRenderer) {

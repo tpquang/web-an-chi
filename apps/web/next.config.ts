@@ -37,7 +37,8 @@ const nextConfig: NextConfig = {
   images: {
     remotePatterns: imageHosts.map((hostname) => ({ protocol: "https", hostname })),
     // Ảnh trang chủ có ?v= theo lần tải; ảnh tĩnh khác không có query
-    localPatterns: [{ pathname: "/api/site-images/**" }, { pathname: "/**", search: "" }],
+    // Ảnh vân hạt có ?v= theo lần sửa, thu nhỏ cho cảnh 3D (beadTextureUrl ở src/lib/bracelet.ts)
+    localPatterns: [{ pathname: "/api/site-images/**" }, { pathname: "/api/bead-textures/**" }, { pathname: "/**", search: "" }],
   },
   experimental: {
     // Trên ổ ExFAT, macOS sinh file ._* trong thư mục cache và Turbopack không đọc được,
